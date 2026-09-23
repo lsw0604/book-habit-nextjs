@@ -1,0 +1,22 @@
+import { BookOpen, Clock, FileText, type LucideIcon } from "lucide-react";
+
+import {
+  READING_GOAL_METRIC,
+  type ReadingGoalMetric,
+} from "./reading-goal.model";
+
+/**
+ * 지표별 표시 정보. 순서가 곧 화면 정렬 순서다(`sortReadingGoals` 참고).
+ *
+ * `features/reading-goal-create`의 지표 선택과 이 slice의 목록 UI가 같은 라벨을
+ * 써야 하므로 `MY_BOOK_STATUS_OPTIONS`처럼 entities에 둔다(골든룰 3 하향 이관).
+ */
+export const READING_GOAL_METRIC_OPTIONS: {
+  metric: ReadingGoalMetric;
+  icon: LucideIcon;
+  label: string;
+}[] = [
+  { metric: READING_GOAL_METRIC.BOOK_COUNT, icon: BookOpen, label: "읽은 책" },
+  { metric: READING_GOAL_METRIC.PAGE_COUNT, icon: FileText, label: "읽은 쪽수" },
+  { metric: READING_GOAL_METRIC.MINUTES, icon: Clock, label: "독서 시간" },
+];
