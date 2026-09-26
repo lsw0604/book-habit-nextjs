@@ -15,7 +15,7 @@
 
 ## ① Visual Theme & Atmosphere
 
-- **톤**: Notion·Linear·Todoist 같은 미니멀 생산성 도구. 장식을 배제하고 화이트/뉴트럴 그레이 서피스 위에 콘텐츠(책·기록·통계·서평)만 또렷하게 남긴다. 블루(primary/secondary)는 버튼·배지·hover 같은 **인터랙션 하이라이트 전용**이다 — 카드처럼 항상 떠 있는 정적 서피스의 기본 배경으로 쓰면 화면 전체가 하이라이트된 것처럼 보인다.
+- **톤**: Notion·Linear·Todoist 같은 미니멀 생산성 도구. 장식을 배제하고 화이트/뉴트럴 그레이 서피스 위에 콘텐츠(책·기록·통계·서평)만 또렷하게 남긴다. 청록(primary/secondary)는 버튼·배지·hover 같은 **인터랙션 하이라이트 전용**이다 — 카드처럼 항상 떠 있는 정적 서피스의 기본 배경으로 쓰면 화면 전체가 하이라이트된 것처럼 보인다.
 - **밀도**: 대시보드(오늘의 기록·스트릭)는 여유롭게 지표를 크게, 서평·피드처럼 나열되는 화면은 Linear 리스트 뷰처럼 컴팩트하게.
 - **철학**: "조용한 동기부여" — 게이미피케이션 대신 진행 바·배지·스트릭으로 담백하게, 텍스트는 가독성 우선, 소셜 요소는 Notion 댓글 UI처럼 절제한다.
 
@@ -26,15 +26,19 @@
 **Base 원시값** — 컴포넌트에서 직접 쓰지 않는다. 아래 시맨틱 표의 출처일 뿐이다.
 
 ```
-blue.50 #E3F2FD · blue.200 #90CAF9 · blue.500 #2196F3 · blue.900 #0D47A1
+teal.50 #E3FDFD · teal.200 #A6E3E9 · teal.400 #71C9CE · teal.600 #1E7A80 · teal.900 #0E4A4F
 rose.300 #FDA4AF · rose.600 #E11D48
 darkScale.bg #121418 · darkScale.surface #1E232B
 gray100 #F5F5F5 · gray300 #E0E0E0 · gray500 #757575 · gray800 #333333
 ```
 
-**이 팔레트는 블루 4단계 + 뉴트럴이 전부고, 예외색은 rose 하나다.** Success(초록)·Warning(노랑)
+> 출처: Color Hunt 팔레트(`#E3FDFD` `#CBF1F5` `#A6E3E9` `#71C9CE`). 원본 4색은 전부 흰 배경 대비 2:1 미만이라
+> 글자·버튼에 쓸 수 없어, 같은 색상에서 `teal.600`(흰 배경 5.06:1)·`teal.900`(9.95:1)을 파생해 채웠다.
+> `#CBF1F5`는 쓰는 자리가 없어 원시값에 두지 않는다.
+
+**이 팔레트는 청록 5단계 + 뉴트럴이 전부고, 예외색은 rose 하나다.** Success(초록)·Warning(노랑)
 같은 상태색 세트를 두지 않는다 — 이 제품에는 경고할 일이 없고("아직 안 읽음"은 경고가 아니다),
-완료·성공은 ①의 "조용한 동기부여"에 따라 초록 배지가 아니라 블루 스케일(진행 바·잔디 음영·
+완료·성공은 ①의 "조용한 동기부여"에 따라 초록 배지가 아니라 청록 스케일(진행 바·잔디 음영·
 `highlight` 배지)이 표현한다. 색을 하나만 남기는 대신 그 하나는 선명하게 써서, 빨강이 보이면
 **오류 아니면 되돌릴 수 없는 액션**이라는 뜻이 되게 한다.
 
@@ -45,26 +49,26 @@ gray100 #F5F5F5 · gray300 #E0E0E0 · gray500 #757575 · gray800 #333333
 | 배경(기본)            | `--background`         | `bg-background`                         | `#FFFFFF` | `#121418` |
 | 배경(서피스/카드)     | `--card`               | `bg-card`                               | `#F5F5F5` | `#1E232B` |
 | 배경(옅은 구획)       | `--muted`              | `bg-muted`                              | `#F5F5F5` | `#1E232B` |
-| 배경(hover 강조)      | `--accent`             | `hover:bg-accent`                       | `#E3F2FD` | `#1E232B` |
-| 텍스트(타이틀)        | `--title`              | `text-title`                            | `#0D47A1` | `#E3F2FD` |
+| 배경(hover 강조)      | `--accent`             | `hover:bg-accent`                       | `#E3FDFD` | `#1E232B` |
+| 텍스트(타이틀)        | `--title`              | `text-title`                            | `#0E4A4F` | `#E3FDFD` |
 | 텍스트(본문)          | `--foreground`         | `text-foreground`                       | `#333333` | `#E0E0E0` |
 | 텍스트(보조)          | `--muted-foreground`   | `text-muted-foreground`                 | `#757575` | `#757575` |
 | 텍스트(반전, 버튼 위) | `--primary-foreground` | `text-primary-foreground`               | `#FFFFFF` | `#121418` |
-| 액션(기본)            | `--primary`            | `bg-primary` · `text-primary`           | `#2196F3` | `#90CAF9` |
-| 액션(hover)           | `--primary-hover`      | `hover:bg-primary-hover`                | `#0D47A1` | `#2196F3` |
-| 액션(보조)            | `--secondary`          | `bg-secondary`                          | `#90CAF9` | `#0D47A1` |
+| 액션(기본)            | `--primary`            | `bg-primary` · `text-primary`           | `#1E7A80` | `#A6E3E9` |
+| 액션(hover)           | `--primary-hover`      | `hover:bg-primary-hover`                | `#0E4A4F` | `#71C9CE` |
+| 액션(보조)            | `--secondary`          | `bg-secondary`                          | `#A6E3E9` | `#0E4A4F` |
 | 액션(비활성)          | `--disabled`           | `disabled:bg-disabled`                  | `#E0E0E0` | `#1E232B` |
 | 보더(기본)            | `--border` · `--input` | `border-border` · `border-input`        | `#E0E0E0` | `#757575` |
-| 보더/링(포커스)       | `--ring`               | `focus-visible:border-ring` `ring-ring` | `#90CAF9` | `#2196F3` |
+| 보더/링(포커스)       | `--ring`               | `focus-visible:border-ring` `ring-ring` | `#A6E3E9` | `#71C9CE` |
 | 모달 딤(backdrop)     | `--backdrop`           | `bg-backdrop`                           | `rgba(0,0,0,.4)` | `rgba(0,0,0,.6)` |
 
-**예외색 (Danger)** — 폼 검증 오류와 파괴적 액션 **전용**. 팔레트에서 블루가 아닌 유일한 색이다.
+**예외색 (Danger)** — 폼 검증 오류와 파괴적 액션 **전용**. 팔레트에서 청록이 아닌 유일한 색이다.
 
 | 역할   | CSS 변수        | Tailwind 클래스                       | Light     | Dark      |
 | ------ | --------------- | ------------------------------------- | --------- | --------- |
 | Danger | `--destructive` | `text-destructive` · `bg-destructive` | `#E11D48` | `#FDA4AF` |
 
-> 다크가 더 **밝은** 이유는 `--primary`(blue.500 → blue.200)와 같다 — 어두운 지면에서는 색을
+> 다크가 더 **밝은** 이유는 `--primary`(teal.600 → teal.200)와 같다 — 어두운 지면에서는 색을
 > 한 단계 올려야 대비가 선다. 그래서 `bg-destructive` 위 텍스트는 라이트·다크 모두
 > `text-primary-foreground`다(다크에서는 그 값이 `#121418`로 뒤집힌다).
 >
@@ -72,12 +76,12 @@ gray100 #F5F5F5 · gray300 #E0E0E0 · gray500 #757575 · gray800 #333333
 > 14px, 4.5:1 필요)에 못 미친다. rose.600이 4.70:1로 텍스트·버튼·보더를 모두 통과하는 첫 단계다.
 > 다크에서는 `#121418` 대비 rose.300이 9.75:1이라 여유가 크다.
 
-**차트**: `--chart-1`~`--chart-5`가 블루 계열 + 중립으로 정의돼 있다(`chart-1`이 가장 강조). 통계 화면은 이 순서대로 쓴다.
+**차트**: `--chart-1`~`--chart-5`가 청록 계열 + 중립으로 정의돼 있다(`chart-1`이 가장 강조). 통계 화면은 이 순서대로 쓴다.
 
-> 1. 다크에서 `--primary`는 **옅은** 블루라 그 위 텍스트는 반드시 `text-primary-foreground`(어두운 색)다.
+> 1. 다크에서 `--primary`는 **옅은** 청록이라 그 위 텍스트는 반드시 `text-primary-foreground`(어두운 색)다.
 > 2. active(눌림) 토큰은 없다. `primary-hover`를 그대로 쓰거나 `opacity 85%`를 얹는다.
-> 3. `--muted` 다크값이 `blue.900`이 아닌 이유: muted는 스켈레톤·비활성처럼 **물러나는** 자리라 채도 높은 파랑이 역할을 뒤집는다. `blue.900`은 `--secondary`로 이미 노출돼 있다.
-> 4. `--card`가 라이트에서 `blue.50`이 아니라 `gray100`인 이유: primary/secondary는 버튼·배지처럼 사용자가 실제로 누르는 액션 표면과 hover/active 피드백(`--accent`) 전용이다. 카드처럼 화면에 늘 떠 있는 정적 서피스에 블루를 깔면 인터랙션 강조가 아니라 그냥 배경색이 되어 하이라이트로서의 의미가 사라진다. `--accent`는 hover라는 일시적 피드백이라 예외적으로 블루 톤(`blue.50`)을 유지한다.
+> 3. `--muted` 다크값이 `teal.900`이 아닌 이유: muted는 스켈레톤·비활성처럼 **물러나는** 자리라 채도 높은 청록이 역할을 뒤집는다. `teal.900`은 `--secondary`로 이미 노출돼 있다.
+> 4. `--card`가 라이트에서 `teal.50`이 아니라 `gray100`인 이유: primary/secondary는 버튼·배지처럼 사용자가 실제로 누르는 액션 표면과 hover/active 피드백(`--accent`) 전용이다. 카드처럼 화면에 늘 떠 있는 정적 서피스에 청록을 깔면 인터랙션 강조가 아니라 그냥 배경색이 되어 하이라이트로서의 의미가 사라진다. `--accent`는 hover라는 일시적 피드백이라 예외적으로 청록 톤(`teal.50`)을 유지한다.
 > 5. `--disabled` 다크값은 `gray500`(`#757575`)이 아니라 `darkScale.surface`(`#1E232B`, `--card`/`--muted`와 동일)다. `disabled:text-muted-foreground`도 같은 `gray500`이라, 그대로 두면 다크 모드 비활성 버튼의 배경과 글자가 같은 색이 되어 아이콘·라벨이 안 보인다(실측 확인: `MyBookButton`의 disabled 상태). 라이트는 `--disabled`(`#E0E0E0`)가 `--muted-foreground`(`#757575`)보다 밝아 이 문제가 없었다 — 다크도 배경을 표면 톤으로 가라앉혀 같은 관계(배경 ≠ 글자색)를 맞춘다.
 
 ---
@@ -155,7 +159,7 @@ gray100 #F5F5F5 · gray300 #E0E0E0 · gray500 #757575 · gray800 #333333
 | 이번 달 주말        | `text-muted-foreground`                |
 | 다른 달(outside)    | `text-muted-foreground` + `opacity-50` |
 
-- 오늘은 `bg-muted`, 선택은 `bg-primary` + `text-primary-foreground`. **블루는 선택된 하루에만** 쓴다 — 모든 날짜가 파랗면 "고른 날"이 사라진다.
+- 오늘은 `bg-muted`, 선택은 `bg-primary` + `text-primary-foreground`. **청록은 선택된 하루에만** 쓴다 — 모든 날짜가 청록이면 "고른 날"이 사라진다.
 - 날짜 버튼은 `ghost` Button으로 렌더링되는데 이 레포의 `ghost`는 `text-primary`다. 그래서 버튼에 **`text-inherit`을 반드시 걸어** 셀(`<td>`)의 색을 물려받게 한다. 안 그러면 위 3단계가 통째로 가려진다(실측 확인).
 - 주말 판정은 `dayOfWeek` modifier로 한다. `nth-child`로 열을 세면 `weekStartsOn`이 바뀔 때 조용히 어긋난다.
 - **일요일 빨강을 쓰지 않는다.** 한국 달력 관행이지만 ②가 `--destructive`를 오류·파괴적 액션 전용으로 못 박았고, 장식으로 넓히면 "빨강 = 위험"이라는 신호가 희석된다. 채택하려면 카카오 버튼처럼 ②에 별도 예외 조항을 먼저 세워야 한다.
@@ -165,7 +169,7 @@ gray100 #F5F5F5 · gray300 #E0E0E0 · gray500 #757575 · gray800 #333333
 - **지면**: 라이트에서 `bg-background`(흰색), 다크에서 `bg-card`. `--card`는 이제 라이트·다크 모두 뉴트럴 톤이라 잔디 램프(`bg-primary/25`~)와 색상 계열이 겹치지 않는다 — 이 비대칭은 색상 충돌 회피가 아니라 ⑥의 계층 규칙 때문이다: 다크는 그림자만으로 계층이 안 드러나서 `bg-card`로 서피스를 한 단계 밝혀야 하고, 라이트는 흰 배경 위 `shadow-elevation-1`만으로 카드 경계가 충분히 드러나 굳이 톤을 얹지 않는다. 카드 경계는 `border-border` + `shadow-elevation-1`이 맡는다. **차트·히트맵처럼 색으로 값을 인코딩하는 서피스는 인코딩 팔레트와 겹치지 않는 지면 색을 쓴다**는 원칙은 여전히 유효하다 — 인코딩색이 바뀌면 그때 이 지면 규칙도 같이 재검토한다. 이 캘린더를 `Popover`(오버레이 본체 규칙에 따라 기본 배경이 이미 `bg-background dark:bg-card`다) 안에 넣을 때도 이 비대칭이 그대로 이어진다 — `Calendar`는 `in-data-[slot=popover-content]:bg-transparent`로 부모 배경을 그대로 물려받으므로, 로컬 오버라이드 없이도 `input-datepicker` 같은 곳에서 지면 규칙이 자동으로 맞는다.
 - 날짜 숫자는 셀 좌측 상단(`top-1 left-1`, Micro 스케일)에 고정한다. 셀 콘텐츠가 달라도 날짜 위치가 같아야 한 달을 훑을 수 있다.
 - 날짜 셀의 겉 `<button>`은 포커스 링만 갖는다. **배경·비율·날짜 숫자는 `DayComponent`가 소유한다** — 잔디처럼 셀을 가득 칠하거나 책 표지로 채우려면 겉껍데기가 시각적 결정을 하면 안 된다.
-- **잔디(활동량 음영)**: `bg-muted` → `bg-primary/25` → `/50` → `/75` → `bg-primary` 5단계. `/75`부터 텍스트는 `text-primary-foreground`. 활동량이 많은 걸 초록으로 칠하지 않는 이유는 ②다 — 팔레트에 초록이 없고, 성취는 블루 스케일이 표현한다. 색만으로 정보를 주지 않도록 기록 개수를 `aria-label`에 싣는다.
+- **잔디(활동량 음영)**: `bg-muted` → `bg-primary/25` → `/50` → `/75` → `bg-primary` 5단계. `/75`부터 텍스트는 `text-primary-foreground`. 활동량이 많은 걸 초록으로 칠하지 않는 이유는 ②다 — 팔레트에 초록이 없고, 성취는 청록 스케일이 표현한다. 색만으로 정보를 주지 않도록 기록 개수를 `aria-label`에 싣는다.
 - **점(`ActivityDotDay`)**: 같은 개수를 `bg-primary` 점 개수로 인코딩한다(`size-1.5`, `gap-1`, 최대 3개). 셀을 칠하지 않아 지면 충돌이 없고 날짜 숫자에 반전이 필요 없다. 선택 표시는 채우기가 아니라 `ring-2 ring-ring` — `bg-primary`로 채우면 같은 색인 점이 사라진다. **"어느 주가 빽빽했나"를 스캔하려면 잔디, "이 날 몇 건인가"를 세려면 점**을 쓴다.
 - **주말**: `text-muted-foreground`로 물러난다. 일요일 빨강 같은 한국 달력 관행은 상태색을 장식에 쓰는 것이라, 채택하려면 카카오 버튼처럼 별도 예외 조항이 필요하다.
 
@@ -178,12 +182,12 @@ gray100 #F5F5F5 · gray300 #E0E0E0 · gray500 #757575 · gray800 #333333
 | `highlight`                           | `border-secondary text-title`            | 표시 전용 배지의 강조                 |
 | `destructive`                         | `bg-destructive text-primary-foreground` | 되돌릴 수 없는 상태 표시 전용(②)      |
 
-**배경을 채우는 배지 vs 글자만 물들이는 배지** — ⑦은 배지 색을 `bg-secondary`나 상태색으로 제한하면서, 같은 절에서 블루 배경을 "**조작하는** 표면과 일시적 피드백"에만 허용한다. 두 조항이 만나는 지점이 여기다.
+**배경을 채우는 배지 vs 글자만 물들이는 배지** — ⑦은 배지 색을 `bg-secondary`나 상태색으로 제한하면서, 같은 절에서 청록 배경을 "**조작하는** 표면과 일시적 피드백"에만 허용한다. 두 조항이 만나는 지점이 여기다.
 
 - **클릭할 수 있는 배지**(필터 토글, 태그 선택 등)는 액션 표면이므로 `secondary`로 배경을 채운다.
-- **읽기 전용으로 항상 떠 있는 배지**(필터 요약, 메타 정보)는 배경을 채우면 "정적 서피스에 블루 배경" 금지에 걸린다. `outline`·`highlight`로 **테두리와 글자만** 쓴다.
-- **여러 개를 나열할 때는 기본값을 `outline`, 사용자가 바꾼 값만 `highlight`로 둔다.** 그래야 블루가 "여기가 달라졌다"는 신호로 남는다. 전부 칠하면 강조가 사라진다.
-- `highlight`의 글자가 `text-primary`가 아닌 이유는 **대비**다. 라이트에서 `--primary`(#2196F3)는 흰 배경 대비 약 3:1이라 Micro 12px에는 WCAG AA(4.5:1)에 못 미친다. `--title`(#0D47A1)은 12:1이고, `--secondary-foreground` 주석이 지목하는 "배지 텍스트" 값이 정확히 이것이다.
+- **읽기 전용으로 항상 떠 있는 배지**(필터 요약, 메타 정보)는 배경을 채우면 "정적 서피스에 청록 배경" 금지에 걸린다. `outline`·`highlight`로 **테두리와 글자만** 쓴다.
+- **여러 개를 나열할 때는 기본값을 `outline`, 사용자가 바꾼 값만 `highlight`로 둔다.** 그래야 청록이 "여기가 달라졌다"는 신호로 남는다. 전부 칠하면 강조가 사라진다.
+- `highlight`의 글자가 `text-primary`가 아닌 이유는 **대비 여유**다. 라이트에서 `--primary`(#1E7A80)는 흰 배경 대비 5.06:1로 Micro 12px의 WCAG AA(4.5:1)를 겨우 넘고, `bg-card` 위에서는 4.64:1까지 내려간다. `--title`(#0E4A4F)은 9.95:1이고, `--secondary-foreground` 주석이 지목하는 "배지 텍스트" 값이 정확히 이것이다.
 - 배지만으로 뜻이 통하지 않으면(예: "10개"가 무엇의 10개인지) 항목 이름을 `sr-only`로 함께 싣는다. 시각적으로는 값만 두되 스크린리더에는 온전한 문장이 읽혀야 한다.
 
 **Progress** — 진행률 바. 트랙 `bg-muted` + 채움 `bg-primary` + `rounded-full`, 높이 `h-1`(4px). 폭 전환은 ⑤ Motion의 기본 트랜지션(150ms)을 쓴다.
@@ -199,7 +203,7 @@ gray100 #F5F5F5 · gray300 #E0E0E0 · gray500 #757575 · gray800 #333333
 - **지면**: 배경·테두리·그림자 **없음**. ④ 파생 규칙 1의 `bg-card`를 쓰지 않는 유일한 예외다 — 리스트가 있어야 할 자리에 서피스가 떠오르면 "비어 있다"가 아니라 "항목이 하나 있다"로 읽힌다. 같은 이유로 Trello식 `border-dashed` 플레이스홀더도 쓰지 않는다.
 - **뼈대**: `h-full w-full` + 세로·가로 중앙 정렬, `px-4 py-10`, `text-center`. 간격은 바깥 `gap-4`(텍스트 묶음 ↔ 액션) · 안쪽 `gap-2`(아이콘 ↔ 텍스트) · `gap-1`(제목 ↔ 설명)로 ⑤ 표의 값만 쓴다.
 - **아이콘**: **배지 없이 20px Lucide 아이콘 하나.** 원형 `bg-muted` 배지를 두면 빈 상태가 화면의 주인공이 된다. ⑦의 크기 3종 중 20px을 재사용한다.
-- **텍스트**: 제목은 `<h3>` 태그를 쓰되 시각 스케일은 **Body 16px + `font-medium` + `text-foreground`**로 낮춘다. 의미론적 위계(heading)와 시각적 위계를 일부러 분리하는 자리다 — `text-title`(블루)이나 H3 20px를 쓰면 "없음"이 섹션 제목만 한 무게를 갖는다. 설명은 Small + `text-muted-foreground`. 묶음에 `max-w-xs` + `wrap-break-word`(제목에 사용자가 입력한 검색어가 실린다).
+- **텍스트**: 제목은 `<h3>` 태그를 쓰되 시각 스케일은 **Body 16px + `font-medium` + `text-foreground`**로 낮춘다. 의미론적 위계(heading)와 시각적 위계를 일부러 분리하는 자리다 — `text-title`(청록)이나 H3 20px를 쓰면 "없음"이 섹션 제목만 한 무게를 갖는다. 설명은 Small + `text-muted-foreground`. 묶음에 `max-w-xs` + `wrap-break-word`(제목에 사용자가 입력한 검색어가 실린다).
 - **`variant="error"`**: **아이콘만** `text-destructive`로 물들인다(⑦ — 상태색은 배경 장식이 아니다). 아이콘이 구조적으로 항상 함께 있어 "상태색은 아이콘·라벨과 함께" 규정이 자동으로 지켜진다.
 - **액션**: children 슬롯에 Button `variant="ghost" size="sm"` + 16px 아이콘. 빈 화면의 액션은 권유지 요구가 아니라서 `outline`의 테두리조차 얹지 않는다. 재시도는 파괴적 액션이 아니므로 `destructive`를 쓰지 않는다.
 
@@ -217,7 +221,7 @@ gray100 #F5F5F5 · gray300 #E0E0E0 · gray500 #757575 · gray800 #333333
 - **아이콘 배지를 두지 않는다.** EmptyState와 같은 이유다(④ EmptyState) — 원형 `bg-muted` 배지는 ④에 없는 규격이고 확인 창을 과장한다.
 - **마찰은 잃을 게 있을 때만 준다.** 지울 대상에 딸린 기록이 없으면 확인 없이 실행한다. 띄울 때는 **무엇이 함께 사라지는지 개수를 문장에 싣는다**("독서 기록 12개, 서평 1개가 함께 삭제됩니다") — "정말 삭제할까요?"만으로는 판단할 근거가 없고, 매번 뜨는 확인 창은 곧 읽지 않고 누르는 버튼이 된다.
 
-**예외 — 카카오 로그인 버튼**: ⑦의 "버튼은 블루 계열만" 규칙에서 유일하게 면제된다. 카카오 개발자 가이드가 배경 `#FEE500` · 텍스트 `rgba(0,0,0,.85)`를 요구하는 **서드파티 브랜드 규정**이기 때문이다. 이 예외를 다른 소셜 버튼으로 확장할 때도 같은 근거(공식 브랜드 가이드)가 있어야 한다.
+**예외 — 카카오 로그인 버튼**: ⑦의 "버튼은 청록 계열만" 규칙에서 유일하게 면제된다. 카카오 개발자 가이드가 배경 `#FEE500` · 텍스트 `rgba(0,0,0,.85)`를 요구하는 **서드파티 브랜드 규정**이기 때문이다. 이 예외를 다른 소셜 버튼으로 확장할 때도 같은 근거(공식 브랜드 가이드)가 있어야 한다.
 
 ### 신규 컴포넌트 파생 규칙
 
@@ -313,12 +317,12 @@ z-index는 아래 6단계만 쓴다. 코드에서는 Tailwind `z-0`~`z-50`이 �
 - 그라데이션 배경 금지. 팔레트는 단색 톤으로만 구성한다.
 - 그림자 2개 이상 겹치기 금지 (⑥ 표에서 하나만).
 - `bg-primary` 위에 `text-primary-foreground`가 아닌 텍스트 색 금지 (다크에서 대비가 무너진다).
-- `destructive`를 오류·파괴적 액션 밖으로 넓히지 않는다. "저장" 버튼은 `bg-primary`이고, 완독·목표 달성처럼 **좋은** 소식에는 애초에 쓸 색이 없다 — 블루 스케일로 표현한다(②).
+- `destructive`를 오류·파괴적 액션 밖으로 넓히지 않는다. "저장" 버튼은 `bg-primary`이고, 완독·목표 달성처럼 **좋은** 소식에는 애초에 쓸 색이 없다 — 청록 스케일로 표현한다(②).
 - **Success/Warning 토큰을 다시 만들지 않는다.** 한 번 있었는데 어디서도 쓰이지 않아 지웠다(실측: 배지 variant 정의 2줄 외 사용처 0). 초록·노랑이 꼭 필요한 화면이 생기면 그때 이 조항부터 고친다.
 - `bg-primary`·`bg-secondary`를 카드·패널처럼 항상 떠 있는 정적 서피스의 기본 배경에 쓰지 않는다. 버튼·배지처럼 사용자가 조작하는 액션 표면과 `hover:bg-accent` 같은 일시적 피드백에만 쓴다 — 정적 서피스는 `bg-card`/`bg-muted`(뉴트럴 톤)가 맡는다.
 - 배지에 새 색 추가 금지 — `bg-secondary` 또는 상태색 셋 중에서만 고른다.
   단 **배경을 채우는 건 클릭 가능한 배지만**이다. 읽기 전용 표시 배지는 배경 없이
-  글자·테두리로 강조한다(④ Badge의 `highlight`) — 정적 표시에 블루 배경을 까는 건
+  글자·테두리로 강조한다(④ Badge의 `highlight`) — 정적 표시에 청록 배경을 까는 건
   바로 아래 서피스 조항과 충돌한다.
 - disabled를 `opacity-50`으로 처리하지 않는다 — `bg-disabled text-muted-foreground`가 규정이다.
   **예외 — `Checkbox`·`Switch`·`RadioGroup`**: 이 셋은 `disabled:opacity-50`을 쓴다. 채워짐 자체가 곧
@@ -353,7 +357,7 @@ Tailwind 기본 브레이크포인트를 그대로 쓴다 — `sm` 640(큰 모�
 ```
 bg-background · bg-card · bg-muted          text-title · text-foreground · text-muted-foreground
 bg-primary → hover:bg-primary-hover         disabled:bg-disabled  (opacity 금지)
-border-border · focus:border-ring+ring-3    text-destructive (오류·파괴 전용, 유일한 비블루)
+border-border · focus:border-ring+ring-3    text-destructive (오류·파괴 전용, 유일한 비청록)
 shadow-elevation-1~4 (하나만)               rounded-lg 버튼 / -xl 카드 / -full 배지
 간격 1·2·4·6·10·16 (4·8·16·24·40·64px)      font-sans 본문 / font-mono 통계
 ```

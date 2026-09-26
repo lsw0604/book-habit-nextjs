@@ -9,14 +9,14 @@ import { cn } from "@/shared/lib";
  * ## 배경을 채우는 배지 vs 글자만 물들이는 배지
  *
  * ⑦은 배지 색을 `bg-secondary` 또는 상태색 셋으로 제한하면서, 같은 절에서
- * "블루 배경은 **조작하는** 표면과 일시적 피드백에만"이라고 못박는다. 그래서
+ * "청록 배경은 **조작하는** 표면과 일시적 피드백에만"이라고 못박는다. 그래서
  * 클릭할 수 있는 배지는 `secondary`를 쓰지만, 필터 요약처럼 **읽기 전용으로
  * 항상 떠 있는** 배지는 배경을 채우면 그 규칙과 충돌한다. 그런 자리는
  * `outline`/`highlight`로 배경 없이 테두리와 글자만 쓴다.
  *
- * `highlight`의 글자가 `text-primary`가 아닌 `text-title`인 이유는 대비다.
- * 라이트에서 `--primary`(#2196F3)는 흰 배경 대비 약 3:1이라 12px 텍스트에는
- * WCAG AA(4.5:1)에 못 미친다. `--title`(#0D47A1)은 12:1이고, `--secondary-foreground`
+ * `highlight`의 글자가 `text-primary`가 아닌 `text-title`인 이유는 대비 여유다.
+ * 라이트에서 `--primary`(#1E7A80)는 흰 배경 대비 5.06:1로 12px 텍스트의
+ * WCAG AA(4.5:1)를 겨우 넘고 `bg-card` 위에선 4.64:1이다. `--title`(#0E4A4F)은 9.95:1이고, `--secondary-foreground`
  * 주석이 말하는 "배지 텍스트" 값이 정확히 이것이다.
  */
 const badgeVariants = cva(
@@ -30,7 +30,7 @@ const badgeVariants = cva(
         outline: "border-border text-muted-foreground",
         /** 배경 없이 글자를 물들인다. 표시 전용 배지의 강조. */
         highlight: "border-secondary text-title",
-        /** 되돌릴 수 없는 상태 표시 전용. 팔레트의 유일한 비블루(DESIGN.md ②). */
+        /** 되돌릴 수 없는 상태 표시 전용. 팔레트의 유일한 비청록(DESIGN.md ②). */
         destructive: "bg-destructive text-primary-foreground",
       },
     },

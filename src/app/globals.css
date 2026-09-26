@@ -77,27 +77,27 @@
 :root {
   --background: #ffffff; /* background.primary */
   --foreground: #333333; /* text.primary */
-  --title: #0d47a1; /* text.title */
+  --title: #0e4a4f; /* text.title */
 
   --card: #f5f5f5; /* background.surface — muted와 동일 톤(gray100). primary는 버튼·배지 전용, 카드 배경엔 안 쓴다 */
   --card-foreground: #333333;
   --popover: #ffffff;
   --popover-foreground: #333333;
 
-  --primary: #2196f3; /* action.primary */
+  --primary: #1e7a80; /* action.primary */
   --primary-foreground: #ffffff; /* text.inverse */
-  --primary-hover: #0d47a1; /* action.primaryHover */
+  --primary-hover: #0e4a4f; /* action.primaryHover */
   --disabled: #e0e0e0; /* action.disabled */
-  --secondary: #90caf9; /* action.secondary */
-  --secondary-foreground: #0d47a1; /* 배지 텍스트 = text.title */
+  --secondary: #a6e3e9; /* action.secondary */
+  --secondary-foreground: #0e4a4f; /* 배지 텍스트 = text.title */
 
   --muted: #f5f5f5; /* background.subtle */
   --muted-foreground: #757575; /* text.secondary */
-  --accent: #e3f2fd; /* hover 배경 = background.surface */
-  --accent-foreground: #0d47a1;
+  --accent: #e3fdfd; /* hover 배경 = background.surface */
+  --accent-foreground: #0e4a4f;
 
   /*
-   * 팔레트에서 블루가 아닌 유일한 색(rose.600). Success/Warning 토큰은 두지 않는다 — 근거는
+   * 팔레트에서 청록이 아닌 유일한 색(rose.600). Success/Warning 토큰은 두지 않는다 — 근거는
    * DESIGN.md ②. 흰 배경 대비 4.70:1로 FieldError(Small 14px)와 버튼 위 흰 글자를 모두 통과하는
    * 첫 rose 단계다(rose.500은 3.67:1로 미달).
    */
@@ -105,7 +105,7 @@
 
   --border: #e0e0e0; /* border.default */
   --input: #e0e0e0;
-  --ring: #90caf9; /* border.focus */
+  --ring: #a6e3e9; /* border.focus */
 
   --shadow-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.06);
   --shadow-elevation-2: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -127,37 +127,37 @@
    */
   --radius: 0.5rem;
 
-  --chart-1: #2196f3;
-  --chart-2: #90caf9;
-  --chart-3: #0d47a1;
+  --chart-1: #1e7a80;
+  --chart-2: #a6e3e9;
+  --chart-3: #0e4a4f;
   --chart-4: #757575;
   --chart-5: #e0e0e0;
 
   --sidebar: #ffffff;
   --sidebar-foreground: #333333;
-  --sidebar-primary: #2196f3;
+  --sidebar-primary: #1e7a80;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e3f2fd;
-  --sidebar-accent-foreground: #0d47a1;
+  --sidebar-accent: #e3fdfd;
+  --sidebar-accent-foreground: #0e4a4f;
   --sidebar-border: #e0e0e0;
-  --sidebar-ring: #90caf9;
+  --sidebar-ring: #a6e3e9;
 }
 
 /* Dark — DESIGN.md ② Dark Theme */
 .dark {
   --background: #121418; /* darkScale.bg */
   --foreground: #e0e0e0; /* text.primary */
-  --title: #e3f2fd; /* text.title */
+  --title: #e3fdfd; /* text.title */
 
   --card: #1e232b; /* darkScale.surface */
   --card-foreground: #e0e0e0;
   --popover: #1e232b;
   --popover-foreground: #e0e0e0;
 
-  /* 다크에서 action.primary는 옅은 블루라 그 위 텍스트는 반드시 어두운 색이다. */
-  --primary: #90caf9;
+  /* 다크에서 action.primary는 옅은 청록이라 그 위 텍스트는 반드시 어두운 색이다. */
+  --primary: #a6e3e9;
   --primary-foreground: #121418; /* text.inverse */
-  --primary-hover: #2196f3; /* action.primaryHover */
+  --primary-hover: #71c9ce; /* action.primaryHover */
   /*
    * 라이트의 action.disabled(#E0E0E0)는 gray500(text.secondary, #757575)보다
    * 밝아 배경·글자가 갈린다. 다크에서 그대로 #757575를 쓰면 disabled 배경과
@@ -166,27 +166,27 @@
    * 동일)로 가라앉혀 라이트와 같은 관계(배경 ≠ 글자색)를 다크에서도 지킨다.
    */
   --disabled: #1e232b; /* action.disabled */
-  --secondary: #0d47a1;
-  --secondary-foreground: #e3f2fd;
+  --secondary: #0e4a4f;
+  --secondary-foreground: #e3fdfd;
 
   /*
-   * DESIGN.md의 background.subtle 다크값은 blue.900(#0D47A1)이지만 여기 쓰지 않는다.
+   * DESIGN.md의 background.subtle 다크값은 teal.900(#0E4A4F)이지만 여기 쓰지 않는다.
    * shadcn에서 muted는 비활성 배경·스켈레톤처럼 **뒤로 물러나야 하는** 자리인데
-   * 채도 높은 파랑을 넣으면 역할이 반대가 된다. 라이트의 gray100이 중립으로
+   * 채도 높은 청록을 넣으면 역할이 반대가 된다. 라이트의 gray100이 중립으로
    * 물러나는 것과도 비대칭이다. 같은 계열의 서피스 색을 써서 대칭을 맞춘다.
-   * blue.900은 --secondary로 이미 노출돼 있어 잃는 값도 없다.
+   * teal.900은 --secondary로 이미 노출돼 있어 잃는 값도 없다.
    */
   --muted: #1e232b; /* darkScale.surface */
   --muted-foreground: #757575;
   --accent: #1e232b;
-  --accent-foreground: #e3f2fd;
+  --accent-foreground: #e3fdfd;
 
   /* --primary와 같은 이유로 한 단계 밝힌다. #121418 대비 9.75:1. */
   --destructive: #fda4af; /* Danger — rose.300 */
 
   --border: #757575;
   --input: #757575;
-  --ring: #2196f3; /* border.focus */
+  --ring: #71c9ce; /* border.focus */
 
   --shadow-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-elevation-2: 0 4px 8px rgba(0, 0, 0, 0.5);
@@ -195,20 +195,20 @@
 
   --backdrop: rgba(0, 0, 0, 0.6);
 
-  --chart-1: #90caf9;
-  --chart-2: #2196f3;
-  --chart-3: #e3f2fd;
+  --chart-1: #a6e3e9;
+  --chart-2: #71c9ce;
+  --chart-3: #e3fdfd;
   --chart-4: #757575;
-  --chart-5: #0d47a1;
+  --chart-5: #0e4a4f;
 
   --sidebar: #1e232b;
   --sidebar-foreground: #e0e0e0;
-  --sidebar-primary: #90caf9;
+  --sidebar-primary: #a6e3e9;
   --sidebar-primary-foreground: #121418;
-  --sidebar-accent: #0d47a1;
-  --sidebar-accent-foreground: #e3f2fd;
+  --sidebar-accent: #0e4a4f;
+  --sidebar-accent-foreground: #e3fdfd;
   --sidebar-border: #757575;
-  --sidebar-ring: #2196f3;
+  --sidebar-ring: #71c9ce;
 }
 
 @layer base {
