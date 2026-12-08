@@ -102,19 +102,19 @@ export function SearchBookList() {
        */}
       {data.map((book, index) => {
         // 좁힌 타입을 클로저(onClick)까지 들고 가려면 지역 변수로 뽑아야 한다.
-        const { identifier } = book;
+        const { isbn } = book;
 
         return (
           <li
-            key={identifier?.value ?? `${book.title}-${index}`}
+            key={isbn ?? `${book.title}-${index}`}
             className="min-w-0"
           >
-            {identifier?.type === "ISBN" ? (
+            {isbn ? (
               <Link
-                href={`/search/${identifier.value}?${searchParams.toString()}`}
+                href={`/search/${isbn}?${searchParams.toString()}`}
                 onClick={() =>
                   trackBook({
-                    identifier,
+                    isbn,
                     title: book.title,
                     authors: book.authors,
                     publisher: book.publisher,

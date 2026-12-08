@@ -1,14 +1,12 @@
 "use client";
 
-import { NewspaperIcon } from "lucide-react";
-
 import {
   BookOverview,
   BookOverviewSkeleton,
   useFetchBookDetail,
   type BookDetail,
 } from "@/entities/book";
-import { EmptyState, QueryState } from "@/shared/ui";
+import { QueryState } from "@/shared/ui";
 
 interface BookDetailViewProps {
   isbn: string;
@@ -38,21 +36,10 @@ export function BookDetailView({ isbn }: BookDetailViewProps) {
 }
 
 /*
- * 검색 리스트가 ISSN에 링크를 걸지 않으므로 보통은 여기 닿지 않는다. 하지만 URL
- * 직접 입력·예전 링크·북마크로는 들어올 수 있어 같은 판단을 한 번 더 한다.
- * 목록에서만 막으면 "리스트에선 안 되는데 링크로는 되네"가 되어 규칙이 새어 나간다.
+ * 정기간행물(ISSN) 분기는 두지 않는다. 상세 조회 API가 ISBN만 받으므로 ISSN으로
+ * 들어오면 조회 실패로 끝나고, 그건 위 `QueryState`의 에러 화면이 맡는다.
  */
 function BookDetailContent({ book }: { book: BookDetail }) {
-  if (book.identifier?.type === "ISSN") {
-    return (
-      <EmptyState
-        icon={NewspaperIcon}
-        title="정기간행물은 기록할 수 없어요"
-        description="잡지·학술지는 아직 지원하지 않습니다. 단행본을 검색해 주세요."
-      />
-    );
-  }
-
   return (
     /*
      * 읽기 폭을 max-w-3xl로 제한한다. lg 이상에서 detail 패널이 넓어지면

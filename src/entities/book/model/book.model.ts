@@ -1,29 +1,21 @@
-export type BookIdentifierType = "ISBN" | "ISSN";
-
 /**
- * 정규화된 도서 식별자.
- *
- * 값과 종류를 한 덩어리로 묶는다. 예전처럼 `isbn: string` 하나만 두면
- * "값은 비었는데 종류는 ISBN" 같은 불가능한 상태가 타입상 표현 가능해지고,
- * 호출부가 `isbn === ""`을 매번 확인해야 한다.
+ * 도서 상세. 값은 **도메인 값** 그대로다 — 날짜는 `YYYY-MM-DD` 원본, 쪽수는 숫자,
+ * 없으면 `null`. 사람이 읽을 문자열로 바꾸는 일은 렌더 시점의 formatter가 한다
+ * (`lib/book.formatter.ts`). 매퍼에서 문구를 구워 넣으면 "값이 없다"는 사실이
+ * "알 수 없음" 같은 글자 속에 묻혀, 화면마다 다르게 처리할 수 없게 된다.
  */
-export interface BookIdentifier {
-  /** 13자리 EAN-13. ISBN은 978·979로, ISSN 바코드는 977로 시작한다. */
-  value: string;
-  type: BookIdentifierType;
-}
-
 export interface BookDetail {
-  /** 정규화에 실패하면 `null`. 원본이 비었거나 체크디지트가 깨진 경우다. */
-  identifier: BookIdentifier | null;
+  /** BE가 정규화한 ISBN-13. 상세 조회 경로가 ISBN만 받으므로 항상 있다. */
+  isbn: string;
   title: string;
   authors: string[];
   translators: string[];
   publisher: string | null;
-  pubDate: string;
+  /** `YYYY-MM-DD`. */
+  pubDate: string | null;
   thumbnail: string | null;
   coverImage: string | null;
-  totalPage: string;
+  totalPage: number | null;
   /** YES24 상품 링크. 있으면 "정보 제공: YES24" 출처와 함께 보여야 한다(`BookDetailDTO.url`). */
   url: string | null;
 }
@@ -36,27 +28,39 @@ export interface BookDetail {
  * 최신순 정렬은 배열 순서가 대신하므로 타임스탬프도 두지 않는다.
  */
 export interface RecentBook {
-  /** ISSN은 상세로 갈 수 없어 애초에 기록되지 않는다. */
-  identifier: BookIdentifier;
+  /** 상세로 갈 수 있는 ISBN 도서만 기록된다. */
+  isbn: string;
   title: string;
   authors: string[];
   publisher: string | null;
-  pubDate: string;
+  /** `YYYY-MM-DD`. */
+  pubDate: string | null;
   thumbnail: string | null;
 }
 
-export interface BookSummary {
-  /**
-   * ISBN 도서일 때만 값이 있다. `null`이면 상세로 이동할 수도, 서재에 담을 수도 없다.
-   * 검색 응답이 ISSN에는 값을 주지 않아서, 이유는 `identifierType`으로 따로 본다.
-   */
-  identifier: BookIdentifier | null;
-  /** `identifier`가 `null`인 이유를 가른다 — 잡지(ISSN)인지, 식별자를 못 읽었는지. */
-  identifierType: "ISBN" | "ISSN" | "UNKNOWN";
+interface BookSummaryBase {
   title: string;
   authors: string[];
   translators: string[];
-  pubDate: string;
+  /** `YYYY-MM-DD`. */
+  pubDate: string | null;
   publisher: string | null;
   thumbnail: string | null;
 }
+
+/**
+ * 검색 결과 한 건.
+ *
+ * `isbn`과 `identifierType`을 판별 유니온으로 묶는다. DTO에서는 두 필드가 따로
+ * 놀아서 "ISBN인데 `isbn`이 없음" 같은 상태가 타입상 가능하다. 여기서는
+ * `identifierType === "ISBN"`을 확인하면 `isbn`이 `string`으로 좁혀지고, 그 한 줄이
+ * 곧 "상세로 갈 수 있고 서재에 담을 수 있다"는 규칙이다.
+ *
+ * ISSN(잡지)과 UNKNOWN(판별 불가)을 나눠 두는 이유는 사용자에게 보여줄 사유가
+ * 다르기 때문이다.
+ */
+export type BookSummary = BookSummaryBase &
+  (
+    | { identifierType: "ISBN"; isbn: string }
+    | { identifierType: "ISSN" | "UNKNOWN"; isbn: null }
+  );

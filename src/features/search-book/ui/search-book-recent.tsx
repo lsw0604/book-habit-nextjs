@@ -40,11 +40,11 @@ export function SearchBookRecent() {
            * 키보드 동작이 모두 깨진다. 형제로 두고 Link가 남은 폭을 차지한다.
            */
           <li
-            key={book.identifier.value}
+            key={book.isbn}
             className="flex min-w-0 items-center gap-1"
           >
             <Link
-              href={`/search/${book.identifier.value}`}
+              href={`/search/${book.isbn}`}
               className="min-w-0 flex-1 rounded-lg transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               <BookCard book={book} />
@@ -58,7 +58,7 @@ export function SearchBookRecent() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => removeBook(book.identifier.value)}
+              onClick={() => removeBook(book.isbn)}
               aria-label={`${book.title}을(를) 최근 본 책에서 삭제`}
               className="shrink-0 text-muted-foreground hover:text-foreground"
             >

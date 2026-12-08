@@ -1,42 +1,54 @@
 import type { BookDetailDTO, BookSummaryDTO } from "../api";
 import type { BookDetail, BookSummary } from "../model";
 
-import {
-  formatPubDate,
-  formatTotalPage,
-  normalizeIdentifier,
-} from "./book.formatter";
-
-/**
- * `authors`·`translators`는 배열 그대로 통과시킨다(`...rest`).
- *
- * 여기서 문자열로 뭉개면 되돌릴 수 없어서, 공간이 넉넉한 상세 화면과 한 줄짜리
- * 리스트 로우가 같은 값을 받게 된다. 실제로 그래서 상세 페이지에서 저자가
- * "김영하 외 2명"으로 잘려 나머지 이름을 볼 방법이 없었다. 어떻게 줄일지는
- * 공간을 아는 렌더 시점이 정한다(`shared/lib`의 `formatNames`·`formatNamesShort`).
+/*
+ * mapper는 JSON으로 넘어오며 잃은 **타입과 의미를 되살리는 일**만 한다. 사람이 읽을
+ * 문자열(날짜 형식·"쪽"·"정보 없음")은 만들지 않는다 — 그건 렌더 시점의
+ * `book.formatter.ts` 몫이다. 그래서 이 파일은 formatter를 import하지 않는다.
  */
-export const toDetailBookViewModel = (dto: BookDetailDTO): BookDetail => {
-  const { isbn, pubDate, totalPage, ...rest } = dto;
-
-  return {
-    ...rest,
-    identifier: normalizeIdentifier(isbn),
-    pubDate: formatPubDate(pubDate),
-    totalPage: formatTotalPage(totalPage),
-  };
-};
 
 /**
- * BE가 이미 ISBN-13으로 정규화해 주지만 `normalizeIdentifier`를 한 번 더 거친다.
- * 이 값이 그대로 URL(`/search/:isbn`)과 서재 등록 요청에 실리므로, 체크디지트가
- * 깨진 값이 섞여 들어와도 여기서 `null`로 막는다.
+ * 지금 응답은 뷰모델과 모양이 같아 그대로 통과시킨다. 그래도 함수를 두는 이유는
+ * 이곳이 BE 명세 변화를 흡수하는 이음매이기 때문이다 — 응답 필드가 바뀌어도
+ * 여기만 고치면 화면은 그대로다.
+ */
+export const toDetailBookViewModel = (dto: BookDetailDTO): BookDetail => ({
+  isbn: dto.isbn,
+  title: dto.title,
+  authors: dto.authors,
+  translators: dto.translators,
+  publisher: dto.publisher,
+  pubDate: dto.pubDate,
+  thumbnail: dto.thumbnail,
+  coverImage: dto.coverImage,
+  totalPage: dto.totalPage,
+  url: dto.url,
+});
+
+/**
+ * DTO에서 따로 노는 `isbn`·`identifierType`을 판별 유니온으로 묶는다.
+ *
+ * BE가 `ISBN`이라고 하면서 `isbn`을 비워 보내면 `UNKNOWN`으로 낮춘다. 이 값이
+ * 그대로 상세 URL(`/search/:isbn`)과 서재 등록 요청에 실리므로, "ISBN인데 값이
+ * 없는" 상태가 화면까지 가면 깨진 링크가 된다.
  */
 export const toSummaryBookViewModel = (dto: BookSummaryDTO): BookSummary => {
-  const { isbn, pubDate, ...rest } = dto;
+  const base = {
+    title: dto.title,
+    authors: dto.authors,
+    translators: dto.translators,
+    pubDate: dto.pubDate,
+    publisher: dto.publisher,
+    thumbnail: dto.thumbnail,
+  };
+
+  if (dto.identifierType === "ISBN" && dto.isbn) {
+    return { ...base, identifierType: "ISBN", isbn: dto.isbn };
+  }
 
   return {
-    ...rest,
-    identifier: dto.identifierType === "ISBN" ? normalizeIdentifier(isbn) : null,
-    pubDate: formatPubDate(pubDate),
+    ...base,
+    identifierType: dto.identifierType === "ISSN" ? "ISSN" : "UNKNOWN",
+    isbn: null,
   };
 };

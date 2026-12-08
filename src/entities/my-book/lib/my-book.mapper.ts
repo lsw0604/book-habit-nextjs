@@ -47,7 +47,10 @@ export const toMyBookDetailViewModel = (dto: MyBookDetailDTO): MyBookDetail => (
     authors: dto.book.authors,
     translators: dto.book.translators,
     publisher: dto.book.publisher,
-    pubDate: formatMyBookDate(dto.book.pubDate),
+    // 원본(`YYYY-MM-DD`) 그대로 넘긴다. 이 값을 그리는 서지 표(`entities/book`의
+    // `BookOverview`)가 렌더 시점에 날짜 형식을 입힌다 — 여기서 미리 포맷하면 두 번
+    // 포맷되어 "유효하지 않은 날짜 형식입니다."가 뜬다.
+    pubDate: dto.book.pubDate,
     coverImage: dto.book.coverImage,
     description: dto.book.description,
     totalPage: dto.book.totalPage,

@@ -1,22 +1,25 @@
 import { DescriptionList } from "@/shared/ui";
 
-import { formatNames } from "../lib/book.formatter";
+import {
+  formatNames,
+  formatPubDate,
+  formatTotalPage,
+} from "../lib/book.formatter";
 
 /**
- * 서지 정보를 그리는 데 필요한 만큼만 받는다. `BookDetail`을 통째로 요구하지
- * 않는 이유는 `entities/my-book`의 `MyBookDetail['book']`도 같은 표를 써야 하기
- * 때문이다 — 두 슬라이스는 서로를 참조할 수 없으므로(골든룰 3), 구조적으로
- * 겹치는 최소 형태만 받아 양쪽이 그대로 넘길 수 있게 한다.
+ * 이 표의 계약. `BookOverviewInfo`의 일부라 내부용이다(`ui/index.ts`가 공개하지 않는다).
  *
- * `totalPage`가 `string | number`인 것도 같은 이유다. 도서 상세 응답을 매핑한
- * `BookDetail`은 문자열, 서재 항목은 숫자로 들고 있다.
+ * 값은 표시 문자열이 아니라 **도메인 값**으로 받는다. 단위("쪽")·날짜 형식·대체
+ * 문구("정보 없음")는 이 표가 붙인다 — 넘기는 쪽이 문구를 정하면 같은 표가 들어온
+ * 경로마다 다른 글자를 그린다(실제로 "알 수 없음"/"정보 없음"이 갈렸었다).
  */
 export interface BookInfo {
   authors: string[];
   translators: string[];
   publisher: string | null;
+  /** `YYYY-MM-DD`. */
   pubDate: string | null;
-  totalPage: string | number | null;
+  totalPage: number | null;
 }
 
 /**
@@ -34,9 +37,12 @@ export function BookInfoTable({ book }: { book: BookInfo }) {
       items={[
         { label: "작가", value: formatNames(book.authors) ?? "미상" },
         ...(translators ? [{ label: "역자", value: translators }] : []),
-        { label: "출판일", value: book.pubDate ?? "정보 없음" },
+        { label: "출판일", value: formatPubDate(book.pubDate) ?? "정보 없음" },
         { label: "출판사", value: book.publisher ?? "정보 없음" },
-        { label: "책 페이지", value: book.totalPage ?? "정보 없음" },
+        {
+          label: "책 페이지",
+          value: formatTotalPage(book.totalPage) ?? "정보 없음",
+        },
       ]}
     />
   );

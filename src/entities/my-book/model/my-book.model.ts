@@ -69,6 +69,7 @@ export interface MyBookDetail {
     authors: string[];
     translators: string[];
     publisher: string | null;
+    /** `YYYY-MM-DD` 원본. 표시 형식은 그리는 쪽이 입힌다. */
     pubDate: string | null;
     coverImage: string | null;
     description: string | null;

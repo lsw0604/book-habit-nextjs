@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { Thumbnail } from "@/shared/ui";
 
-import { formatNamesShort } from "../lib/book.formatter";
+import { formatNamesShort, formatPubDate } from "../lib/book.formatter";
 import type { BookSummary } from "../model";
 
 /**
@@ -44,7 +44,10 @@ export function BookCard({ book, trailing }: BookCardProps) {
           {formatNamesShort(book.authors) ?? "미상"}
         </p>
         <p className="truncate text-xs text-muted-foreground">
-          {book.publisher} · {book.pubDate}
+          {/* 한쪽만 없을 때 " · 2024년…"처럼 구분자가 홀로 남지 않게 있는 값만 잇는다. */}
+          {[book.publisher, formatPubDate(book.pubDate)]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
       </div>
       {trailing ? <div className="shrink-0">{trailing}</div> : null}

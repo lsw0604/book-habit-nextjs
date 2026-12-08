@@ -49,7 +49,7 @@ export function useRecentBooks() {
     (book: RecentBook) => {
       setStored((prev) => {
         const rest = (Array.isArray(prev) ? prev : []).filter(
-          (item) => item.identifier.value !== book.identifier.value,
+          (item) => item.isbn !== book.isbn,
         );
         return [book, ...rest].slice(0, MAX_RECENT_BOOKS);
       });
@@ -59,10 +59,10 @@ export function useRecentBooks() {
 
   /** 잘못 눌러 들어온 책을 빼낸다. 목록에서만 지울 뿐 책 데이터에는 영향이 없다. */
   const removeBook = useCallback(
-    (identifierValue: string) => {
+    (isbn: string) => {
       setStored((prev) =>
         (Array.isArray(prev) ? prev : []).filter(
-          (item) => item.identifier.value !== identifierValue,
+          (item) => item.isbn !== isbn,
         ),
       );
     },

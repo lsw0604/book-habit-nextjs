@@ -12,10 +12,14 @@ import {
 import { BookInfoTable, type BookInfo } from "./book-info-table";
 
 /**
- * 책 블록을 그리는 데 필요한 만큼만 받는다. `BookInfoTable`의 `BookInfo`와 같은
- * 이유로 `BookDetail`을 통째로 요구하지 않는다 — `entities/my-book`의
- * `MyBookDetail['book']`도 그대로 넘길 수 있어야 하는데, 두 슬라이스는 서로를
- * 참조할 수 없다(골든룰 3).
+ * 이 블록의 계약 — 그리는 데 필요한 값만, 도메인 값으로 받는다.
+ *
+ * `BookDetail`에서 파생(`Pick`)하지 않고 독립 타입으로 두는 이유: 검색 상세와 서재
+ * 상세가 이 블록을 공유하는 건 **UX 때문이지 데이터가 같아서가 아니다.** 서재 항목의
+ * 책 정보는 별개 슬라이스(`entities/my-book`)의 별개 모델이고, 이름이 같은 필드도
+ * 뜻이 다를 수 있다(서재의 쪽수는 사용자가 판본에 맞게 고친 값이 우선한다). 그래서
+ * 계약은 이 컴포넌트가 소유하고, 어떤 값을 넣을지는 조합하는 상위 레이어(views)가
+ * 정한다(골든룰 3).
  */
 export interface BookOverviewInfo extends BookInfo {
   title: string;

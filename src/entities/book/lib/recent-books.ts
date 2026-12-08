@@ -13,7 +13,9 @@ export function isRecentBook(value: unknown): value is RecentBook {
   const book = value as Partial<RecentBook>;
   return (
     typeof book.title === "string" &&
-    typeof book.identifier?.value === "string" &&
+    // 예전 버전은 `identifier: { value, type }`로 저장했다. 그런 항목은 여기서 버린다
+    // (최대 5권이라 잃는 게 적고, 옮겨 담는 코드를 남길 만큼의 가치가 없다).
+    typeof book.isbn === "string" &&
     // 예전 버전은 `authors`를 이미 포맷된 문자열로 저장했다. 문자열에도 `.length`가
     // 있어서 `formatNamesShort`가 글자 수를 사람 수로 읽는다("김영하" → "김 외 2명").
     // 타입만 보고 통과시키면 예외 없이 조용히 틀린 값이 나오므로 배열인지 확인한다.
