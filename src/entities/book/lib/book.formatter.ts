@@ -4,38 +4,11 @@ import { formatDate } from "@/shared/lib";
 
 import type { BookIdentifier } from "../model";
 
-export const formatAuthor = (authors: string[]): string => {
-  if (authors.length === 0) return "미상";
-  if (authors.length === 1) return authors[0];
-  return `${authors[0]} 외 ${authors.length - 1}명`;
-};
-
-export const formatTranslator = (translators: string[]): string => {
-  if (translators.length === 0) return "-";
-  if (translators.length === 1) return `${translators[0]} 역`;
-  return `${translators[0]} 외 ${translators.length - 1}명 역`;
-};
-
 export const formatPubDate = (pubDate: string | null): string =>
   pubDate ? formatDate(pubDate, "medium") : "알 수 없음";
 
 export const formatTotalPage = (page: number | null): string =>
   page ? `${page}쪽` : "알 수 없음";
-
-/**
- * 알라딘 설명 필드는 `<br>`로 줄바꿈을 표현한다. `dangerouslySetInnerHTML` 없이
- * 렌더링할 수 있도록 줄바꿈만 남기고 나머지 태그는 제거한다.
- */
-export const formatDescription = (description: string | null): string | null => {
-  if (!description) return null;
-
-  const plainText = description
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
-    .trim();
-
-  return plainText || null;
-};
 
 /**
  * EAN-13 체크디지트 검증. ISBN-13(978·979)과 ISSN 바코드(977)가 같은 규칙을 쓴다.
@@ -114,4 +87,28 @@ export const normalizeIdentifier = (
   }
 
   return null;
+};
+
+/**
+ * 이름을 전부 나열한다. 상세 화면처럼 공간이 있는 자리용. 빈 배열이면 `null` —
+ * "미상" 같은 대체 문구는 호출부가 정한다. "저자가 없다"(데이터 누락)와 "역자가
+ * 없다"(번역서가 아님)는 뜻이 달라 여기서 한 문구로 못 정한다.
+ */
+export const formatNames = (names: string[]): string | null =>
+  names.length > 0 ? names.join(", ") : null;
+
+/**
+ * 한 줄에 들어가야 하는 자리(리스트 로우·카드)용. 빈 배열이면 `null`.
+ *
+ * **2명까지는 축약하지 않는다.** `"김영하 외 1명"`과 `"김영하, 김훈"`은 길이가
+ * 같은데 후자가 이름을 하나 더 준다. 축약이 이득을 내는 건 3명부터다.
+ *
+ * `shared`가 아니라 여기 있는 이유: 로직에 책 어휘는 없지만 쓰는 곳이 이 슬라이스
+ * 뿐이고, 축약 기준도 검색 결과 한 줄 폭에 맞춘 판단이다. 다른 슬라이스가 같은
+ * 정책을 필요로 하면 그때 `shared/lib`로 내린다(골든룰 3).
+ */
+export const formatNamesShort = (names: string[]): string | null => {
+  if (names.length === 0) return null;
+  if (names.length <= 2) return names.join(", ");
+  return `${names[0]} 외 ${names.length - 1}명`;
 };

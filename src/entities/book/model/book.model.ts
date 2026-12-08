@@ -17,8 +17,8 @@ export interface BookDetail {
   /** 정규화에 실패하면 `null`. 원본이 비었거나 체크디지트가 깨진 경우다. */
   identifier: BookIdentifier | null;
   title: string;
-  authors: string;
-  translators: string;
+  authors: string[];
+  translators: string[];
   publisher: string | null;
   pubDate: string;
   thumbnail: string | null;
@@ -39,7 +39,7 @@ export interface RecentBook {
   /** ISSN은 상세로 갈 수 없어 애초에 기록되지 않는다. */
   identifier: BookIdentifier;
   title: string;
-  authors: string;
+  authors: string[];
   publisher: string | null;
   pubDate: string;
   thumbnail: string | null;
@@ -54,8 +54,8 @@ export interface BookSummary {
   /** `identifier`가 `null`인 이유를 가른다 — 잡지(ISSN)인지, 식별자를 못 읽었는지. */
   identifierType: "ISBN" | "ISSN" | "UNKNOWN";
   title: string;
-  authors: string;
-  translators: string;
+  authors: string[];
+  translators: string[];
   pubDate: string;
   publisher: string | null;
   thumbnail: string | null;

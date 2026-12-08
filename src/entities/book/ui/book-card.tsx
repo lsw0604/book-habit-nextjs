@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Thumbnail } from "@/shared/ui";
 
+import { formatNamesShort } from "../lib/book.formatter";
 import type { BookSummary } from "../model";
 
 /**
@@ -39,7 +40,9 @@ export function BookCard({ book, trailing }: BookCardProps) {
         <h3 className="truncate text-base font-semibold text-title">
           {book.title}
         </h3>
-        <p className="truncate text-sm text-muted-foreground">{book.authors}</p>
+        <p className="truncate text-sm text-muted-foreground">
+          {formatNamesShort(book.authors) ?? "미상"}
+        </p>
         <p className="truncate text-xs text-muted-foreground">
           {book.publisher} · {book.pubDate}
         </p>
