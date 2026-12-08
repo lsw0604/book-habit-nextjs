@@ -8,11 +8,18 @@ CQRS(쓰기/읽기 분리) 원칙으로 명확히 고정한 **클린 FSD**를 �
 
 ## 1. 절대 규칙 (Golden Rules)
 
-1. **Features/Entities 배치는 아래 순서대로 판정한다** (위에서 걸리면 즉시 확정, 더 내려가지 않는다):
-   1) `POST` `PUT` `PATCH` `DELETE` → `features`.
-   2) `GET`이지만 필수 파라미터가 **자유 텍스트 검색어**(구조화되지 않은 입력)인 경우 → `features`.
-      조회 함수·입력 UI를 전부 feature가 소유한다.
-   3) 그 외 모든 `GET`(식별자 단건 조회, 구조화된 필터/정렬/페이지네이션 목록) → `entities`.
+1. **Features/Entities 배치는 HTTP 메소드 하나로 판정한다** (CQRS — 예외 없음):
+   1) `POST` `PUT` `PATCH` `DELETE` → `features` (Command).
+   2) 모든 `GET` → `entities` (Query). 식별자 단건 조회, 구조화된 필터 목록, **자유 텍스트
+      검색까지** 전부다. DTO·조회 함수·queryKey·조회 훅·표시 UI를 entity가 소유한다.
+   - **조회 조건을 입력받는 UI**(검색창·필터·정렬 토글)는 둘 다 아니고 `widgets`가 소유한다.
+     입력 상태(디바운스·URL 동기화 포함)를 들고 entities의 조회 훅에 파라미터만 넘긴다.
+     단 **쓰기를 위한 입력**은 그 자동완성이 조회를 하더라도 feature 몫이다
+     (예: 태그 추가 폼의 태그 자동완성 → `features/my-book-tag-manage`가 `entities/tag` 조회 훅을 쓴다).
+     가르는 기준은 "입력의 끝이 쓰기냐, 보이는 결과만 바뀌냐"다.
+   > 예전에는 "필수 파라미터가 자유 텍스트인 `GET`"을 features에 두는 예외가 있었다.
+   > 같은 자유 텍스트 읽기가 `query`가 선택이면(`/api/tag`) entities, 필수면(`/api/books`)
+   > features로 갈렸고, 그 feature도 결국 검색 DTO를 `entities/book`에서 빌려 써서 폐지했다.
 2. **상위 레이어 → 하위 레이어 단방향 참조만 허용.** 하위 레이어는 상위 레이어를
    import 할 수 없다.
 3. **같은 레이어 내 다른 슬라이스 간 참조 금지.** 공유 로직이 필요하면
@@ -20,10 +27,10 @@ CQRS(쓰기/읽기 분리) 원칙으로 명확히 고정한 **클린 FSD**를 �
    - **queryKey 교차 무효화**도 동일하게 적용한다: 한 feature의 뮤테이션이 다른 슬라이스가
      소유한 조회 결과를 무효화해야 한다면, 그 **queryKey 팩토리**를 `entities`(또는 `shared`)로
      하향 이관해 양쪽이 그곳에서 import한다. feature가 다른 슬라이스의 queryKey를 직접
-     참조하지 않는다. 조회는 규칙 1에 따라 보통 `entities` 소유이고, feature가 조회를
-     소유하는 경우는 자유 텍스트 검색(규칙 1-2)뿐이다 — 그 경우도 동일하게 하향 이관한다.
-     (예: 태그 조회는 규칙 1-3)에 따라 `entities/tag`가 조회 함수와 queryKey 팩토리를
-     소유하고, `features/my-book-tag-manage`가 태그 생성 후 그곳을 통해 무효화한다.)
+     참조하지 않는다. 조회는 규칙 1에 따라 전부 `entities` 소유이므로 queryKey 팩토리도
+     항상 `entities`에 있다. (예: 태그 조회는 규칙 1-2)에 따라 `entities/tag`가 조회 함수와
+     queryKey 팩토리를 소유하고, `features/my-book-tag-manage`가 태그 생성 후 그곳을 통해
+     무효화한다.)
    - **entities 간 UI 공유**도 동일 원칙이다: 두 entities 슬라이스가 같은 표시 로직을
      써야 하면(예: 책 자체 정보와 서재 항목에 딸린 책 정보처럼 원본이 같은 데이터),
      컴포넌트는 원본 데이터를 소유한 슬라이스에 두고 **도메인 타입을 통째로 받지 않는
@@ -32,9 +39,9 @@ CQRS(쓰기/읽기 분리) 원칙으로 명확히 고정한 **클린 FSD**를 �
      맞춰 넘긴다. (예: `entities/book/ui/book-info-table.tsx`의 `BookInfo` 타입 —
      `entities/book`의 `BookDetail`과 `entities/my-book`의 `MyBookDetail['book']`이
      둘 다 이 최소 타입에 맞춰 그대로 넘긴다.)
-   - 검색류 feature가 공유하는 디바운스/URL 동기화 로직은 `shared/lib/`에 두는 것을
-     미리 승인한다 (신규 검색 feature마다 재구현하거나 서로 참조하지 않는다).
-     단 **검색 feature가 둘 이상이 되기 전에는 만들지 않는다** — 공유할 상대가 없는
+   - 검색·필터 widget이 공유하는 디바운스/URL 동기화 로직은 `shared/lib/`에 두는 것을
+     미리 승인한다 (widget마다 재구현하거나 서로 참조하지 않는다).
+     단 **그런 widget이 둘 이상이 되기 전에는 만들지 않는다** — 공유할 상대가 없는
      공용 훅은 검증되지 않은 채 남아 다음 사람을 헷갈리게 한다(실제로 그래서 한 번 지웠다).
 4. **폴더 구조를 임의로 새로 만들지 않는다.** 기존 레이어/세그먼트 규칙 안에서만 배치하고,
    애매하면 아래 판정 표(3장)를 따른다.
@@ -54,9 +61,9 @@ CQRS(쓰기/읽기 분리) 원칙으로 명확히 고정한 **클린 FSD**를 �
 ```
 app/       Next.js 라우팅 전용 (얇게 유지, views 슬라이스를 렌더링만)
 views/     화면 단위 조합 (완성형 페이지) — FSD의 "pages" 레이어
-widgets/   여러 features/entities를 조립한 상위 블록 (헤더, 대시보드 카드 등)
-features/  유저 인터랙션 · 상태 변경(쓰기) + 자유 텍스트 검색류 조회
-entities/  비즈니스 도메인 데이터 · 식별자 기반/구조화 조회
+widgets/   여러 features/entities를 조립한 상위 블록 (헤더, 대시보드 카드, 검색창·필터 등)
+features/  상태 변경(쓰기) — Command. 쓰기 폼과 그 입력 UI
+entities/  비즈니스 도메인 데이터 · 모든 조회(검색 포함) — Query
 shared/    도메인 비종속 공통 유틸/버튼/훅
 ```
 
@@ -72,19 +79,24 @@ shared/    도메인 비종속 공통 유틸/버튼/훅
 
 | 구분 | `entities` | `features` |
 |---|---|---|
-| API 메소드 | `GET` (식별자/구조화 조회) | `POST` `PUT` `PATCH` `DELETE`, 또는 자유 텍스트 검색 `GET` |
-| UI 형태 | 인터랙션 없는 카드/리스트/상세 뷰 | 폼, 입력창, 체크박스, 제출 버튼, 검색창 |
+| API 메소드 | 모든 `GET` (자유 텍스트 검색 포함) | `POST` `PUT` `PATCH` `DELETE` |
+| UI 형태 | 인터랙션 없는 카드/리스트/상세 뷰 | 쓰기 폼, 입력창, 체크박스, 제출 버튼 |
 | TanStack Query | `useQuery` + queryKey 팩토리 정의 | `useMutation` (entities의 queryKey를 invalidate) |
+
+> 검색창·필터처럼 **조회 조건만 바꾸는 입력 UI**는 이 표의 어느 쪽도 아니다 → `widgets` (규칙 1).
 
 **워크드 예제 (1장 판정 절차를 그대로 적용):**
 ```
-GET  /books?query=            자유 텍스트 검색   → features/search-book/api/search-books.ts (+ui, +queryKey)
+GET  /books?query=            자유 텍스트 검색   → entities/book/api/ (검색 조회 함수 + DTO + queryKey)
+                              검색창(입력 상태)  → widgets/book-search/ui/
 GET  /books/detail/{isbn}     식별자(isbn) 조회  → entities/book/api/get-book.ts, entities/book/ui/book-card.tsx
 POST /my-book                 쓰기(대조군)       → features/my-book-create/api/create-my-book.ts
 ```
-`features/search-book`이 검색 결과를 렌더링할 때는 `entities/book/ui/book-card.tsx`를 하향 참조해 재사용한다.
+`widgets/book-search`는 검색창의 입력 상태를 들고 `entities/book`의 검색 훅에 파라미터를 넘기며,
+결과는 `entities/book/ui/book-card.tsx`로 렌더링한다. 결과 옆 "서재에 담기" 같은 쓰기 버튼은
+같은 widget이 `features/my-book-create`를 조합해 붙인다.
 
-> 명세의 54개 오퍼레이션에 이 절차를 적용한 결과는 `docs/api-mapping.md`에 있다.
+> 명세의 각 오퍼레이션에 이 절차를 적용한 결과는 `docs/api-mapping.md`에 있다.
 > 규칙이 원본이고 그 표는 파생물이므로, 어긋나면 규칙이 이긴다.
 
 > 여러 entity를 조합하는 복합 조회(예: 대시보드)는 특정 entity에 억지로 넣지 말고

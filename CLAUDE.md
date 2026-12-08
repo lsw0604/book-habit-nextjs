@@ -49,9 +49,12 @@ feature's mutation must invalidate through the owning entity's key factory rathe
 constructing/duplicating the key itself — this is what lets `docs/architecture.md` rule 3
 ("features 간 직접 참조 금지") hold for cross-feature cache invalidation.
 
-Search-type features share `shared/lib/use-debounced-query.ts` for debounce + URL query sync
-instead of each reimplementing it — this is a pre-approved shared/lib exception to the
-"features don't share code with features" rule.
+Every `GET` lives in `entities`, free-text search included (pure CQRS: `features` are
+mutations only). Inputs that only change what is read — search boxes, filters — live in
+`widgets` and pass params to the entity's query hook; inputs that end in a write (e.g. tag
+autocomplete in a tag-add form) stay in the feature. Debounce + URL query sync for those
+widgets is pre-approved to go in `shared/lib/`, but only once two widgets need it — the file
+does not exist yet.
 
 ### Auth
 
