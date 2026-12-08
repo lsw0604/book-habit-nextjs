@@ -90,11 +90,11 @@ shared/    도메인 비종속 공통 유틸/버튼/훅
 GET  /books?query=            자유 텍스트 검색   → entities/book/api/ (검색 조회 함수 + DTO + queryKey)
                               검색창(입력 상태)  → widgets/book-search/ui/
 GET  /books/detail/{isbn}     식별자(isbn) 조회  → entities/book/api/get-book.ts, entities/book/ui/book-card.tsx
-POST /my-book                 쓰기(대조군)       → features/my-book-create/api/create-my-book.ts
+POST /my-book                 쓰기(대조군)       → features/add-my-book/api/service.ts
 ```
 `widgets/book-search`는 검색창의 입력 상태를 들고 `entities/book`의 검색 훅에 파라미터를 넘기며,
 결과는 `entities/book/ui/book-card.tsx`로 렌더링한다. 결과 옆 "서재에 담기" 같은 쓰기 버튼은
-같은 widget이 `features/my-book-create`를 조합해 붙인다.
+같은 widget이 `features/add-my-book`을 조합해 붙인다.
 
 > 명세의 각 오퍼레이션에 이 절차를 적용한 결과는 `docs/api-mapping.md`에 있다.
 > 규칙이 원본이고 그 표는 파생물이므로, 어긋나면 규칙이 이긴다.
