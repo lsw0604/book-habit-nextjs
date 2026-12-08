@@ -61,7 +61,7 @@ export function BookDetailView({ isbn }: BookDetailViewProps) {
   return (
     /*
      * 읽기 폭을 max-w-3xl로 제한한다. lg 이상에서 detail 패널이 넓어지면
-     * 책 소개 본문이 한 줄에 100자 넘게 흘러 읽기 어려워진다(⑤ 컨테이너 규칙).
+     * 서지 정보가 한 줄에 너무 길게 흘러 읽기 어려워진다(⑤ 컨테이너 규칙).
      */
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:gap-6">
@@ -82,19 +82,16 @@ export function BookDetailView({ isbn }: BookDetailViewProps) {
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.01em] text-title md:text-[2rem]">
-              {book.title}
-            </h1>
-            {book.subTitle ? (
-              <p className="text-base leading-[1.6] text-muted-foreground">
-                {book.subTitle}
-              </p>
-            ) : null}
-          </div>
+          <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.01em] text-title md:text-[2rem]">
+            {book.title}
+          </h1>
 
           <BookInfoTable book={book} />
 
+          {/*
+           * 서지 표의 쪽수가 YES24에서 온 값일 수 있어, 링크가 있으면 반드시
+           * 출처와 함께 보인다(YES24 Open API 약관 제6조).
+           */}
           {book.url ? (
             <a
               href={book.url}
@@ -109,22 +106,13 @@ export function BookDetailView({ isbn }: BookDetailViewProps) {
                 "self-start px-0",
               )}
             >
-              원본 정보 보기
+              정보 제공: YES24
               <ExternalLinkIcon />
               <span className="sr-only">(새 창에서 열림)</span>
             </a>
           ) : null}
         </div>
       </header>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.01em] text-title md:text-2xl">
-          책 소개
-        </h2>
-        <p className="text-sm whitespace-pre-line text-foreground">
-          {book.description || "등록된 책 소개가 없습니다."}
-        </p>
-      </section>
     </article>
   );
 }
@@ -177,17 +165,10 @@ function BookDetailSkeleton() {
         <Skeleton className="aspect-5/7 w-40 shrink-0 self-start rounded-[4px] sm:w-48" />
 
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <Skeleton className="h-8 w-3/4" />
-            <Skeleton className="h-6 w-1/2" />
-          </div>
+          <Skeleton className="h-8 w-3/4" />
           <Skeleton className="h-40 w-full rounded-xl" />
+          <Skeleton className="h-5 w-28" />
         </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-7 w-24" />
-        <Skeleton className="h-24 w-full" />
       </div>
     </div>
   );

@@ -21,20 +21,18 @@ export interface BookDetail {
   translators: string;
   publisher: string | null;
   pubDate: string;
-  description: string | null;
   thumbnail: string | null;
   coverImage: string | null;
-  subTitle: string | null;
   totalPage: string;
+  /** YES24 상품 링크. 있으면 "정보 제공: YES24" 출처와 함께 보여야 한다(`BookDetailDTO.url`). */
   url: string | null;
-  stockStatus: string | null;
 }
 
 /**
  * 최근 본 책. 상세 화면에 들어간 이력을 로컬에 남겨 검색 전 화면에서 다시 꺼낸다.
  *
- * `BookSummary`를 통째로 저장하지 않는 이유는 `description`처럼 긴 필드가 섞여
- * localStorage를 낭비하기 때문이다. `BookCard`가 그리는 데 필요한 만큼만 담는다.
+ * `BookSummary`를 통째로 저장하지 않고 `BookCard`가 그리는 데 필요한 만큼만 담는다.
+ * localStorage에 남는 값이라, 검색 응답 모양이 바뀌어도 저장된 값이 덜 흔들린다.
  * 최신순 정렬은 배열 순서가 대신하므로 타임스탬프도 두지 않는다.
  */
 export interface RecentBook {
@@ -48,14 +46,17 @@ export interface RecentBook {
 }
 
 export interface BookSummary {
-  /** 정규화에 실패하면 `null`. 이 경우 상세로 이동할 수 없다. */
+  /**
+   * ISBN 도서일 때만 값이 있다. `null`이면 상세로 이동할 수도, 서재에 담을 수도 없다.
+   * 검색 응답이 ISSN에는 값을 주지 않아서, 이유는 `identifierType`으로 따로 본다.
+   */
   identifier: BookIdentifier | null;
+  /** `identifier`가 `null`인 이유를 가른다 — 잡지(ISSN)인지, 식별자를 못 읽었는지. */
+  identifierType: "ISBN" | "ISSN" | "UNKNOWN";
   title: string;
   authors: string;
   translators: string;
-  status: string | null;
   pubDate: string;
   publisher: string | null;
   thumbnail: string | null;
-  description: string | null;
 }

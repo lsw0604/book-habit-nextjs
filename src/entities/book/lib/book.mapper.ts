@@ -3,7 +3,6 @@ import type { BookDetail, BookSummary } from "../model";
 
 import {
   formatAuthor,
-  formatDescription,
   formatPubDate,
   formatTotalPage,
   formatTranslator,
@@ -16,7 +15,6 @@ export const toDetailBookViewModel = (dto: BookDetailDTO): BookDetail => {
     pubDate,
     authors,
     translators,
-    description,
     totalPage,
     ...rest
   } = dto;
@@ -27,20 +25,23 @@ export const toDetailBookViewModel = (dto: BookDetailDTO): BookDetail => {
     pubDate: formatPubDate(pubDate),
     authors: formatAuthor(authors),
     translators: formatTranslator(translators),
-    description: formatDescription(description),
     totalPage: formatTotalPage(totalPage),
   };
 };
 
+/**
+ * BE가 이미 ISBN-13으로 정규화해 주지만 `normalizeIdentifier`를 한 번 더 거친다.
+ * 이 값이 그대로 URL(`/search/:isbn`)과 서재 등록 요청에 실리므로, 체크디지트가
+ * 깨진 값이 섞여 들어와도 여기서 `null`로 막는다.
+ */
 export const toSummaryBookViewModel = (dto: BookSummaryDTO): BookSummary => {
-  const { isbn, pubDate, authors, translators, description, ...rest } = dto;
+  const { isbn, pubDate, authors, translators, ...rest } = dto;
 
   return {
     ...rest,
-    identifier: normalizeIdentifier(isbn),
+    identifier: dto.identifierType === "ISBN" ? normalizeIdentifier(isbn) : null,
     pubDate: formatPubDate(pubDate),
     authors: formatAuthor(authors),
     translators: formatTranslator(translators),
-    description: formatDescription(description),
   };
 };

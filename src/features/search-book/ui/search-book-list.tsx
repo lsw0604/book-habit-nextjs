@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 import { BookCard, useRecentBooks } from "@/entities/book";
-import type { BookIdentifier } from "@/entities/book";
+import type { BookSummary } from "@/entities/book";
 import { useInfiniteScroll, useQueryParams } from "@/shared/hooks";
 import { cn } from "@/shared/lib";
 import { Badge, Button, EmptyState, Skeleton } from "@/shared/ui";
@@ -129,7 +129,7 @@ export function SearchBookList() {
             ) : (
               <BookCard
                 book={book}
-                trailing={<UnavailableBadge identifier={identifier} />}
+                trailing={<UnavailableBadge identifierType={book.identifierType} />}
               />
             )}
           </li>
@@ -160,11 +160,11 @@ export function SearchBookList() {
  * 배지에는 짧은 라벨만 두고 이유는 스크린리더에 싣는다.
  */
 function UnavailableBadge({
-  identifier,
+  identifierType,
 }: {
-  identifier: BookIdentifier | null;
+  identifierType: BookSummary["identifierType"];
 }) {
-  const isSerial = identifier?.type === "ISSN";
+  const isSerial = identifierType === "ISSN";
 
   return (
     <Badge variant="outline">
