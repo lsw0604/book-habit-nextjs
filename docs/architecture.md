@@ -36,9 +36,13 @@ CQRS(쓰기/읽기 분리) 원칙으로 명확히 고정한 **클린 FSD**를 �
      컴포넌트는 원본 데이터를 소유한 슬라이스에 두고 **도메인 타입을 통째로 받지 않는
      구조적 최소 타입**을 props로 노출한다. 다른 슬라이스는 그 컴포넌트를 직접 import하지
      않고, 상위 레이어(`views`/`widgets`)가 두 슬라이스를 조합해 값을 그 구조적 타입에
-     맞춰 넘긴다. (예: `entities/book/ui/book-info-table.tsx`의 `BookInfo` 타입 —
-     `entities/book`의 `BookDetail`과 `entities/my-book`의 `MyBookDetail['book']`이
-     둘 다 이 최소 타입에 맞춰 그대로 넘긴다.)
+     맞춰 넘긴다. 이 구조적 타입은 **표시 문자열이 아니라 도메인 값**(`number | null`,
+     `YYYY-MM-DD`)으로 정하고, 단위·날짜 형식·대체 문구는 공유 컴포넌트 안에서 붙인다.
+     슬라이스마다 매퍼가 문구를 정하면 같은 컴포넌트가 경로마다 다른 글자를 그린다.
+     공유의 근거는 UX(같은 책은 같은 배치)이지 모델이 같아서가 아니므로, 이 타입을
+     한쪽 도메인 타입에서 파생(`Pick`)하지 않는다. (예: `entities/book/ui/book-overview.tsx`의
+     `BookOverviewInfo` — 검색 상세는 `BookDetail`을, 서재 상세는 `MyBookDetail['book']`을
+     이 타입에 맞춰 넘긴다.)
    - 검색·필터 widget이 공유하는 디바운스/URL 동기화 로직은 `shared/lib/`에 두는 것을
      미리 승인한다 (widget마다 재구현하거나 서로 참조하지 않는다).
      단 **그런 widget이 둘 이상이 되기 전에는 만들지 않는다** — 공유할 상대가 없는
