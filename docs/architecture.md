@@ -17,18 +17,35 @@ CQRS(쓰기/읽기 분리) 원칙으로 명확히 고정한 **클린 FSD**를 �
    import 할 수 없다.
 3. **같은 레이어 내 다른 슬라이스 간 참조 금지.** 공유 로직이 필요하면
    `entities` 또는 `shared`로 하향 이관(demote)한다. 절대 옆 슬라이스를 직접 import하지 않는다.
-   - **queryKey 교차 무효화**도 동일하게 적용한다: 한 feature의 뮤테이션이 다른 feature가
+   - **queryKey 교차 무효화**도 동일하게 적용한다: 한 feature의 뮤테이션이 다른 슬라이스가
      소유한 조회 결과를 무효화해야 한다면, 그 **queryKey 팩토리**를 `entities`(또는 `shared`)로
-     하향 이관해 양쪽이 그곳에서 import한다. feature가 다른 feature의 queryKey를 직접
-     참조하지 않는다. (예: 태그 조회는 규칙 1-3)에 따라 `entities/tag`가 조회 함수와
-     queryKey 팩토리를 소유하고, `features/my-book-tag-manage`가 태그 생성 후
-     그곳을 통해 무효화한다.)
+     하향 이관해 양쪽이 그곳에서 import한다. feature가 다른 슬라이스의 queryKey를 직접
+     참조하지 않는다. 조회는 규칙 1에 따라 보통 `entities` 소유이고, feature가 조회를
+     소유하는 경우는 자유 텍스트 검색(규칙 1-2)뿐이다 — 그 경우도 동일하게 하향 이관한다.
+     (예: 태그 조회는 규칙 1-3)에 따라 `entities/tag`가 조회 함수와 queryKey 팩토리를
+     소유하고, `features/my-book-tag-manage`가 태그 생성 후 그곳을 통해 무효화한다.)
+   - **entities 간 UI 공유**도 동일 원칙이다: 두 entities 슬라이스가 같은 표시 로직을
+     써야 하면(예: 책 자체 정보와 서재 항목에 딸린 책 정보처럼 원본이 같은 데이터),
+     컴포넌트는 원본 데이터를 소유한 슬라이스에 두고 **도메인 타입을 통째로 받지 않는
+     구조적 최소 타입**을 props로 노출한다. 다른 슬라이스는 그 컴포넌트를 직접 import하지
+     않고, 상위 레이어(`views`/`widgets`)가 두 슬라이스를 조합해 값을 그 구조적 타입에
+     맞춰 넘긴다. (예: `entities/book/ui/book-info-table.tsx`의 `BookInfo` 타입 —
+     `entities/book`의 `BookDetail`과 `entities/my-book`의 `MyBookDetail['book']`이
+     둘 다 이 최소 타입에 맞춰 그대로 넘긴다.)
    - 검색류 feature가 공유하는 디바운스/URL 동기화 로직은 `shared/lib/`에 두는 것을
      미리 승인한다 (신규 검색 feature마다 재구현하거나 서로 참조하지 않는다).
      단 **검색 feature가 둘 이상이 되기 전에는 만들지 않는다** — 공유할 상대가 없는
      공용 훅은 검증되지 않은 채 남아 다음 사람을 헷갈리게 한다(실제로 그래서 한 번 지웠다).
 4. **폴더 구조를 임의로 새로 만들지 않는다.** 기존 레이어/세그먼트 규칙 안에서만 배치하고,
    애매하면 아래 판정 표(3장)를 따른다.
+5. **모든 참조는 슬라이스/세그먼트의 Public API(`index.ts`)를 통해서만 한다.** 다른
+   슬라이스나 상위 레이어가 `model/book.model.ts`, `ui/book-card.tsx`처럼 내부 파일을
+   직접 import하지 않는다 — 항상 그 슬라이스가 `index.ts`로 재노출(`export *`)한 경로
+   (`@/entities/book`)로 가져온다. 이 규칙이 2·3의 참조 방향 규칙을 실제로 강제 가능하게
+   만든다(내부 구조를 바꿔도 Public API만 그대로면 다른 슬라이스가 깨지지 않는다).
+   세그먼트가 이유가 있으면 자기 몫의 Public API를 따로 가질 수 있다 — 예:
+   `shared/api/server`는 `next/headers`를 쓰는 서버 전용 코드를 클라이언트 번들에서
+   분리하려고 `shared/api`의 루트 `index.ts`와 별개로 노출한다.
 
 ---
 
