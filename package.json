@@ -8,7 +8,8 @@
     "start": "next start -p 4000",
     "lint": "eslint",
     "test": "vitest run",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "contract:pull": "node scripts/contract-pull.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

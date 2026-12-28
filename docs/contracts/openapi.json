@@ -1,0 +1,5635 @@
+{
+  "components": {
+    "schemas": {
+      "AuthUserResponseDto": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserResponseDto"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "type": "object"
+      },
+      "BookDetailResponseDto": {
+        "properties": {
+          "authors": {
+            "description": "저자 목록",
+            "example": [
+              "기시미 이치로",
+              "고가 후미타케"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "coverImage": {
+            "description": "큰 표지 이미지 URL (원본, 가로 약 450px 전후로 책마다 다름). 도서 상세처럼 큰 표지를 보여 주는 곳에 쓴다. 크기가 고정이 아니므로 책 비율(약 2:3) 컨테이너 안에서 object-fit으로 채워 쓴다.",
+            "nullable": true,
+            "type": "string"
+          },
+          "isbn": {
+            "description": "ISBN13",
+            "example": "9788996991342",
+            "type": "string"
+          },
+          "pubDate": {
+            "description": "출판일 (YYYY-MM-DD)",
+            "example": "2014-11-17",
+            "nullable": true,
+            "type": "string"
+          },
+          "publisher": {
+            "description": "출판사",
+            "nullable": true,
+            "type": "string"
+          },
+          "thumbnail": {
+            "description": "작은 표지 이미지 URL (최대 120×174). 목록, 한줄평, 독서 기록처럼 작은 표지를 보여 주는 곳에 쓴다.",
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "description": "책 제목",
+            "example": "미움받을 용기",
+            "type": "string"
+          },
+          "totalPage": {
+            "description": "총 페이지 수",
+            "nullable": true,
+            "type": "integer"
+          },
+          "translators": {
+            "description": "번역자 목록",
+            "example": [
+              "전경아"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "url": {
+            "description": "YES24 상품 상세 링크. YES24에 없는 책이면 null. totalPage가 YES24에서 온 값일 수 있으므로, YES24 Open API 약관(제6조)에 따라 이 값이 있으면 화면에 \"정보 제공: YES24\" 출처와 이 링크를 함께 표시해야 한다.",
+            "example": "https://www.yes24.com/product/goods/15058512",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "isbn",
+          "title",
+          "authors",
+          "translators",
+          "publisher",
+          "pubDate",
+          "thumbnail",
+          "coverImage",
+          "url",
+          "totalPage"
+        ],
+        "type": "object"
+      },
+      "BookNoteResponseDto": {
+        "properties": {
+          "createdAt": {
+            "description": "생성 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "myBookId": {
+            "description": "MyBook ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "sections": {
+            "description": "템플릿 정의 순서대로 모든 섹션. 쓰지 않은 섹션도 content 빈 문자열로 들어 있다.",
+            "items": {
+              "$ref": "#/components/schemas/BookNoteSectionResponseDto"
+            },
+            "type": "array"
+          },
+          "template": {
+            "description": "기록법 템플릿",
+            "enum": [
+              "ONE_SENTENCE",
+              "BON_KKAE_JEOK",
+              "KWL",
+              "THREE_TWO_ONE",
+              "FREE"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "수정 시각",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "myBookId",
+          "template",
+          "sections",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "BookNoteSectionInputDto": {
+        "properties": {
+          "content": {
+            "description": "섹션 내용. 공백만 보내면 그 섹션을 비운다. 길이 제한은 섹션마다 다르다(템플릿의 maxLength).",
+            "example": "남의 기대가 아니라 내 과제에 집중하라는 이야기",
+            "type": "string"
+          },
+          "key": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookNoteSectionKey"
+              }
+            ],
+            "description": "섹션 key. 고른 템플릿에 속한 key만 받는다(GET /book-note/templates 참고)",
+            "example": "seen"
+          }
+        },
+        "required": [
+          "key",
+          "content"
+        ],
+        "type": "object"
+      },
+      "BookNoteSectionKey": {
+        "description": "섹션 key",
+        "enum": [
+          "summary",
+          "reason",
+          "seen",
+          "realized",
+          "apply",
+          "know",
+          "want",
+          "learned",
+          "takeaways",
+          "quotes",
+          "question",
+          "body"
+        ],
+        "type": "string"
+      },
+      "BookNoteSectionResponseDto": {
+        "properties": {
+          "content": {
+            "description": "섹션 내용. 아직 쓰지 않았으면 빈 문자열",
+            "type": "string"
+          },
+          "key": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookNoteSectionKey"
+              }
+            ],
+            "description": "섹션 key",
+            "example": "seen"
+          },
+          "label": {
+            "description": "섹션 이름",
+            "example": "본 것",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "이 섹션을 마지막으로 쓴 시각. 아직 쓰지 않았으면 null",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "content",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "BookNoteTemplateResponseDto": {
+        "properties": {
+          "description": {
+            "description": "템플릿 설명",
+            "type": "string"
+          },
+          "name": {
+            "description": "템플릿 이름",
+            "example": "본깨적",
+            "type": "string"
+          },
+          "recommended": {
+            "description": "처음 기록하는 사람에게 권하는 템플릿인지",
+            "type": "boolean"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/BookNoteTemplateSectionDto"
+            },
+            "type": "array"
+          },
+          "template": {
+            "description": "템플릿 key",
+            "enum": [
+              "ONE_SENTENCE",
+              "BON_KKAE_JEOK",
+              "KWL",
+              "THREE_TWO_ONE",
+              "FREE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "template",
+          "name",
+          "description",
+          "recommended",
+          "sections"
+        ],
+        "type": "object"
+      },
+      "BookNoteTemplateSectionDto": {
+        "properties": {
+          "key": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookNoteSectionKey"
+              }
+            ],
+            "description": "섹션 key",
+            "example": "seen"
+          },
+          "label": {
+            "description": "섹션 이름",
+            "example": "본 것",
+            "type": "string"
+          },
+          "maxLength": {
+            "description": "최대 글자 수",
+            "example": 1000,
+            "type": "integer"
+          },
+          "placeholder": {
+            "description": "입력란 placeholder",
+            "type": "string"
+          },
+          "prompt": {
+            "description": "입력란 위에 보여줄 안내 질문",
+            "example": "책에서 중요하게 본 내용은 무엇인가요?",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "prompt",
+          "placeholder",
+          "maxLength"
+        ],
+        "type": "object"
+      },
+      "CreateMyBookDto": {
+        "properties": {
+          "isbn": {
+            "description": "ISBN (ISBN-10/13, 하이픈 허용 - ISBN-13으로 정규화됨)",
+            "example": "9788996991342",
+            "type": "string"
+          },
+          "status": {
+            "default": "WANT_TO_READ",
+            "description": "등록 시 상태 (미지정 시 WANT_TO_READ)",
+            "enum": [
+              "WANT_TO_READ",
+              "CURRENTLY_READING",
+              "READ"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "isbn"
+        ],
+        "type": "object"
+      },
+      "CreateMyBookTagDto": {
+        "properties": {
+          "myBookId": {
+            "description": "연결할 MyBook ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "tagValue": {
+            "description": "태그 값",
+            "example": "자기계발",
+            "maxLength": 30,
+            "type": "string"
+          }
+        },
+        "required": [
+          "myBookId",
+          "tagValue"
+        ],
+        "type": "object"
+      },
+      "CreateQuoteDto": {
+        "properties": {
+          "content": {
+            "description": "인용구 내용",
+            "type": "string"
+          },
+          "myBookId": {
+            "description": "인용이 속한 MyBook ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "page": {
+            "description": "인용구가 있는 페이지",
+            "example": 42,
+            "type": "integer"
+          },
+          "readingLogId": {
+            "description": "이 인용을 남긴 독서 기록 ID. 같은 책의 기록만 연결할 수 있다. 생략하거나 null이면 연결하지 않는다",
+            "example": 3,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "myBookId",
+          "page",
+          "content"
+        ],
+        "type": "object"
+      },
+      "CreateReadingGoalDto": {
+        "properties": {
+          "metric": {
+            "description": "목표 지표",
+            "enum": [
+              "BOOK_COUNT",
+              "PAGE_COUNT",
+              "MINUTES"
+            ],
+            "type": "string"
+          },
+          "month": {
+            "description": "목표 월 (미지정 시 연간 목표, 지정 시 해당 월의 월간 목표)",
+            "example": 3,
+            "type": "integer"
+          },
+          "targetValue": {
+            "description": "목표 값",
+            "example": 20,
+            "type": "integer"
+          },
+          "year": {
+            "description": "목표 연도",
+            "example": 2026,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "metric",
+          "targetValue"
+        ],
+        "type": "object"
+      },
+      "CreateReadingLogDto": {
+        "properties": {
+          "date": {
+            "description": "기록 날짜 (YYYY-MM-DD, 사용자가 선택한 날)",
+            "example": "2025-12-11",
+            "format": "date",
+            "type": "string"
+          },
+          "endPage": {
+            "description": "종료 페이지 (시작 페이지 이상)",
+            "example": 120,
+            "type": "integer"
+          },
+          "endTime": {
+            "description": "종료 시각 (시작 시각 이후)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "memo": {
+            "description": "메모 (읽은 내용, 그날의 감상/기분 등 자유 서술)",
+            "example": "집중이 잘 됐다. 3장이 특히 인상 깊었음.",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "myBookId": {
+            "description": "연결할 MyBook ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "startPage": {
+            "description": "시작 페이지",
+            "example": 100,
+            "type": "integer"
+          },
+          "startTime": {
+            "description": "시작 시각",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "myBookId",
+          "startPage",
+          "endPage",
+          "startTime",
+          "endTime",
+          "date"
+        ],
+        "type": "object"
+      },
+      "ErrorResponseDto": {
+        "properties": {
+          "message": {
+            "description": "에러 원인. 요청 값 검증 실패는 여러 메시지를 \", \"로 이어 붙인다.",
+            "example": "해당 리소스를 찾을 수 없습니다.",
+            "type": "string"
+          },
+          "statusCode": {
+            "description": "HTTP 상태 코드와 같다",
+            "example": 404,
+            "type": "integer"
+          },
+          "success": {
+            "description": "항상 false",
+            "example": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "statusCode",
+          "message"
+        ],
+        "type": "object"
+      },
+      "HealthCheckResultDto": {
+        "properties": {
+          "details": {
+            "additionalProperties": {
+              "type": "object"
+            },
+            "description": "info와 error를 합친 전체 결과",
+            "example": {
+              "database": {
+                "status": "up"
+              }
+            },
+            "type": "object"
+          },
+          "error": {
+            "additionalProperties": {
+              "type": "object"
+            },
+            "description": "실패한 인디케이터",
+            "example": {},
+            "type": "object"
+          },
+          "info": {
+            "additionalProperties": {
+              "type": "object"
+            },
+            "description": "정상인 인디케이터",
+            "example": {
+              "database": {
+                "status": "up"
+              }
+            },
+            "type": "object"
+          },
+          "status": {
+            "description": "전체 상태",
+            "example": "ok",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "info",
+          "error",
+          "details"
+        ],
+        "type": "object"
+      },
+      "HealthIndicatorDto": {
+        "properties": {
+          "status": {
+            "description": "인디케이터 상태",
+            "example": "up",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "KakaoBookItemDto": {
+        "properties": {
+          "authors": {
+            "description": "저자 리스트",
+            "example": [
+              "기시미 이치로",
+              "고가 후미타케"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "identifierType": {
+            "description": "식별자 종류 (ISSN: 잡지 등 정기간행물, UNKNOWN: 판별 불가)",
+            "enum": [
+              "ISBN",
+              "ISSN",
+              "UNKNOWN"
+            ],
+            "example": "ISBN",
+            "type": "string"
+          },
+          "isbn": {
+            "description": "정규화된 ISBN-13. 서재 등록과 도서 상세(/search/:isbn)에 쓴다. ISBN 도서가 아니면 null",
+            "example": "9788996991342",
+            "nullable": true,
+            "type": "string"
+          },
+          "pubDate": {
+            "description": "출판일 (YYYY-MM-DD)",
+            "example": "2014-11-17",
+            "nullable": true,
+            "type": "string"
+          },
+          "publisher": {
+            "description": "출판사",
+            "nullable": true,
+            "type": "string"
+          },
+          "thumbnail": {
+            "description": "작은 표지 이미지 URL (최대 120×174). 목록, 한줄평, 독서 기록처럼 작은 표지를 보여 주는 곳에 쓴다.",
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "description": "책 제목",
+            "example": "미움받을 용기",
+            "type": "string"
+          },
+          "translators": {
+            "description": "번역자 리스트",
+            "example": [
+              "전경아"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "isbn",
+          "identifierType",
+          "title",
+          "authors",
+          "translators",
+          "pubDate",
+          "publisher",
+          "thumbnail"
+        ],
+        "type": "object"
+      },
+      "KakaoSearchResultDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KakaoBookItemDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "meta",
+          "items"
+        ],
+        "type": "object"
+      },
+      "LoginDto": {
+        "properties": {
+          "email": {
+            "description": "이메일",
+            "example": "user@example.com",
+            "type": "string"
+          },
+          "password": {
+            "description": "비밀번호",
+            "example": "password1234",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object"
+      },
+      "MyBookCountDto": {
+        "properties": {
+          "readingLog": {
+            "description": "독서 세션(ReadingLog) 기록 수",
+            "example": 3,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "readingLog"
+        ],
+        "type": "object"
+      },
+      "MyBookDetailBookDto": {
+        "properties": {
+          "authors": {
+            "description": "저자 목록",
+            "example": [
+              "기시미 이치로",
+              "고가 후미타케"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "coverImage": {
+            "description": "큰 표지 이미지 URL (원본, 가로 약 450px 전후로 책마다 다름). 도서 상세처럼 큰 표지를 보여 주는 곳에 쓴다. 크기가 고정이 아니므로 책 비율(약 2:3) 컨테이너 안에서 object-fit으로 채워 쓴다.",
+            "nullable": true,
+            "type": "string"
+          },
+          "isbn": {
+            "description": "ISBN",
+            "example": "9788996991342",
+            "type": "string"
+          },
+          "pubDate": {
+            "description": "출판일 (YYYY-MM-DD)",
+            "example": "2014-11-17",
+            "nullable": true,
+            "type": "string"
+          },
+          "publisher": {
+            "description": "출판사",
+            "nullable": true,
+            "type": "string"
+          },
+          "thumbnail": {
+            "description": "작은 표지 이미지 URL (최대 120×174). 목록, 한줄평, 독서 기록처럼 작은 표지를 보여 주는 곳에 쓴다.",
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "description": "책 제목",
+            "example": "미움받을 용기",
+            "type": "string"
+          },
+          "totalPage": {
+            "description": "총 페이지 수",
+            "nullable": true,
+            "type": "integer"
+          },
+          "translators": {
+            "description": "번역자 목록",
+            "example": [
+              "전경아"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "url": {
+            "description": "YES24 상품 상세 링크. YES24에 없는 책이면 null. 이 값이 있으면 YES24 Open API 약관(제6조)에 따라 화면에 \"정보 제공: YES24\" 출처와 이 링크를 함께 표시해야 한다(totalPage가 YES24에서 온 값일 수 있다).",
+            "example": "https://www.yes24.com/product/goods/15058512",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "isbn",
+          "authors",
+          "translators",
+          "publisher",
+          "thumbnail",
+          "coverImage",
+          "url",
+          "pubDate",
+          "totalPage"
+        ],
+        "type": "object"
+      },
+      "MyBookListItemBookDto": {
+        "properties": {
+          "isbn": {
+            "description": "ISBN13. 검색 결과(GET /books의 isbn)와 같은 정규화 형식이라, 문자열 비교로 서재 등록 여부를 알 수 있다",
+            "example": "9788996991342",
+            "type": "string"
+          },
+          "thumbnail": {
+            "description": "작은 표지 이미지 URL (최대 120×174). 목록, 한줄평, 독서 기록처럼 작은 표지를 보여 주는 곳에 쓴다.",
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "description": "책 제목",
+            "example": "미움받을 용기",
+            "type": "string"
+          },
+          "totalPage": {
+            "description": "총 페이지 수 (진행률 계산용)",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "thumbnail",
+          "totalPage",
+          "isbn"
+        ],
+        "type": "object"
+      },
+      "MyBookListItemDto": {
+        "properties": {
+          "book": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MyBookListItemBookDto"
+              }
+            ],
+            "description": "책 정보"
+          },
+          "currentPage": {
+            "description": "현재 읽은 페이지 (UI 진행률용)",
+            "example": 120,
+            "type": "integer"
+          },
+          "id": {
+            "description": "MyBook ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "rating": {
+            "description": "평점 (0~5)",
+            "example": 4,
+            "type": "integer"
+          },
+          "readCount": {
+            "description": "완독 횟수",
+            "example": 0,
+            "type": "integer"
+          },
+          "status": {
+            "description": "상태",
+            "enum": [
+              "WANT_TO_READ",
+              "CURRENTLY_READING",
+              "READ"
+            ],
+            "type": "string"
+          },
+          "totalPage": {
+            "description": "사용자가 직접 입력한 총 페이지 수. null이면 book.totalPage를 쓴다 (진행률 분모 = totalPage ?? book.totalPage)",
+            "example": null,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "rating",
+          "currentPage",
+          "totalPage",
+          "readCount",
+          "book"
+        ],
+        "type": "object"
+      },
+      "MyBookListResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MyBookListItemDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "meta",
+          "items"
+        ],
+        "type": "object"
+      },
+      "MyBookResponseDto": {
+        "properties": {
+          "_count": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MyBookCountDto"
+              }
+            ],
+            "description": "연관 데이터 개수"
+          },
+          "book": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MyBookDetailBookDto"
+              }
+            ],
+            "description": "책 정보"
+          },
+          "createdAt": {
+            "description": "등록 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currentPage": {
+            "description": "현재 읽은 페이지",
+            "example": 120,
+            "type": "integer"
+          },
+          "finishedAt": {
+            "description": "가장 최근 READ로 전환된 시각",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "MyBook ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "lastReadAt": {
+            "description": "가장 최근 ReadingLog 기록 시각",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "rating": {
+            "description": "평점 (0~5)",
+            "example": 4,
+            "type": "integer"
+          },
+          "readCount": {
+            "description": "완독 횟수",
+            "example": 0,
+            "type": "integer"
+          },
+          "startedAt": {
+            "description": "처음 CURRENTLY_READING으로 전환된 시각",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "상태",
+            "enum": [
+              "WANT_TO_READ",
+              "CURRENTLY_READING",
+              "READ"
+            ],
+            "type": "string"
+          },
+          "totalPage": {
+            "description": "사용자가 직접 입력한 총 페이지 수. null이면 book.totalPage를 쓴다 (진행률 분모 = totalPage ?? book.totalPage)",
+            "example": null,
+            "nullable": true,
+            "type": "integer"
+          },
+          "updatedAt": {
+            "description": "수정 시각",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "rating",
+          "currentPage",
+          "totalPage",
+          "readCount",
+          "startedAt",
+          "finishedAt",
+          "lastReadAt",
+          "createdAt",
+          "updatedAt",
+          "book",
+          "_count"
+        ],
+        "type": "object"
+      },
+      "MyBookTagResponseDto": {
+        "properties": {
+          "createdAt": {
+            "description": "생성 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "MyBookTag ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "myBookId": {
+            "description": "연결된 MyBook ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "tag": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TagResponseDto"
+              }
+            ],
+            "description": "태그"
+          }
+        },
+        "required": [
+          "id",
+          "myBookId",
+          "tag",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "PaginationMeta": {
+        "properties": {
+          "currentPage": {
+            "description": "현재 페이지 번호",
+            "type": "integer"
+          },
+          "hasNextPage": {
+            "description": "다음 페이지 존재 여부",
+            "type": "boolean"
+          },
+          "hasPrevPage": {
+            "description": "이전 페이지 존재 여부",
+            "type": "boolean"
+          },
+          "nextPage": {
+            "description": "다음 페이지 번호",
+            "type": "integer"
+          },
+          "prevPage": {
+            "description": "이전 페이지 번호",
+            "type": "integer"
+          },
+          "totalCount": {
+            "description": "총 아이템 수",
+            "type": "integer"
+          },
+          "totalPages": {
+            "description": "총 페이지 수",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "totalCount",
+          "totalPages",
+          "currentPage",
+          "hasNextPage",
+          "hasPrevPage"
+        ],
+        "type": "object"
+      },
+      "PublicTagItemDto": {
+        "properties": {
+          "count": {
+            "description": "이 태그가 붙은 서재 항목(MyBook) 수 — 전체 사용자 합산",
+            "example": 1840,
+            "type": "integer"
+          },
+          "tagId": {
+            "description": "Tag ID",
+            "example": 12,
+            "type": "integer"
+          },
+          "value": {
+            "description": "태그 값",
+            "example": "자기계발",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tagId",
+          "value",
+          "count"
+        ],
+        "type": "object"
+      },
+      "QuoteResponseDto": {
+        "properties": {
+          "content": {
+            "description": "인용구 내용",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "생성 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Quote ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "myBookId": {
+            "description": "인용이 속한 MyBook ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "page": {
+            "description": "인용구가 있는 페이지",
+            "example": 42,
+            "type": "integer"
+          },
+          "readingLogDate": {
+            "description": "연결된 독서 기록의 날짜('YYYY-MM-DD'). '10/3에 읽다가' 같은 표시용이며, 연결이 없으면 null",
+            "example": "2026-10-03",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "readingLogId": {
+            "description": "연결된 독서 기록 ID. 연결하지 않았거나 그 기록이 삭제됐으면 null",
+            "example": 3,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "myBookId",
+          "readingLogId",
+          "readingLogDate",
+          "page",
+          "content",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "ReadingGoalResponseDto": {
+        "properties": {
+          "createdAt": {
+            "description": "생성 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "ReadingGoal ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "metric": {
+            "description": "목표 지표",
+            "enum": [
+              "BOOK_COUNT",
+              "PAGE_COUNT",
+              "MINUTES"
+            ],
+            "type": "string"
+          },
+          "month": {
+            "description": "목표 월 (null이면 연간 목표)",
+            "nullable": true,
+            "type": "integer"
+          },
+          "targetValue": {
+            "description": "목표 값",
+            "example": 20,
+            "type": "integer"
+          },
+          "updatedAt": {
+            "description": "수정 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "year": {
+            "description": "목표 연도",
+            "example": 2026,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "year",
+          "month",
+          "metric",
+          "targetValue",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ReadingLogListBookDto": {
+        "properties": {
+          "thumbnail": {
+            "description": "작은 표지 이미지 URL (최대 120×174). 목록, 한줄평, 독서 기록처럼 작은 표지를 보여 주는 곳에 쓴다.",
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "description": "책 제목",
+            "example": "미움받을 용기",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "thumbnail"
+        ],
+        "type": "object"
+      },
+      "ReadingLogListItemDto": {
+        "properties": {
+          "book": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingLogListBookDto"
+              }
+            ],
+            "description": "책 정보"
+          },
+          "createdAt": {
+            "description": "생성 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "date": {
+            "description": "기록 날짜",
+            "format": "date-time",
+            "type": "string"
+          },
+          "endPage": {
+            "description": "종료 페이지",
+            "example": 120,
+            "type": "integer"
+          },
+          "endTime": {
+            "description": "종료 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "ReadingLog ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "memo": {
+            "description": "메모 (읽은 내용, 그날의 감상/기분 등 자유 서술)",
+            "nullable": true,
+            "type": "string"
+          },
+          "myBookId": {
+            "description": "연결된 MyBook ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "readingMinutes": {
+            "description": "독서 시간(분)",
+            "example": 30,
+            "type": "integer"
+          },
+          "startPage": {
+            "description": "시작 페이지",
+            "example": 100,
+            "type": "integer"
+          },
+          "startTime": {
+            "description": "시작 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "수정 시각",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "myBookId",
+          "startPage",
+          "endPage",
+          "startTime",
+          "endTime",
+          "readingMinutes",
+          "date",
+          "memo",
+          "createdAt",
+          "updatedAt",
+          "book"
+        ],
+        "type": "object"
+      },
+      "ReadingLogListResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingLogListItemDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "meta",
+          "items"
+        ],
+        "type": "object"
+      },
+      "ReadingLogResponseDto": {
+        "properties": {
+          "createdAt": {
+            "description": "생성 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "date": {
+            "description": "기록 날짜",
+            "format": "date-time",
+            "type": "string"
+          },
+          "endPage": {
+            "description": "종료 페이지",
+            "example": 120,
+            "type": "integer"
+          },
+          "endTime": {
+            "description": "종료 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "ReadingLog ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "memo": {
+            "description": "메모 (읽은 내용, 그날의 감상/기분 등 자유 서술)",
+            "nullable": true,
+            "type": "string"
+          },
+          "myBookId": {
+            "description": "연결된 MyBook ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "readingMinutes": {
+            "description": "독서 시간(분)",
+            "example": 30,
+            "type": "integer"
+          },
+          "startPage": {
+            "description": "시작 페이지",
+            "example": 100,
+            "type": "integer"
+          },
+          "startTime": {
+            "description": "시작 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "수정 시각",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "myBookId",
+          "startPage",
+          "endPage",
+          "startTime",
+          "endTime",
+          "readingMinutes",
+          "date",
+          "memo",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ResponseDto": {
+        "properties": {
+          "message": {
+            "description": "응답 메시지",
+            "example": "성공적으로 처리되었습니다",
+            "type": "string"
+          },
+          "statusCode": {
+            "description": "HTTP 상태 코드",
+            "type": "integer"
+          },
+          "success": {
+            "description": "성공 여부",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "statusCode",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SignupDto": {
+        "properties": {
+          "birthday": {
+            "description": "생년월일",
+            "example": "1995-05-01",
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "description": "이메일",
+            "example": "user@example.com",
+            "type": "string"
+          },
+          "gender": {
+            "description": "성별",
+            "enum": [
+              "MALE",
+              "FEMALE"
+            ],
+            "example": "MALE",
+            "type": "string"
+          },
+          "name": {
+            "description": "닉네임",
+            "example": "홍길동",
+            "type": "string"
+          },
+          "password": {
+            "description": "비밀번호 (8자 이상)",
+            "example": "password1234",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "name"
+        ],
+        "type": "object"
+      },
+      "TagResponseDto": {
+        "properties": {
+          "id": {
+            "description": "Tag ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "value": {
+            "description": "태그 값",
+            "example": "자기계발",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "value"
+        ],
+        "type": "object"
+      },
+      "UpdateMyBookDto": {
+        "properties": {
+          "currentPage": {
+            "description": "현재 읽은 페이지 (총 페이지 수를 초과할 수 없음)",
+            "example": 120,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "rating": {
+            "description": "평점 (0~5)",
+            "example": 4,
+            "maximum": 5,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "status": {
+            "description": "변경할 상태",
+            "enum": [
+              "WANT_TO_READ",
+              "CURRENTLY_READING",
+              "READ"
+            ],
+            "type": "string"
+          },
+          "totalPage": {
+            "description": "이 책의 총 페이지 수를 직접 입력 (책 정보에 페이지 수가 없거나, 전자책/판본처럼 쪽수가 다를 때). null을 보내면 직접 입력한 값을 지우고 책 정보의 값으로 되돌린다. 현재 페이지나 이미 기록한 독서 기록의 종료 페이지보다 작을 수 없음",
+            "example": 336,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateQuoteDto": {
+        "properties": {
+          "content": {
+            "description": "인용구 내용",
+            "type": "string"
+          },
+          "page": {
+            "description": "인용구가 있는 페이지",
+            "example": 42,
+            "type": "integer"
+          },
+          "readingLogId": {
+            "description": "이 인용을 남긴 독서 기록 ID. 같은 책의 기록만 연결할 수 있다. 생략하거나 null이면 연결하지 않는다",
+            "example": 3,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateReadingGoalDto": {
+        "properties": {
+          "targetValue": {
+            "description": "목표 값",
+            "example": 20,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateReadingLogDto": {
+        "properties": {
+          "date": {
+            "description": "기록 날짜 (YYYY-MM-DD, 사용자가 선택한 날)",
+            "example": "2025-12-11",
+            "format": "date",
+            "type": "string"
+          },
+          "endPage": {
+            "description": "종료 페이지 (시작 페이지 이상)",
+            "example": 120,
+            "type": "integer"
+          },
+          "endTime": {
+            "description": "종료 시각 (시작 시각 이후)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "memo": {
+            "description": "메모 (읽은 내용, 그날의 감상/기분 등 자유 서술)",
+            "example": "집중이 잘 됐다. 3장이 특히 인상 깊었음.",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "startPage": {
+            "description": "시작 페이지",
+            "example": 100,
+            "type": "integer"
+          },
+          "startTime": {
+            "description": "시작 시각",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateUserDto": {
+        "properties": {
+          "birthday": {
+            "description": "생년월일",
+            "example": "1995-05-01",
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "description": "이메일",
+            "example": "user@example.com",
+            "type": "string"
+          },
+          "gender": {
+            "description": "성별",
+            "enum": [
+              "MALE",
+              "FEMALE"
+            ],
+            "example": "MALE",
+            "type": "string"
+          },
+          "name": {
+            "description": "닉네임",
+            "example": "홍길동",
+            "type": "string"
+          },
+          "password": {
+            "description": "비밀번호 (8자 이상)",
+            "example": "password1234",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpsertBookNoteDto": {
+        "properties": {
+          "sections": {
+            "description": "저장할 섹션. 보낸 섹션만 바뀌고 보내지 않은 섹션은 그대로다(부분 저장). 템플릿을 바꾸면 기존 섹션은 모두 지워진다.",
+            "items": {
+              "$ref": "#/components/schemas/BookNoteSectionInputDto"
+            },
+            "type": "array"
+          },
+          "template": {
+            "description": "기록법 템플릿",
+            "enum": [
+              "ONE_SENTENCE",
+              "BON_KKAE_JEOK",
+              "KWL",
+              "THREE_TWO_ONE",
+              "FREE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "template",
+          "sections"
+        ],
+        "type": "object"
+      },
+      "UserResponseDto": {
+        "properties": {
+          "birthday": {
+            "description": "생년월일",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "email": {
+            "description": "이메일(연락처). 이메일을 받지 못한 소셜 계정은 null",
+            "example": "user@example.com",
+            "nullable": true,
+            "type": "string"
+          },
+          "gender": {
+            "description": "성별",
+            "enum": [
+              "MALE",
+              "FEMALE"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "유저 ID",
+            "example": 1,
+            "type": "integer"
+          },
+          "name": {
+            "description": "닉네임",
+            "example": "홍길동",
+            "nullable": true,
+            "type": "string"
+          },
+          "profile": {
+            "description": "프로필 이미지 URL",
+            "nullable": true,
+            "type": "string"
+          },
+          "provider": {
+            "description": "가입 경로",
+            "enum": [
+              "LOCAL",
+              "KAKAO"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "name",
+          "birthday",
+          "gender",
+          "provider",
+          "profile"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "access_token": {
+        "description": "로그인 시 발급되는 httpOnly 쿠키",
+        "in": "cookie",
+        "name": "access_token",
+        "type": "apiKey"
+      },
+      "refresh_token": {
+        "description": "POST /api/auth/refresh 전용 httpOnly 쿠키",
+        "in": "cookie",
+        "name": "refresh_token",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "서재·독서 기록·인용·독서 노트·태그·독서 목표를 다루는 Book Habit의 백엔드 API.\n개인 기록 중심이라 공개 서평·피드·좋아요·댓글은 없다.\n\n- 모든 응답은 `{ success, statusCode, message, data }` 봉투로 감싸진다\n  (`ResponseDtoInterceptor`). 실패도 같은 모양이고 `data`가 없다.\n- 인증은 Bearer 헤더가 아니라 httpOnly 쿠키(`access_token`)다.\n  `refresh_token`은 `/api/auth` 경로에만 전송된다.\n- 교차 출처 호출은 `credentials: \"include\"`가 필요하다.",
+    "title": "Book Habit API",
+    "version": "1.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/auth/kakao": {
+      "get": {
+        "operationId": "AuthController_kakaoAuthorize",
+        "parameters": [],
+        "responses": {
+          "302": {
+            "description": "카카오 인가 페이지"
+          }
+        },
+        "summary": "카카오 로그인 시작 (카카오 인가 페이지로 302)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/kakao/callback": {
+      "get": {
+        "operationId": "AuthController_kakaoCallback",
+        "parameters": [
+          {
+            "description": "카카오 인가 코드",
+            "in": "query",
+            "name": "code",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "CSRF 방지용 state (쿠키 값과 대조)",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "사용자가 동의를 거부한 경우의 에러 코드",
+            "in": "query",
+            "name": "error",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "에러 상세 설명",
+            "in": "query",
+            "name": "error_description",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "프론트엔드로 복귀"
+          }
+        },
+        "summary": "카카오 로그인 콜백 (state 검증 + 세션 쿠키 발급)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "description": "access_token·refresh_token 쿠키를 함께 발급한다.",
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AuthUserResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "이메일 형식이 아니거나 비밀번호가 8자 미만",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "이메일 형식이 아니거나 비밀번호가 8자 미만"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "이메일 또는 비밀번호 불일치, 또는 비밀번호가 없는 소셜 계정",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "이메일 또는 비밀번호 불일치, 또는 비밀번호가 없는 소셜 계정"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "분당 5회 초과",
+                  "statusCode": 429,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "분당 5회 초과"
+          }
+        },
+        "summary": "로그인",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "description": "access_token·refresh_token 쿠키를 모두 지운다.",
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "쿠키 삭제됨 (응답 data 없음)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "로그아웃",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AuthUserResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨, 또는 탈퇴한 계정",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨, 또는 탈퇴한 계정"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "내 정보 조회",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "description": "refresh_token 쿠키로 access_token만 다시 심는다. 응답 data는 없다.",
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "access_token 쿠키 재발급됨 (응답 data 없음)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "refresh_token 쿠키가 없거나 만료됨, 또는 탈퇴한 계정",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "refresh_token 쿠키가 없거나 만료됨, 또는 탈퇴한 계정"
+          }
+        },
+        "security": [
+          {
+            "refresh_token": []
+          }
+        ],
+        "summary": "access token 재발급",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/signup": {
+      "post": {
+        "description": "access_token·refresh_token 쿠키를 함께 발급한다.",
+        "operationId": "AuthController_signUp",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AuthUserResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 201,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "생성됨"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "요청 값이 올바르지 않음(이메일 형식, 8자 미만 비밀번호 등)",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "요청 값이 올바르지 않음(이메일 형식, 8자 미만 비밀번호 등)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "이미 가입된 이메일",
+                  "statusCode": 409,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "이미 가입된 이메일"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "분당 5회 초과",
+                  "statusCode": 429,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "분당 5회 초과"
+          }
+        },
+        "summary": "회원가입",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/book-note/by-my-book/{myBookId}": {
+      "delete": {
+        "operationId": "BookNoteController_remove",
+        "parameters": [
+          {
+            "description": "MyBook ID (노트는 MyBook당 하나라 노트 ID 대신 쓴다)",
+            "in": "path",
+            "name": "myBookId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공 (응답 data 없음)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "myBookId가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "myBookId가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "노트가 없거나 서재 항목이 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "노트가 없거나 서재 항목이 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "독서 노트 삭제",
+        "tags": [
+          "BookNote"
+        ]
+      },
+      "get": {
+        "operationId": "BookNoteController_findByMyBookId",
+        "parameters": [
+          {
+            "description": "MyBook ID (노트는 MyBook당 하나라 노트 ID 대신 쓴다)",
+            "in": "path",
+            "name": "myBookId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/BookNoteResponseDto"
+                            }
+                          ],
+                          "nullable": true
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "노트를 아직 쓰지 않았거나 남의 서재 항목이면 data는 null"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "myBookId가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "myBookId가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "서재 항목의 독서 노트 조회",
+        "tags": [
+          "BookNote"
+        ]
+      },
+      "put": {
+        "description": "보낸 섹션만 바뀌고 보내지 않은 섹션은 그대로다. 공백만 보낸 섹션은 비워진다. 템플릿을 바꾸면 기존 섹션이 모두 지워진다.",
+        "operationId": "BookNoteController_upsert",
+        "parameters": [
+          {
+            "description": "MyBook ID (노트는 MyBook당 하나라 노트 ID 대신 쓴다)",
+            "in": "path",
+            "name": "myBookId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertBookNoteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/BookNoteResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "myBookId가 정수가 아님, 또는 템플릿에 없는 섹션 key, 섹션 중복, 또는 섹션 글자 수 초과",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "myBookId가 정수가 아님, 또는 템플릿에 없는 섹션 key, 섹션 중복, 또는 섹션 글자 수 초과"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "서재 항목이 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "서재 항목이 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "독서 노트 저장 (없으면 생성, 있으면 교체)",
+        "tags": [
+          "BookNote"
+        ]
+      }
+    },
+    "/api/book-note/templates": {
+      "get": {
+        "description": "섹션 구성·안내 질문의 단일 출처. 클라이언트는 문구를 하드코딩하지 않고 이 응답을 쓴다.",
+        "operationId": "BookNoteController_findTemplates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/BookNoteTemplateResponseDto"
+                          },
+                          "type": "array"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          }
+        },
+        "summary": "독서 노트 기록법 템플릿 목록",
+        "tags": [
+          "BookNote"
+        ]
+      }
+    },
+    "/api/books": {
+      "get": {
+        "description": "일회성 후보 목록이며 Book 레코드가 아니다. ISSN·판별 불가 항목은 걸러내지 않고 identifierType으로 표시한다(isbn이 null이면 서재에 등록할 수 없다).",
+        "operationId": "BooksController_search",
+        "parameters": [
+          {
+            "description": "검색어",
+            "in": "query",
+            "name": "query",
+            "required": true,
+            "schema": {
+              "example": "미움받을 용기",
+              "type": "string"
+            }
+          },
+          {
+            "description": "정렬 방식 (accuracy: 정확도순, latest: 최신순)",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "accuracy",
+              "enum": [
+                "accuracy",
+                "latest"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "결과 페이지 번호 (1~50)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "한 페이지에 보여질 문서 수 (1~50)",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "example": 10,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "검색 대상 필드 제한",
+            "in": "query",
+            "name": "target",
+            "required": false,
+            "schema": {
+              "enum": [
+                "title",
+                "isbn",
+                "publisher",
+                "person"
+              ],
+              "example": "title",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/KakaoSearchResultDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "query 누락 또는 page/size 범위 초과",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "query 누락 또는 page/size 범위 초과"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "카카오 API 호출 실패",
+                  "statusCode": 502,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "카카오 API 호출 실패"
+          }
+        },
+        "summary": "카카오 도서 검색",
+        "tags": [
+          "Books"
+        ]
+      }
+    },
+    "/api/books/detail/{isbn}": {
+      "get": {
+        "description": "DB에 있으면 그 값을, 없으면 외부 API에서 조회해 돌려준다. 조회만 하며 저장하지 않는다(Book은 서재 등록 때만 저장).",
+        "operationId": "BooksController_detail",
+        "parameters": [
+          {
+            "description": "ISBN (ISBN-10/13, 하이픈 허용 - ISBN-13으로 정규화됨)",
+            "in": "path",
+            "name": "isbn",
+            "required": true,
+            "schema": {
+              "example": "9788996991342",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/BookDetailResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "유효하지 않은 ISBN",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "유효하지 않은 ISBN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "해당 ISBN의 책을 찾을 수 없음",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "해당 ISBN의 책을 찾을 수 없음"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "외부 조회 실패",
+                  "statusCode": 502,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "외부 조회 실패"
+          }
+        },
+        "summary": "ISBN으로 도서 상세 조회",
+        "tags": [
+          "Books"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "인프라 프로브 전용이라 가드가 없다. FE에서 호출하지 않는다. 응답은 다른 엔드포인트와 같은 봉투에 싸여 나간다.",
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/HealthCheckResultDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The Health Check is successful\n\n성공"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "DB 핑 실패",
+                  "statusCode": 503,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "The Health Check is not successful\n\nDB 핑 실패"
+          }
+        },
+        "summary": "헬스체크 (DB 커넥션 확인)",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/my-book": {
+      "get": {
+        "operationId": "MyBookController_findAll",
+        "parameters": [
+          {
+            "description": "조회할 서재 상태. \"ALL\" 또는 미지정 시 전체 상태를 반환 (MyBookStatus 값이 아니라 요청 전용 필터임)",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "WANT_TO_READ",
+                "CURRENTLY_READING",
+                "READ",
+                "ALL"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "이 평점 이상만 조회 (0~5)",
+            "in": "query",
+            "name": "minRating",
+            "required": false,
+            "schema": {
+              "example": 4,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "정렬 방향 (최근 읽은 순 -> 등록한 순 기준). 미지정 시 desc",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "페이지 번호",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "한 페이지에 보여질 항목 수. 개인 서재는 규모가 작아(수백~1천 권 내외) 기본값을 크게 잡아 클라이언트가 사실상 페이지네이션 없이 한 번에 전체를 받도록 함 - page/limit 자체는 나중에 라이브러리가 커질 경우를 대비해 남겨둔 것",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 2000,
+              "example": 2000,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/MyBookListResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "status·order가 허용 값이 아니거나 minRating(0~5)·page·limit(1~2000) 범위 밖",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "status·order가 허용 값이 아니거나 minRating(0~5)·page·limit(1~2000) 범위 밖"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "서재 목록 조회 (상태/평점 필터, 정렬)",
+        "tags": [
+          "MyBook"
+        ]
+      },
+      "post": {
+        "operationId": "MyBookController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMyBookDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/MyBookResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 201,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "생성됨"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "유효하지 않은 ISBN",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "유효하지 않은 ISBN"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨, 또는 탈퇴한 계정",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨, 또는 탈퇴한 계정"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "이미 서재에 등록된 책",
+                  "statusCode": 409,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "이미 서재에 등록된 책"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "서재에 책 등록",
+        "tags": [
+          "MyBook"
+        ]
+      }
+    },
+    "/api/my-book-tag": {
+      "get": {
+        "operationId": "MyBookTagController_findAll",
+        "parameters": [
+          {
+            "description": "MyBook ID",
+            "in": "query",
+            "name": "myBookId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/MyBookTagResponseDto"
+                          },
+                          "type": "array"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "myBookId가 없거나 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "myBookId가 없거나 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "서재 항목이 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "서재 항목이 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "특정 서재 항목의 태그 목록 조회",
+        "tags": [
+          "MyBookTag"
+        ]
+      },
+      "post": {
+        "operationId": "MyBookTagController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMyBookTagDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/MyBookTagResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 201,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "생성됨"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "myBookId가 1 이상의 정수가 아니거나 tagValue가 비었거나 30자 초과",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "myBookId가 1 이상의 정수가 아니거나 tagValue가 비었거나 30자 초과"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "서재 항목이 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "서재 항목이 없거나 본인 것이 아님"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "이미 등록된 태그",
+                  "statusCode": 409,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "이미 등록된 태그"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "서재 항목에 태그 추가 (존재하지 않는 태그 값이면 자동 생성)",
+        "tags": [
+          "MyBookTag"
+        ]
+      }
+    },
+    "/api/my-book-tag/{id}": {
+      "delete": {
+        "operationId": "MyBookTagController_remove",
+        "parameters": [
+          {
+            "description": "MyBookTag ID (Tag ID가 아니다)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "태그 연결만 끊김 (Tag 자체는 유지)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "태그 연결이 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "태그 연결이 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "서재 항목에서 태그 제거 (Tag 자체는 삭제하지 않고 재사용을 위해 유지)",
+        "tags": [
+          "MyBookTag"
+        ]
+      }
+    },
+    "/api/my-book/by-isbn/{isbn}": {
+      "get": {
+        "operationId": "MyBookController_findByIsbn",
+        "parameters": [
+          {
+            "description": "ISBN-10/13 (하이픈 허용)",
+            "in": "path",
+            "name": "isbn",
+            "required": true,
+            "schema": {
+              "example": "9788996991342",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/MyBookResponseDto"
+                            }
+                          ],
+                          "nullable": true
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "해당 책이 서재에 없으면 data는 null"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "유효하지 않은 ISBN",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "유효하지 않은 ISBN"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "ISBN으로 내 서재 등록 여부 조회",
+        "tags": [
+          "MyBook"
+        ]
+      }
+    },
+    "/api/my-book/{id}": {
+      "delete": {
+        "description": "딸린 ReadingLog·한줄평·태그가 함께 삭제된다(MyBook에서 Cascade).",
+        "operationId": "MyBookController_remove",
+        "parameters": [
+          {
+            "description": "MyBook ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "삭제됨"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "서재 항목이 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "서재 항목이 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "서재 항목 삭제",
+        "tags": [
+          "MyBook"
+        ]
+      },
+      "get": {
+        "operationId": "MyBookController_findOne",
+        "parameters": [
+          {
+            "description": "MyBook ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/MyBookResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "서재 항목이 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "서재 항목이 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "서재 항목 단건 조회",
+        "tags": [
+          "MyBook"
+        ]
+      },
+      "patch": {
+        "operationId": "MyBookController_update",
+        "parameters": [
+          {
+            "description": "MyBook ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMyBookDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/MyBookResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님, 또는 currentPage가 총 페이지 수를 초과, 또는 totalPage를 기존 기록의 최대 endPage보다 낮게 설정",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님, 또는 currentPage가 총 페이지 수를 초과, 또는 totalPage를 기존 기록의 최대 endPage보다 낮게 설정"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "서재 항목이 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "서재 항목이 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "서재 항목 수정 (상태 전환/평점/진행 페이지)",
+        "tags": [
+          "MyBook"
+        ]
+      }
+    },
+    "/api/public-tag": {
+      "get": {
+        "operationId": "PublicTagController_findPopular",
+        "parameters": [
+          {
+            "description": "이 책에 붙은 태그만 집계 (ISBN-10/13, 하이픈 허용 - ISBN-13으로 정규화됨). 미지정 시 전체 집계.",
+            "in": "query",
+            "name": "isbn",
+            "required": false,
+            "schema": {
+              "example": "9788996991342",
+              "type": "string"
+            }
+          },
+          {
+            "description": "상위 몇 개까지 반환할지",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/PublicTagItemDto"
+                          },
+                          "type": "array"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "사생활 보호를 위해 서로 다른 사용자 2명 이상이 쓴 태그만 집계된다. 서재에 없는 책은 404가 아니라 빈 배열."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "유효하지 않은 isbn, 또는 limit이 1~50 범위를 벗어남",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "유효하지 않은 isbn, 또는 limit이 1~50 범위를 벗어남"
+          }
+        },
+        "summary": "인기 태그 집계 조회 (비로그인 조회 가능, 붙은 책 수 내림차순, 2명 이상이 쓴 태그만, isbn 지정 시 해당 책으로 필터링)",
+        "tags": [
+          "PublicTag"
+        ]
+      }
+    },
+    "/api/quote": {
+      "get": {
+        "operationId": "QuoteController_findAll",
+        "parameters": [
+          {
+            "description": "이 MyBook의 인용만 조회",
+            "in": "query",
+            "name": "myBookId",
+            "required": true,
+            "schema": {
+              "example": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "이 독서 기록에 연결된 인용만 조회 (미지정 시 책 전체)",
+            "in": "query",
+            "name": "readingLogId",
+            "required": false,
+            "schema": {
+              "example": 3,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/QuoteResponseDto"
+                          },
+                          "type": "array"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "myBookId가 없거나 myBookId·readingLogId가 1 이상의 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "myBookId가 없거나 myBookId·readingLogId가 1 이상의 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "서재 항목이 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "서재 항목이 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "책의 인용구 목록 조회 (페이지순, readingLogId로 좁힐 수 있음)",
+        "tags": [
+          "Quote"
+        ]
+      },
+      "post": {
+        "operationId": "QuoteController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuoteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/QuoteResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 201,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "생성됨"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "페이지가 이 책의 총 페이지 수를 초과함",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "페이지가 이 책의 총 페이지 수를 초과함"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "서재 항목이 없거나 본인 것이 아님, 또는 readingLogId가 이 책의 독서 기록이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "서재 항목이 없거나 본인 것이 아님, 또는 readingLogId가 이 책의 독서 기록이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "인용구 생성",
+        "tags": [
+          "Quote"
+        ]
+      }
+    },
+    "/api/quote/{id}": {
+      "delete": {
+        "operationId": "QuoteController_remove",
+        "parameters": [
+          {
+            "description": "Quote ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "삭제됨"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "인용구가 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "인용구가 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "인용구 삭제",
+        "tags": [
+          "Quote"
+        ]
+      },
+      "get": {
+        "operationId": "QuoteController_findOne",
+        "parameters": [
+          {
+            "description": "Quote ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/QuoteResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "인용구가 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "인용구가 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "인용구 단건 조회",
+        "tags": [
+          "Quote"
+        ]
+      },
+      "patch": {
+        "operationId": "QuoteController_update",
+        "parameters": [
+          {
+            "description": "Quote ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQuoteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/QuoteResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님, 또는 페이지가 이 책의 총 페이지 수를 초과함",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님, 또는 페이지가 이 책의 총 페이지 수를 초과함"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "인용구가 없거나 본인 것이 아님, 또는 readingLogId가 이 책의 독서 기록이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "인용구가 없거나 본인 것이 아님, 또는 readingLogId가 이 책의 독서 기록이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "인용구 수정 (readingLogId: null이면 독서 기록 연결 해제)",
+        "tags": [
+          "Quote"
+        ]
+      }
+    },
+    "/api/reading-goal": {
+      "get": {
+        "operationId": "ReadingGoalController_findAll",
+        "parameters": [
+          {
+            "description": "조회할 연도 (미지정 시 전체 연도)",
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "example": 2026,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "조회할 월 (미지정 시 연간+월간 목표 전체)",
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "example": 3,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/ReadingGoalResponseDto"
+                          },
+                          "type": "array"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "year가 2000 미만이거나 month가 1~12 밖",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "year가 2000 미만이거나 month가 1~12 밖"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "독서 목표 목록 조회 (연도/월 필터)",
+        "tags": [
+          "ReadingGoal"
+        ]
+      },
+      "post": {
+        "description": "month를 생략하면 연간 목표다. [year, month, metric]이 목표의 정체성이고 수정할 수 없다 — 바꾸려면 삭제 후 재생성한다.",
+        "operationId": "ReadingGoalController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReadingGoalDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ReadingGoalResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 201,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "생성됨"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "year가 2000 미만, month가 1~12 밖, metric이 허용 값이 아님, 또는 targetValue가 1 미만",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "year가 2000 미만, month가 1~12 밖, metric이 허용 값이 아님, 또는 targetValue가 1 미만"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨, 또는 탈퇴한 계정",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨, 또는 탈퇴한 계정"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "같은 연도·월·지표의 목표가 이미 있음",
+                  "statusCode": 409,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "같은 연도·월·지표의 목표가 이미 있음"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "독서 목표 생성",
+        "tags": [
+          "ReadingGoal"
+        ]
+      }
+    },
+    "/api/reading-goal/{id}": {
+      "delete": {
+        "operationId": "ReadingGoalController_remove",
+        "parameters": [
+          {
+            "description": "ReadingGoal ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "삭제됨"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "목표가 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "목표가 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "독서 목표 삭제",
+        "tags": [
+          "ReadingGoal"
+        ]
+      },
+      "get": {
+        "operationId": "ReadingGoalController_findOne",
+        "parameters": [
+          {
+            "description": "ReadingGoal ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ReadingGoalResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "목표가 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "목표가 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "독서 목표 단건 조회",
+        "tags": [
+          "ReadingGoal"
+        ]
+      },
+      "patch": {
+        "operationId": "ReadingGoalController_update",
+        "parameters": [
+          {
+            "description": "ReadingGoal ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReadingGoalDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ReadingGoalResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님, 또는 targetValue가 1 미만이거나 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님, 또는 targetValue가 1 미만이거나 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "목표가 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "목표가 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "독서 목표 수정 (목표 값)",
+        "tags": [
+          "ReadingGoal"
+        ]
+      }
+    },
+    "/api/reading-log": {
+      "get": {
+        "operationId": "ReadingLogController_findAll",
+        "parameters": [
+          {
+            "description": "특정 MyBook의 기록만 조회 (미지정 시 내 전체 기록)",
+            "in": "query",
+            "name": "myBookId",
+            "required": false,
+            "schema": {
+              "example": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "조회 시작 날짜 (YYYY-MM-DD, 해당일 포함)",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "example": "2024-10-01",
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "조회 종료 날짜 (YYYY-MM-DD, 해당일 포함)",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "example": "2024-10-31",
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "페이지 번호",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "한 페이지에 보여질 항목 수",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ReadingLogListResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "from이 to보다 늦음 / 날짜 형식 오류",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "from이 to보다 늦음 / 날짜 형식 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "내 독서 기록 목록 조회 (myBookId 지정 시 해당 책만, from/to로 기간 필터, 페이지네이션)",
+        "tags": [
+          "ReadingLog"
+        ]
+      },
+      "post": {
+        "description": "readingMinutes는 startTime/endTime에서 서버가 계산한다(요청으로 보낼 수 없다). 첫 기록이면 MyBook이 WANT_TO_READ에서 CURRENTLY_READING으로 승격된다.",
+        "operationId": "ReadingLogController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReadingLogDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ReadingLogResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 201,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "생성됨"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "미래 날짜 / 존재하지 않는 날짜 / endPage < startPage / endTime <= startTime / 페이지 상한 초과",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "미래 날짜 / 존재하지 않는 날짜 / endPage < startPage / endTime <= startTime / 페이지 상한 초과"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "서재 항목이 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "서재 항목이 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "독서 기록 생성",
+        "tags": [
+          "ReadingLog"
+        ]
+      }
+    },
+    "/api/reading-log/{id}": {
+      "delete": {
+        "operationId": "ReadingLogController_remove",
+        "parameters": [
+          {
+            "description": "ReadingLog ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "삭제됨"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "기록이 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "기록이 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "독서 기록 삭제",
+        "tags": [
+          "ReadingLog"
+        ]
+      },
+      "get": {
+        "operationId": "ReadingLogController_findOne",
+        "parameters": [
+          {
+            "description": "ReadingLog ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ReadingLogResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "기록이 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "기록이 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "독서 기록 단건 조회",
+        "tags": [
+          "ReadingLog"
+        ]
+      },
+      "patch": {
+        "description": "부모 MyBook의 진행 상태를 같은 트랜잭션에서 재동기화한다. 재계산은 실제 최신 기록 기준이라 과거 기록을 고쳐도 진행률이 깨지지 않는다.",
+        "operationId": "ReadingLogController_update",
+        "parameters": [
+          {
+            "description": "ReadingLog ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReadingLogDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ReadingLogResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님, 또는 미래 날짜 / 존재하지 않는 날짜 / endPage < startPage / endTime <= startTime / 페이지 상한 초과",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님, 또는 미래 날짜 / 존재하지 않는 날짜 / endPage < startPage / endTime <= startTime / 페이지 상한 초과"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "기록이 없거나 본인 것이 아님",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "기록이 없거나 본인 것이 아님"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "독서 기록 수정",
+        "tags": [
+          "ReadingLog"
+        ]
+      }
+    },
+    "/api/tag": {
+      "get": {
+        "operationId": "TagController_search",
+        "parameters": [
+          {
+            "description": "검색어. 완성형 문자열(\"자기계발\")과 초성(\"ㅈㄱㄱㅂ\") 모두 가능. 생략하면 전체 태그를 limit만큼 돌려준다(검색 전용이 아니라 목록 겸용)",
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "최대 반환 개수",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/TagResponseDto"
+                          },
+                          "type": "array"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "limit이 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "limit이 정수가 아님"
+          }
+        },
+        "summary": "태그 자동완성 검색 (완성형 문자열과 초성 입력 모두 매칭)",
+        "tags": [
+          "Tag"
+        ]
+      }
+    },
+    "/api/user/{id}": {
+      "delete": {
+        "operationId": "UserController_remove",
+        "parameters": [
+          {
+            "description": "User ID. 본인 ID만 허용된다",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/UserResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "삭제된 유저 정보를 data로 돌려주고 access/refresh 쿠키를 지운다"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "본인 계정이 아님",
+                  "statusCode": 403,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "본인 계정이 아님"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "해당 유저를 찾을 수 없음",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "해당 유저를 찾을 수 없음"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "유저 삭제 (본인만)",
+        "tags": [
+          "User"
+        ]
+      },
+      "get": {
+        "operationId": "UserController_findOne",
+        "parameters": [
+          {
+            "description": "User ID. 본인 ID만 허용된다",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/UserResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "본인 계정이 아님",
+                  "statusCode": 403,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "본인 계정이 아님"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "해당 유저를 찾을 수 없음",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "해당 유저를 찾을 수 없음"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "유저 단건 조회 (본인만)",
+        "tags": [
+          "User"
+        ]
+      },
+      "patch": {
+        "operationId": "UserController_update",
+        "parameters": [
+          {
+            "description": "User ID. 본인 ID만 허용된다",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/UserResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님, 또는 요청 값이 올바르지 않음, 또는 소셜 계정의 비밀번호 설정 시도",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님, 또는 요청 값이 올바르지 않음, 또는 소셜 계정의 비밀번호 설정 시도"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "본인 계정이 아님",
+                  "statusCode": 403,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "본인 계정이 아님"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "해당 유저를 찾을 수 없음",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "해당 유저를 찾을 수 없음"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "이미 가입된 이메일",
+                  "statusCode": 409,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "이미 가입된 이메일"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "유저 정보 수정 (본인만)",
+        "tags": [
+          "User"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "로컬 개발",
+      "url": "http://localhost:3000"
+    }
+  ],
+  "tags": []
+}
