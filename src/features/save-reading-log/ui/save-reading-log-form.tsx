@@ -1,0 +1,263 @@
+"use client";
+
+import { useRef } from "react";
+import { Controller, useWatch, type Control } from "react-hook-form";
+
+import type { ReadingLogSummary } from "@/entities/reading-log";
+import { isAPIError } from "@/shared/api";
+import { formatMinutes } from "@/shared/lib";
+import {
+  Button,
+  DialogFooter,
+  FieldError,
+  FieldGroup,
+  FormInput,
+  InputDatepicker,
+  InputTimepicker,
+  Label,
+  Textarea,
+} from "@/shared/ui";
+
+import {
+  useCreateReadingLog,
+  useSaveReadingLogForm,
+  useUpdateReadingLog,
+} from "../hooks";
+import {
+  resolveReadingPeriod,
+  toCreateReadingLogRequest,
+  toUpdateReadingLogRequest,
+} from "../lib";
+import type { SaveReadingLogFormInput, SaveReadingLogFormValues } from "../model";
+
+interface SaveReadingLogFormProps {
+  myBook: { id: number; currentPage: number; totalPage: number | null };
+  /** 있으면 수정, 없으면 작성. */
+  log?: ReadingLogSummary;
+  onSaved: () => void;
+  onCancel: () => void;
+}
+
+type FormControl = Control<
+  SaveReadingLogFormInput,
+  unknown,
+  SaveReadingLogFormValues
+>;
+
+/** 독서 기록 작성·수정 폼. `Dialog` 안에 넣어 쓴다. */
+export function SaveReadingLogForm({
+  myBook,
+  log,
+  onSaved,
+  onCancel,
+}: SaveReadingLogFormProps) {
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useSaveReadingLogForm({ ...myBook, log });
+  const { mutateAsync: createReadingLog, isPending: isCreating } =
+    useCreateReadingLog();
+  const { mutateAsync: updateReadingLog, isPending: isUpdating } =
+    useUpdateReadingLog();
+
+  /**
+   * 버튼을 막는 것만으로는 부족하다. 다시 그려지기 전에 연달아 누르면 두 번째 제출도
+   * 통과해 같은 기록이 두 개 생긴다.
+   *
+   * 화면 표시에는 폼의 `isSubmitting`을 쓰지 않는다. 여기서 걸러진 두 번째 제출이 바로
+   * 끝나면서 그 값을 false로 되돌려, 저장 중인데도 버튼이 다시 켜진다.
+   */
+  const isSavingRef = useRef(false);
+  const isSaving = isCreating || isUpdating;
+
+  const save = async (values: SaveReadingLogFormValues) => {
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+
+    try {
+      if (log) {
+        await updateReadingLog({
+          id: log.id,
+          myBookId: myBook.id,
+          payload: toUpdateReadingLogRequest(values),
+        });
+      } else {
+        await createReadingLog(toCreateReadingLogRequest(myBook.id, values));
+      }
+    } catch (error) {
+      if (isAPIError(error) && error.isCanceled) return;
+
+      setError("root", {
+        message: isAPIError(error)
+          ? error.userMessage
+          : "기록을 저장하지 못했어요.",
+      });
+      return;
+    } finally {
+      isSavingRef.current = false;
+    }
+
+    onSaved();
+  };
+
+  /*
+   * 날짜는 비웠을 때 `undefined`가 아니라 `null`을 폼에 넣는다. react-hook-form은
+   * `undefined`를 "값 없음"으로 보고 기본값을 되살려, 지우거나 고쳐 쓸 수 없게 된다.
+   */
+  return (
+    <form onSubmit={(event) => handleSubmit(save)(event)} noValidate>
+      <FieldGroup>
+        <Controller
+          name="date"
+          control={control}
+          render={({ field }) => (
+            <InputDatepicker
+              ref={field.ref}
+              id="reading-log-date"
+              label="날짜"
+              value={field.value ?? undefined}
+              onChange={(value) => field.onChange(value ?? null)}
+              toDate={new Date()}
+              error={errors.date?.message}
+            />
+          )}
+        />
+
+        <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-2 gap-4">
+            <Controller
+              name="startTime"
+              control={control}
+              render={({ field }) => (
+                <InputTimepicker
+                  ref={field.ref}
+                  id="reading-log-start-time"
+                  label="시작 시각"
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={errors.startTime?.message}
+                />
+              )}
+            />
+            <Controller
+              name="endTime"
+              control={control}
+              render={({ field }) => (
+                <InputTimepicker
+                  ref={field.ref}
+                  id="reading-log-end-time"
+                  label="종료 시각"
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={errors.endTime?.message}
+                />
+              )}
+            />
+          </div>
+          <ReadingPeriodPreview control={control} />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <Controller
+            name="startPage"
+            control={control}
+            render={({ field }) => (
+              <FormInput
+                id="reading-log-start-page"
+                label="시작 쪽"
+                inputMode="numeric"
+                error={errors.startPage?.message}
+                {...field}
+              />
+            )}
+          />
+          <Controller
+            name="endPage"
+            control={control}
+            render={({ field }) => (
+              <FormInput
+                id="reading-log-end-page"
+                label="종료 쪽"
+                inputMode="numeric"
+                error={errors.endPage?.message}
+                {...field}
+              />
+            )}
+          />
+        </div>
+
+        <Controller
+          name="memo"
+          control={control}
+          render={({ field }) => (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="reading-log-memo">메모</Label>
+              <Textarea
+                id="reading-log-memo"
+                aria-invalid={!!errors.memo}
+                aria-describedby={
+                  errors.memo ? "reading-log-memo-error" : undefined
+                }
+                {...field}
+              />
+              {errors.memo && (
+                <FieldError id="reading-log-memo-error">
+                  {errors.memo.message}
+                </FieldError>
+              )}
+            </div>
+          )}
+        />
+
+        {errors.root && (
+          <FieldError className="whitespace-pre-line">
+            {errors.root.message}
+          </FieldError>
+        )}
+
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={isSaving}
+          >
+            취소
+          </Button>
+          <Button type="submit" disabled={isSaving}>
+            {isSaving ? "저장 중…" : "저장"}
+          </Button>
+        </DialogFooter>
+      </FieldGroup>
+    </form>
+  );
+}
+
+/**
+ * 고른 시각으로 계산한 독서 시간. 종료가 시작보다 이르면 다음 날로 보기 때문에, 잘못
+ * 입력했을 때 "다음 날까지 23시간 읽음"처럼 바로 드러나야 사용자가 알아챈다.
+ */
+function ReadingPeriodPreview({ control }: { control: FormControl }) {
+  const [date, startTime, endTime] = useWatch({
+    control,
+    name: ["date", "startTime", "endTime"],
+  });
+
+  const period =
+    date && startTime && endTime
+      ? resolveReadingPeriod({ date, startTime, endTime })
+      : null;
+
+  return (
+    <p
+      aria-live="polite"
+      className="text-sm leading-normal text-muted-foreground empty:hidden"
+    >
+      {period
+        ? `${period.endsNextDay ? "다음 날까지 " : ""}${formatMinutes(period.minutes)} 읽음`
+        : null}
+    </p>
+  );
+}
