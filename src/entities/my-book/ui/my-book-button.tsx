@@ -8,6 +8,11 @@ export interface MyBookButtonProps {
   isActive?: boolean;
   disabled?: boolean;
   className?: string;
+  /**
+   * 스크린리더가 읽을 이름. 누른 결과가 라벨만으로 예측되지 않을 때 쓴다
+   * (예: 이미 선택된 상태를 다시 누르면 서재에서 빠지는 경우).
+   */
+  "aria-label"?: string;
 }
 
 export function MyBookButton({
@@ -17,12 +22,19 @@ export function MyBookButton({
   isActive = false,
   disabled,
   className,
+  "aria-label": ariaLabel,
 }: MyBookButtonProps) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
+      /*
+       * 세 버튼이 사실상 토글 그룹이다. 채워짐(`bg-primary`)은 시각 정보라
+       * 스크린리더에는 `aria-pressed`로 같은 사실을 따로 실어야 한다.
+       */
+      aria-pressed={isActive}
+      aria-label={ariaLabel}
       className={cn(
         "flex flex-col items-center justify-center py-3 rounded-xl border transition-all active:scale-[0.97]",
         "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-disabled disabled:text-muted-foreground disabled:border-transparent",

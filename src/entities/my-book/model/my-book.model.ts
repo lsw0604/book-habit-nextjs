@@ -36,6 +36,7 @@ export interface MyBookSummary {
   readCount: number;
   title: string;
   thumbnail: string | null;
+  /** 직접 입력한 쪽수가 있으면 그 값, 없으면 책 정보의 쪽수. */
   totalPage: number | null;
   /**
    * 0~100 진행률. 총 페이지를 모르는 책이 있어 `null`이 될 수 있다 —
@@ -56,6 +57,11 @@ export interface MyBookDetail {
   rating: number;
   currentPage: number;
   readCount: number;
+  /**
+   * 진행률과 입력 상한의 기준. 직접 입력한 쪽수가 있으면 그 값, 없으면 책 정보의 쪽수.
+   * `book.totalPage`는 책 정보 원본이라 이 값과 다를 수 있다.
+   */
+  totalPage: number | null;
   progress: number | null;
   /** 없으면 `null`. 호출부가 줄을 통째로 뺀다. */
   startedAt: string | null;
@@ -72,12 +78,11 @@ export interface MyBookDetail {
     /** `YYYY-MM-DD` 원본. 표시 형식은 그리는 쪽이 입힌다. */
     pubDate: string | null;
     coverImage: string | null;
-    description: string | null;
+    /** YES24 상품 링크. 검색 상세와 같은 출처 링크를 띄우는 데 쓴다. */
+    url: string | null;
     totalPage: number | null;
   };
   counts: {
     readingLog: number;
-    /** 0 또는 1. BE가 개수로 주지만 의미는 "작성 여부"다. */
-    review: number;
   };
 }

@@ -6,6 +6,12 @@ import { useSearchParams } from "next/navigation";
 
 import { BookCard, useRecentBooks } from "@/entities/book";
 import type { BookSummary } from "@/entities/book";
+import {
+  MyBookStatusBadge,
+  useMyBookShelfIndex,
+  type MyBookShelfEntry,
+} from "@/entities/my-book";
+import { useCachedSession } from "@/entities/user";
 import { useInfiniteScroll, useQueryParams } from "@/shared/hooks";
 import { cn } from "@/shared/lib";
 import { Badge, Button, EmptyState, Skeleton } from "@/shared/ui";
@@ -38,6 +44,11 @@ export function SearchBookList() {
   } = useSearchBook(params);
   const ref = useInfiniteScroll(fetchNextPage, hasNextPage, {});
   const { trackBook } = useRecentBooks();
+  const { isAuthenticated } = useCachedSession();
+  // 실패하거나 아직 없으면 배지만 빠진다. 검색 목록 자체는 이 조회를 기다리지 않는다.
+  const { data: shelfIndex } = useMyBookShelfIndex({
+    enabled: isAuthenticated,
+  });
 
   // 검색어가 없는 상태를 isPending보다 **먼저** 거른다. useSearchBook이
   // `enabled: Boolean(params.query)`로 쿼리를 멈춰두는데, 멈춘 쿼리는
@@ -103,6 +114,7 @@ export function SearchBookList() {
       {data.map((book, index) => {
         // 좁힌 타입을 클로저(onClick)까지 들고 가려면 지역 변수로 뽑아야 한다.
         const { isbn } = book;
+        const shelfEntry = isbn ? shelfIndex?.get(isbn) : undefined;
 
         return (
           <li
@@ -124,7 +136,12 @@ export function SearchBookList() {
                 }
                 className="block rounded-lg transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
               >
-                <BookCard book={book} />
+                <BookCard
+                  book={book}
+                  trailing={
+                    shelfEntry ? <ShelfBadge entry={shelfEntry} /> : undefined
+                  }
+                />
               </Link>
             ) : (
               <BookCard
@@ -146,6 +163,23 @@ export function SearchBookList() {
        */}
       <li ref={ref} aria-hidden className="h-4 shrink-0" />
     </ul>
+  );
+}
+
+/**
+ * 이미 내 서재에 담은 책이면 상태를 로우 오른쪽에 붙인다. 판본(ISBN)을 고르는
+ * 목록이라, 같은 책을 담았다는 사실을 상세에 들어가기 전에 보여준다.
+ *
+ * 담지 않은 책에는 아무것도 붙이지 않는다. 맵에 없다는 게 "안 담음"을 보장하지
+ * 않기 때문이다(`MyBookShelfIndex` 참고). 로우 전체가 상세로 가는 링크라 배지에
+ * 별도 링크를 걸지 않는다(링크 안에 링크가 된다).
+ */
+function ShelfBadge({ entry }: { entry: MyBookShelfEntry }) {
+  return (
+    <>
+      <span className="sr-only">내 서재: </span>
+      <MyBookStatusBadge status={entry.status} />
+    </>
   );
 }
 

@@ -7,7 +7,7 @@ import { Input } from "./input";
 import { Label } from "./label";
 import { FieldError } from "./field";
 
-import { cn } from "../lib";
+import { cn } from "@/shared/lib";
 
 type IconPosition = "left" | "right";
 
@@ -78,7 +78,7 @@ export function FormInput({
               className={cn(
                 "absolute inset-y-0 flex w-11 items-center justify-center rounded-lg",
                 "text-muted-foreground transition-colors hover:text-foreground",
-                "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+                "disabled:pointer-events-none disabled:cursor-not-allowed",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 iconPosition === "left" ? "left-0" : "right-0",
               )}

@@ -8,7 +8,7 @@
 
 - **토큰**: 컬러·elevation·radius 전부 `globals.css`에 구현 완료.
 - **다크 테마**: 변수는 `.dark`에 정의됐지만 클래스를 붙이는 토글이 아직 없다 → 현재는 라이트만 렌더링된다. 그래도 신규 코드는 다크 대비를 항상 함께 검증한다.
-- **구현된 컴포넌트** (`src/shared/ui/`): Button, Input, Textarea, FormInput, FormSelect, PasswordInput, Checkbox, Switch, RadioGroup, Label, Field, Separator, Avatar, Skeleton, Tooltip, Calendar, ActivityCalendar, InputDatepicker, InputTimepicker, Card, Select, Popover, AlertDialog, EmptyState, Badge, Progress, Thumbnail.
+- **구현된 컴포넌트** (`src/shared/ui/`): Button, Input, Textarea, FormInput, FormSelect, PasswordInput, Checkbox, Switch, RadioGroup, Label, Field, Separator, Avatar, Skeleton, Tooltip, Calendar, ActivityCalendar, InputDatepicker, InputTimepicker, Card, Select, Popover, Dialog, AlertDialog, EmptyState, Badge, Progress, Thumbnail.
 - **미구현**: Toast, 연간 Streak Heatmap, Feed Item 등 → ④의 **신규 컴포넌트 파생 규칙**을 따라 만든다.
 
 ---
@@ -138,9 +138,11 @@ gray100 #F5F5F5 · gray300 #E0E0E0 · gray500 #757575 · gray800 #333333
 - Focus: `border-ring` + `ring-3 ring-ring/20` — 버튼의 2px 아웃라인과 **다르다**(규정이 서로 달라 일부러 다르게 뒀다)
 - Error: `aria-invalid`로 `border-destructive` + `ring-3 ring-destructive/20`, 하단에 `FieldError`(Small, `text-destructive`)
 - Disabled: `bg-disabled text-muted-foreground` / Textarea는 `field-sizing-content` + `min-h-16`
+- **복합 입력의 껍데기**(`InputDatepicker`·`InputTimepicker`처럼 wrapper 안에 `<input>`을 품는 것)는 규격을 새로 쓰지 않고 `input/input.tsx`의 `inputShellClassName`을 쓴다. 같은 규정을 wrapper 기준 선택자(`focus-within` · `has-[input:disabled]` · `has-[[aria-invalid=true]]`)로 옮긴 것이라 `Input`과 **항상 같이 바꾼다.** 에러는 wrapper가 아니라 안쪽 input의 `aria-invalid`로 켠다. 높이는 고정값 없이 같은 padding + 한 줄로 맞추고, 한 줄보다 큰 아이콘 버튼은 `-my-1.5`로 눕힌다. 라벨·에러 간격은 `FormInput`과 같은 8px(`gap-2`)
 
 | 컴포넌트    | 규격                                                                                                                                                                            |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `InputBase` | 좌우 슬롯(`leftSlot`·`rightSlot`)과 숫자 전용 포매터(`format`)를 가진 기본 입력. 껍데기는 `inputShellClassName` + `gap-2`. 슬롯의 장식 아이콘은 16px + `text-muted-foreground`. 슬롯의 버튼은 `InputIconButton`(`ghost` · `icon-sm` 36px · 아이콘 16px · `text-muted-foreground` → hover `text-foreground`)만 쓰고 `label`이 필수다. 버튼은 `-my-1.5`로 줄 높이 안에 눕히고 놓인 쪽 가장자리로 8px 붙인다. "지우기"는 컴포넌트 기능이 아니라 호출부가 슬롯에 넣는 버튼이다 |
 | `FormInput` | Label + Input + FieldError 조합. `id` 필수(라벨 연결 + `aria-describedby`). 아이콘 16px, 좌/우 배치. `onIconClick`을 주면 버튼으로 렌더링되고 `iconLabel`이 강제된다            |
 | `FormSelect` | Label + Select + FieldError 조합. `FormInput`과 **같은 계약**(`id` 필수, `error`가 `aria-invalid`·`aria-describedby`·`FieldError`를 함께 켠다). 라벨-컨트롤 간격도 `space-y-2`로 같다. 트리거는 `w-full`. 단 `label`은 `FormInput`과 달리 **필수**다 — 라벨 없는 select는 무엇을 고르는 자리인지 알 수 없다 |
 | `Checkbox`  | 16×16px, `rounded-[4px]`, `border-input`. 체크 시 `bg-primary` + 14px 체크 아이콘. 터치 여유는 `after:-inset-x-3 after:-inset-y-2`                                              |
@@ -196,6 +198,22 @@ gray100 #F5F5F5 · gray300 #E0E0E0 · gray500 #757575 · gray800 #333333
 - **값이 "없음"이면 0으로 그리지 말고 호출부에서 바를 통째로 뺀다.** 빈 바는 "0% 진행"으로 읽혀 거짓말이 된다("총 페이지를 모르는 책"과 "아직 안 읽은 책"은 다르다).
 - 옆에 수치를 함께 둘 때는 ⑦에 따라 `font-mono`를 쓴다.
 
+**Tag Cloud** (`entities/public-tag`의 `PublicTagCloud`) — 많이 붙은 태그를 크기로 인코딩해 좌표 평면에 흩어 놓는 워드 클라우드. 칩·배지로 감싸지 않고 글자만 쓴다.
+
+| 단계 | 기준(순위) | 스타일 |
+| ---- | ---------- | ------ |
+| 3 | 상위 20% | H3 `text-xl leading-[1.35] font-bold text-primary` |
+| 2 | 50%까지 | Body `text-base leading-[1.6] font-medium text-title` |
+| 1 | 나머지·최솟값과 동점 | Small `text-sm leading-normal text-muted-foreground dark:text-foreground/60` |
+
+- **색도 단계를 말한다**: 선명한 청록 → 짙은 청록 → 뉴트럴 회색. 한 색으로만 칠하면 구름이 단조롭다. 쓰는 색은 여전히 ②의 청록 스케일과 뉴트럴뿐이다.
+- **지면은 라이트 `bg-background` · 다크 `bg-card`**(위 ActivityCalendar 지면 규칙 — 색으로 값을 인코딩하는 서피스). 라이트 `bg-card`(#F5F5F5)에서는 1단계 회색이 4.23:1로 미달이다(3단계 청록은 4.64:1로 통과하지만 여유가 없다).
+- 대비 근거(위 지면 기준): 3단계 `text-primary`는 라이트 5.06:1 · 다크 11.11:1로 크기와 무관하게 통과한다. 2단계 `text-title` 라이트 9.95:1 · 다크 14.83:1. 1단계 라이트 muted 4.61:1, 다크는 muted(#757575)가 카드 위 3.43:1이라 `text-foreground/60`(5.19:1).
+- **크기는 ③의 세 단계만** 쓴다. 개수에 비례하는 연속 크기는 타이포 스케일 밖의 값을 발명하게 된다. 단계는 개수 비율이 아니라 **순위**로 나눈다 — 하나가 압도적이면 비율 기준으로는 나머지가 전부 1단계로 뭉개진다. 전부 동점이면 강조할 것이 없으므로 전부 1단계다.
+- **배치**: 고정 폭 320px 좌표계(가장 좁은 폰에도 들어가는 값)를 가운데 정렬하고, 태그는 `absolute`로 놓는다. 너비는 글자 수로 추정한다(한글 1em · 그 외 0.65em) — DOM을 재지 않아 첫 프레임부터 자리가 확정된다. 큰 단계부터 타원 나선을 따라 겹치지 않는 자리에 놓는다. **첫 빈 자리에 바로 놓지 않는다** — 첫 빈 자리는 늘 이웃 가장자리에 딱 붙은 자리라, 모두 그렇게 놓이면 간격이 고르고 가로 띠가 생겨 격자처럼 보인다. 첫 빈 자리보다 조금 더 바깥(큰 태그 +8px · 중간 +28px · 작은 태그 +44px)까지 빈 자리를 후보로 모아 그중 하나를 고른다. 이 선택과 함께 `tagId` 시드로 출발 각도, 출발 반지름(큰 태그 0~24px · 중간 28~80px · 작은 태그 56~112px), 둘레 여백(4~20px, 4px 단위)을 흔든다. 세로 반지름 비율은 0.6 — 더 누르면 가로 띠가 생기고, 작은 태그를 너무 바깥에서 출발시키면 좌우는 보드 폭에 막혀 위아래로만 흩어져 보드가 세로로 길어진다. 렌더마다 같은 결과여야 하므로 `Math.random`은 쓰지 않는다(하이드레이션이 깨진다). 보드 밖 자리는 벽에 밀어 넣지 않고 건너뛴다(밀어 넣으면 벽을 따라 일렬로 붙는다). 자리가 없으면 태그를 버리지 않고 보드가 세로로 길어진다.
+- 글자 크기·줄 높이를 바꾸면 배치 계산의 `TAG_CLOUD_METRICS`도 **같이** 바꾼다. 한쪽만 바꾸면 겹친다.
+- **접근성**: DOM 순서는 많이 붙은 순이라 화면 위치와 무관하게 인기순으로 읽힌다. 크기로만 주는 정보를 개수 `sr-only`("책 1,840권")로 함께 싣는다.
+
 **EmptyState** — 리스트·상세 패널이 보여줄 게 없을 때 그 자리를 채우는 상태 화면. 검색 전 안내, 결과 0건, 조회 실패, 항목 미선택이 **전부 같은 뼈대**를 쓴다 — 화면마다 정렬·아이콘 유무가 달라지면 사용자가 같은 상황을 다른 화면으로 오인한다.
 
 전체가 **①의 Notion 톤을 가장 엄격하게 적용하는 자리**다. 빈 화면은 제품이 사용자에게 사과하거나 설득하는 자리가 아니라 그냥 조용히 비어 있는 자리다 — 그래서 일러스트·배지·큰 제목·테두리 박스를 전부 쓰지 않고, 위계를 **색과 여백으로만** 만든다.
@@ -210,6 +228,12 @@ gray100 #F5F5F5 · gray300 #E0E0E0 · gray500 #757575 · gray800 #333333
 **AlertDialog** — 되돌릴 수 없는 액션의 확인 창. `@base-ui/react`의 **AlertDialog**를 쓴다(Dialog가 아니다) — **바깥(딤) 클릭으로 닫히지 않고**(`disablePointerDismissal`이 강제라 prop으로 되돌릴 수 없다) `role="alertdialog"`로 읽힌다. **ESC는 닫힌다** — 키보드 탈출구는 남겨야 하고, 딤 클릭과 달리 의도 없이 눌리지 않는다. 초기 포커스는 팝업 안 첫 tabbable로 가므로 **DOM 순서를 취소 → 실행으로 두면** 덜 파괴적인 쪽이 잡힌다. 포커스 트랩·스크롤 잠금·포털·`aria-modal`은 전부 프리미티브가 맡으므로 직접 구현하지 않는다.
 
 > 딤 클릭으로 닫는 게 맞는 창은 **Dialog**다. 되돌릴 수 없는 확인이 아니라 보기·입력 목적의 창(기록 상세, 등록/수정 폼)은 Dialog를 쓰고 딤 클릭 닫기를 기본으로 둔다. 단 입력 중인 폼은 `disablePointerDismissal`로 막는다 — 거기서는 딤 클릭이 '취소'가 아니라 '작성 중인 내용 폐기'가 되기 때문이다.
+>
+> 두 창의 껍데기(딤·본체·제목·푸터)는 `shared/ui/modal-shell.ts`를 함께 쓴다. `Dialog` 안에서 뜨는
+> `Popover`(날짜 달력 등)는 창에 가리지 않도록 `z-40`으로 올라온다.
+>
+> **저장·삭제 요청이 진행되는 동안에는 두 창 모두 ESC로도 닫히지 않는다.** 그때 닫히면 실패해도 안내를
+> 볼 곳이 없다. 요청에는 제한 시간이 있어 창에 갇히지 않는다. 폼은 `useDialogCloseLock`으로 잠근다.
 
 - **딤**: `bg-backdrop` + `z-40`. 투명도만 쓰고 **블러를 얹지 않는다**(⑦ 장식 금지). 다크가 더 짙은 이유는 ⑥ elevation과 같다 — 어두운 지면 위에서는 40%로 뒤가 물러나지 않는다.
 - **본체**: `bg-background dark:bg-card`(④ 파생규칙 1 오버레이) + `border-border` + `shadow-elevation-4` + `z-40`. 그림자는 ⑥에 따라 이 하나뿐이라 `ring`을 덧대지 않는다.

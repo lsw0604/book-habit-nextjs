@@ -2,6 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 
+import { useRestoreSession } from "./useRestoreSession";
 import { useScrollRestoration } from "./useScrollRestoration";
 import { useTrackLastMainPath } from "./useTrackLastMainPath";
 
@@ -16,11 +17,19 @@ import { BottomNav, Header, Sidebar } from "@/widgets/navigation";
  * md 이상은 바텀네비 대신 좌측 사이드바(md~lg 아이콘만, lg~ 라벨 포함)로
  * 내비게이션이 옮겨간다. DESIGN.md ⑧ 반응형 정책.
  */
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  needsSessionRestore,
+}: {
+  children: ReactNode;
+  /** 쿠키는 있는데 서버가 세션을 받지 못했다. */
+  needsSessionRestore: boolean;
+}) {
   const mainRef = useRef<HTMLElement>(null);
 
   useScrollRestoration(mainRef);
   useTrackLastMainPath();
+  useRestoreSession(needsSessionRestore);
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">

@@ -1,10 +1,18 @@
-import { endOfDay, format, isAfter, isBefore, isValid, parse } from "date-fns";
+import {
+  endOfDay,
+  format,
+  isAfter,
+  isBefore,
+  isValid,
+  parse,
+  startOfDay,
+} from "date-fns";
 
 import {
   INPUT_DATEPICKER_CONSTRAINTS,
   INPUT_DATEPICKER_ERROR_MESSAGES,
   INPUT_DATEPICKER_FORMAT,
-  INPUT_DATEPICKER_LENGTH,
+  INPUT_DATEPICKER_SEGMENT_END,
 } from "./constants";
 
 /**
@@ -41,8 +49,16 @@ const validateMonth = (month: number): string | null => {
   return null;
 };
 
+/**
+ * 경계는 양쪽 모두 **날짜 단위**로 본다. 캘린더가 날짜 단위로 비교하므로,
+ * `fromDate={new Date()}`처럼 시각이 섞인 값을 그대로 비교하면
+ * 캘린더로는 고를 수 있는 오늘을 타이핑으로는 넣지 못한다.
+ */
 const validateRange = (date: Date, bounds: DateBounds): string | null => {
-  if (isBefore(date, bounds.fromDate) || isAfter(date, endOfDay(bounds.toDate))) {
+  if (
+    isBefore(date, startOfDay(bounds.fromDate)) ||
+    isAfter(date, endOfDay(bounds.toDate))
+  ) {
     return INPUT_DATEPICKER_ERROR_MESSAGES.OUT_OF_RANGE(
       format(bounds.fromDate, INPUT_DATEPICKER_FORMAT.DISPLAY),
       format(bounds.toDate, INPUT_DATEPICKER_FORMAT.DISPLAY)
@@ -56,7 +72,7 @@ export const parseAndValidateDate = (
   bounds: DateBounds
 ): DateValidateResult => {
   const parsedDate = parse(digits, INPUT_DATEPICKER_FORMAT.PARSE, new Date());
-  const year = parseInt(digits.substring(0, INPUT_DATEPICKER_LENGTH.YEAR), 10);
+  const year = parseInt(digits.substring(0, INPUT_DATEPICKER_SEGMENT_END.YEAR), 10);
 
   // parse는 2월 30일을 3월 2일로 넘기지 않지만, 연도 자릿수가 어긋나는 경우가 있어 함께 확인한다
   if (!isValid(parsedDate) || parsedDate.getFullYear() !== year) {
@@ -78,20 +94,20 @@ export const validatePartialDate = (
   digits: string,
   bounds: DateBounds
 ): string | null => {
-  if (digits.length >= INPUT_DATEPICKER_LENGTH.YEAR) {
+  if (digits.length >= INPUT_DATEPICKER_SEGMENT_END.YEAR) {
     const year = parseInt(
-      digits.substring(0, INPUT_DATEPICKER_LENGTH.YEAR),
+      digits.substring(0, INPUT_DATEPICKER_SEGMENT_END.YEAR),
       10
     );
     const yearError = validateYear(year, bounds);
     if (yearError) return yearError;
   }
 
-  if (digits.length >= INPUT_DATEPICKER_LENGTH.MONTH) {
+  if (digits.length >= INPUT_DATEPICKER_SEGMENT_END.MONTH) {
     const month = parseInt(
       digits.substring(
-        INPUT_DATEPICKER_LENGTH.YEAR,
-        INPUT_DATEPICKER_LENGTH.MONTH
+        INPUT_DATEPICKER_SEGMENT_END.YEAR,
+        INPUT_DATEPICKER_SEGMENT_END.MONTH
       ),
       10
     );

@@ -14,7 +14,7 @@ const compareReadingGoals = (a: ReadingGoal, b: ReadingGoal): number =>
   METRIC_ORDER.indexOf(a.metric) - METRIC_ORDER.indexOf(b.metric);
 
 /**
- * 페이지네이션이 없는 배열이라 `meta`가 없다(reading-log·my-book-review와 다른 점).
+ * 페이지네이션이 없는 배열이라 `meta`가 없다(reading-log와 다른 점).
  * 모듈 레벨에 둬 참조를 고정한다(인라인 화살표는 렌더마다 새 함수라 TanStack Query가
  * 재사용 못 한다).
  */

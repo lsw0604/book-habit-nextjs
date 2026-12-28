@@ -11,13 +11,29 @@ import { BackButton } from "./_shell/back-button";
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex h-dvh flex-col overflow-hidden">
       <header className="p-4">
         <BackButton />
       </header>
-      <main className="flex flex-1 items-center justify-center">
-        <div className="w-full max-w-sm">{children}</div>
+      {/*
+       * min-h-0이 없으면 flex 아이템은 기본적으로 내용보다 작아지지 않는다
+       * (min-height: auto). 그러면 overflow-y-auto가 있어도 이 영역이 내용에
+       * 맞춰 커져버려 바깥(h-dvh + overflow-hidden)이 대신 잘려나간다.
+       * min-h-0을 줘야 내용이 넘칠 때 헤더·스페이서는 고정된 채 이 영역만 스크롤된다.
+       *
+       * 중앙 정렬은 items-center/justify-center가 아니라 자식의 m-auto로 한다.
+       * items-center는 내용이 커지면 위아래로 대칭 넘치는데, 위로 넘친 부분이
+       * 스크롤해도 안 보이는 경우가 있다(centered overflow). auto margin은
+       * 절대 음수가 안 되고 0으로 줄어들 뿐이라, 넘치면 그냥 위에서부터
+       * 정렬되고 스크롤로 전부 도달할 수 있다.
+       */}
+      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className="m-auto w-full max-w-sm">{children}</div>
       </main>
+      {/* 헤더와 같은 크기의 투명 스페이서. 이게 없으면 main이 헤더 높이의 절반만큼 아래로 치우쳐 중앙 정렬된다. */}
+      <div className="p-4" aria-hidden="true">
+        <div className="size-11" />
+      </div>
     </div>
   );
 }

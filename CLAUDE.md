@@ -10,13 +10,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev     # http://localhost:4000 (custom port, not 3000)
 npm run build
 npm run lint
+npm run test    # Vitest: *.test.ts (Node), *.test.tsx (jsdom), TZ=Asia/Seoul
+npm run check   # types + lint (layer boundaries) + slice structure + tests, in parallel
 ```
 
-No test runner is configured in this repo (no `test` script, no test files).
+Run `npm run check` before calling any change done. How to write a feature slice (naming, file set,
+mutation ownership, error copy, cache invalidation, tests) is in `docs/feature-recipe.md`.
 
-Backend is a separate NestJS service; do not assume it's running. Its API contract is Swagger at
-`http://localhost:3000/api-json` (see `docs/api-mapping.md` for the FSD-layer mapping of all
-endpoints already worked out).
+Backend is a separate NestJS service; do not assume it's running. Its API contract is
+`docs/contracts/openapi.json`, refreshed from the running backend with `npm run contract:pull`. Side
+effects and error rules the spec omits are in `docs/api-spec.md`; the FSD-layer mapping of all
+endpoints is in `docs/api-mapping.md`.
 
 ## Architecture
 
@@ -73,7 +77,8 @@ constrains how a few cross-cutting concerns are written *today*:
   (`shared/ui/link.tsx`, `shared/ui/image.tsx`, `shared/lib/use-navigation.ts`) plus
   `shared/config/env.ts` for env vars — but this is aspirational, not yet enforced: several
   `features`/`entities` files currently import `next/navigation` / `next/link` / `next/image`
-  directly (e.g. `features/search-book/ui/*`, `entities/book/ui/book-card-thumbnail.tsx`). When
+  directly (e.g. `features/search-book/ui/*`, `entities/book/ui/book-overview.tsx`). Those files are
+  allowlisted in `eslint.boundaries.mjs`; lint rejects any new direct import. When
   touching these, prefer routing new usages through the adapters rather than adding more direct
   imports, but don't treat existing direct imports as a bug to fix opportunistically.
 - `docs/portability.md` has the full rationale and a check command:

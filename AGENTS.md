@@ -14,7 +14,8 @@ Book Habit — **독서 기록·스트릭 관리 + 목표/통계 + 서평·노�
 타깃은 가벼운 독서 입문자부터 다독가까지 범용 사용자층.
 
 스택: Next.js 16 (App Router) / React 19 / Tailwind CSS 4 / TypeScript. 패키지 매니저는 npm.
-BE는 이 저장소에 없다 — 별도 NestJS 서버이며 API 명세는 `http://localhost:3000/api-json`(Swagger)에서 확인한다.
+BE는 이 저장소에 없다 — 별도 NestJS 서버이며 API 명세는 `docs/contracts/openapi.json`에서 확인한다(`npm run contract:pull`로 갱신).
 
 @docs/architecture.md
+@docs/feature-recipe.md
 @DESIGN.md

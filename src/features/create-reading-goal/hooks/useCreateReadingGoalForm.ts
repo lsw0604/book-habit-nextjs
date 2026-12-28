@@ -1,3 +1,5 @@
+"use client";
+
 import { useFormWithSchema } from "@/shared/hooks";
 
 import {
@@ -8,5 +10,4 @@ import {
 export const useCreateReadingGoalForm = () =>
   useFormWithSchema(createReadingGoalSchema, {
     defaultValues: getDefaultCreateReadingGoal(),
-    resetOnSubmit: true,
   });

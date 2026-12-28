@@ -79,6 +79,9 @@ function SelectTrigger({
  * - SelectItem 텍스트: `text-sm`(기본) 대신 SelectTrigger와 같은 Body
  *   16px(`text-base`) — 닫혔을 때와 목록을 열었을 때 글자 크기가 다르면
  *   같은 값인데 다른 값처럼 보인다.
+ * - SelectItem 강조(다크): `dark:focus:bg-input/30`을 덧댄다. 다크에서는
+ *   `--accent`와 드롭다운 지면(`--card`)이 같은 색(#1E232B)이라
+ *   `focus:bg-accent`만으로는 강조된 항목이 보이지 않는다(실측 확인).
  */
 function SelectContent({
   className,
@@ -141,7 +144,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-2 pr-8 pl-3 text-base outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-2 pr-8 pl-3 text-base outline-hidden select-none focus:bg-accent focus:text-accent-foreground dark:focus:bg-input/30 not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
       )}
       {...props}

@@ -32,6 +32,9 @@ export interface ReadingLogListParamsDTO {
   limit?: number;
 }
 
+/** 이어서 불러올 때의 조회 조건. 페이지 번호는 훅이 관리한다. */
+export type ReadingLogPagesParamsDTO = Omit<ReadingLogListParamsDTO, "page">;
+
 /** `GET /api/reading-log/{id}`(`ReadingLogResponseDto`). 목록과 달리 `book`이 없다. */
 export interface ReadingLogDetailDTO {
   id: number;

@@ -1,8 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import { Controller } from "react-hook-form";
 
 import {
+  READING_GOAL_INPUT_UNIT,
   READING_GOAL_METRIC_OPTIONS,
   type ReadingGoalMetric,
 } from "@/entities/reading-goal";
@@ -16,18 +18,15 @@ import {
   type FormSelectOption,
 } from "@/shared/ui";
 
-import type { RequestCreateReadingGoalDTO } from "../api";
-import { useCreateReadingGoalForm } from "../hooks";
-import { READING_GOAL_INPUT_UNIT, toCreateReadingGoalRequest } from "../lib";
-import { YEARLY_PERIOD } from "../model";
+import { useCreateReadingGoal, useCreateReadingGoalForm } from "../hooks";
+import {
+  getCreateReadingGoalErrorMessage,
+  toCreateReadingGoalRequest,
+} from "../lib";
+import { YEARLY_PERIOD, type CreateReadingGoalFormValues } from "../model";
 
 interface CreateReadingGoalFormProps {
-  /**
-   * 변환이 끝난 요청 바디를 받는다. 실제 화면은 `useCreateReadingGoal().mutateAsync`를
-   * 넘긴다 — Promise를 반환해야 `isSubmitting`이 유지되고, reject하면 폼 하단에
-   * 에러가 뜨고 입력값은 남는다(`useFormWithSchema`의 `resetOnSubmit`).
-   */
-  onSubmit: (payload: RequestCreateReadingGoalDTO) => Promise<unknown>;
+  onSaved: () => void;
 }
 
 const METRIC_OPTIONS: FormSelectOption<ReadingGoalMetric>[] =
@@ -53,33 +52,47 @@ function getYearOptions(today = new Date()): FormSelectOption<number>[] {
   }));
 }
 
-export function CreateReadingGoalForm({ onSubmit }: CreateReadingGoalFormProps) {
+/** 독서 목표를 만드는 폼. 저장하면 다음 목표를 이어서 만들 수 있게 비운다. */
+export function CreateReadingGoalForm({ onSaved }: CreateReadingGoalFormProps) {
   const {
     control,
     handleSubmit,
     setError,
+    resetForm,
     watch,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useCreateReadingGoalForm();
+  const { mutateAsync: createReadingGoal, isPending: isSaving } =
+    useCreateReadingGoal();
   const unit = READING_GOAL_INPUT_UNIT[watch("metric")];
 
-  const submit = handleSubmit(async (values) => {
+  // 버튼이 꺼지기 전에 연달아 누르면 두 번째 요청이 409로 실패해, 만들었는데도 오류가 보인다.
+  const isSavingRef = useRef(false);
+
+  const save = async (values: CreateReadingGoalFormValues) => {
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+
     try {
-      await onSubmit(toCreateReadingGoalRequest(values));
+      await createReadingGoal(toCreateReadingGoalRequest(values));
     } catch (error) {
-      setError("root", {
-        message: isAPIError(error) ? error.message : "목표를 만들지 못했어요.",
-      });
-      // resetOnSubmit이 입력값을 비우지 않도록 실패를 그대로 전파한다.
-      throw error;
+      if (isAPIError(error) && error.isCanceled) return;
+
+      setError("root", { message: getCreateReadingGoalErrorMessage(error) });
+      return;
+    } finally {
+      isSavingRef.current = false;
     }
-  });
+
+    // `resetOnSubmit`을 쓰면 위에서 걸러진 두 번째 제출도 성공으로 보고 폼을 비운다.
+    resetForm();
+    onSaved();
+  };
 
   return (
     <form
-      onSubmit={(event) => {
-        submit(event).catch(() => {});
-      }}
+      onSubmit={(event) => handleSubmit(save)(event)}
+      noValidate
       className="flex flex-col gap-4"
     >
       <FieldGroup>
@@ -148,8 +161,8 @@ export function CreateReadingGoalForm({ onSubmit }: CreateReadingGoalFormProps) 
         </FieldError>
       )}
 
-      <Button type="submit" disabled={isSubmitting} className="self-end">
-        {isSubmitting ? "저장 중…" : "목표 만들기"}
+      <Button type="submit" disabled={isSaving} className="self-end">
+        {isSaving ? "저장 중…" : "목표 만들기"}
       </Button>
     </form>
   );

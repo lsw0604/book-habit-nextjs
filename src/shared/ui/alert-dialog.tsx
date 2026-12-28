@@ -6,6 +6,14 @@ import * as React from "react";
 import { cn } from "@/shared/lib/utils";
 
 import { Button } from "./button";
+import {
+  modalDescriptionClassName,
+  modalFooterClassName,
+  modalHeaderClassName,
+  modalOverlayClassName,
+  modalPopupClassName,
+  modalTitleClassName,
+} from "./modal-shell";
 
 /**
  * DESIGN.md ④ AlertDialog 규정에 맞춰 shadcn 기본값을 수정했다.
@@ -29,6 +37,7 @@ import { Button } from "./button";
  *   EmptyState가 같은 이유로 배지를 금지한다
  * - `size` prop 삭제: 폭은 `sm:max-w-md` 하나로 고정
  * - 모바일 바텀시트 / 데스크톱 중앙 다이얼로그 분기 추가(⑧)
+ * - 클래스는 `Dialog`와 함께 쓰는 `modal-shell.ts`에서 가져온다
  */
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
@@ -54,27 +63,12 @@ function AlertDialogOverlay({
   return (
     <AlertDialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"
-      className={cn(
-        "fixed inset-0 isolate z-40 bg-backdrop",
-        "transition-opacity duration-200 ease-out motion-reduce:transition-none",
-        "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
-        className,
-      )}
+      className={cn(modalOverlayClassName, className)}
       {...props}
     />
   );
 }
 
-/**
- * 모바일은 바텀 시트, `sm`↑는 중앙 다이얼로그.
- *
- * 화면 폭을 JS(`useMediaQuery`)로 읽지 않고 `sm:` 브레이크포인트로 가르는 이유는
- * 첫 프레임 때문이다 — JS로 읽으면 값이 확정되기 전에 한 프레임이 그려져 등장
- * 방향이 튄다. CSS는 그 문제 자체가 없다.
- *
- * Tailwind v4는 translate·scale을 각각 CSS 변수로 합성하므로, 중앙 정렬용
- * `-translate-1/2`와 등장 애니메이션용 변위가 같은 `transform`에서 충돌하지 않는다.
- */
 function AlertDialogContent({
   className,
   ...props
@@ -84,20 +78,7 @@ function AlertDialogContent({
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"
-        className={cn(
-          "fixed z-40 flex flex-col gap-4 border border-border bg-background p-4 text-foreground shadow-elevation-4 outline-none md:p-6 dark:bg-card",
-          "transition-all duration-200 ease-out motion-reduce:transition-none",
-          // 모바일: 하단에 붙어 아래에서 올라온다. safe-area는 ⑤ 규정.
-          "inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl pb-[max(1rem,env(safe-area-inset-bottom))]",
-          "data-[starting-style]:translate-y-full data-[starting-style]:opacity-0",
-          "data-[ending-style]:translate-y-full data-[ending-style]:opacity-0",
-          // sm↑: 화면 중앙에 떠오른다.
-          "sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[calc(100%-2rem)] sm:max-w-md",
-          "sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6",
-          "sm:data-[starting-style]:translate-y-[calc(-50%+0.5rem)] sm:data-[starting-style]:scale-96",
-          "sm:data-[ending-style]:translate-y-[calc(-50%+0.5rem)] sm:data-[ending-style]:scale-96",
-          className,
-        )}
+        className={cn(modalPopupClassName, className)}
         {...props}
       />
     </AlertDialogPortal>
@@ -111,17 +92,12 @@ function AlertDialogHeader({
   return (
     <div
       data-slot="alert-dialog-header"
-      className={cn("flex flex-col gap-1", className)}
+      className={cn(modalHeaderClassName, className)}
       {...props}
     />
   );
 }
 
-/**
- * 취소가 먼저 오도록 `flex-col-reverse`를 쓴다. DOM 순서는 취소 → 실행이라
- * 키보드·스크린리더가 덜 파괴적인 쪽을 먼저 만나고, 좁은 화면에서는 실행 버튼이
- * 위로 쌓인다(엄지에서 가장 먼 자리).
- */
 function AlertDialogFooter({
   className,
   ...props
@@ -129,10 +105,7 @@ function AlertDialogFooter({
   return (
     <div
       data-slot="alert-dialog-footer"
-      className={cn(
-        "flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end",
-        className,
-      )}
+      className={cn(modalFooterClassName, className)}
       {...props}
     />
   );
@@ -145,10 +118,7 @@ function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn(
-        "text-xl leading-[1.35] font-semibold text-title",
-        className,
-      )}
+      className={cn(modalTitleClassName, className)}
       {...props}
     />
   );
@@ -161,7 +131,7 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn("text-sm leading-normal text-muted-foreground", className)}
+      className={cn(modalDescriptionClassName, className)}
       {...props}
     />
   );

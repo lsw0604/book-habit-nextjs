@@ -1,3 +1,5 @@
+"use client";
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addMyBookService, RequestAddMyBookDTO } from "../api";
 import { MyBookDetailDTO, myBookQueryKeys } from "@/entities/my-book";

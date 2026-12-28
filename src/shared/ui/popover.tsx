@@ -32,7 +32,8 @@ function PopoverContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className="z-20 isolate"
+        // 창 안에서 열리면 창(z-40)에 가리지 않게 같은 높이로 올린다. DOM에서 뒤에 있어 위에 그려진다.
+        className="isolate z-20 in-data-[slot=dialog-portal]:z-40"
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"

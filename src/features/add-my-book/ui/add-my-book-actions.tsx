@@ -1,30 +1,20 @@
-import {
-  MY_BOOK_STATUS,
-  MyBookButton,
-  MyBookStatus,
-} from "@/entities/my-book";
-import { BookCheck, BookmarkPlus, BookOpen, LucideIcon } from "lucide-react";
+import { MY_BOOK_STATUS_OPTIONS, MyBookButton } from "@/entities/my-book";
 
 import { useAddMyBook } from "../hooks";
 
-const MY_BOOK_BUTTONS: { status: MyBookStatus; icon: LucideIcon; label: string }[] = [
-  { status: MY_BOOK_STATUS.WANT_TO_READ, icon: BookmarkPlus, label: "읽고 싶어요" },
-  { status: MY_BOOK_STATUS.CURRENTLY_READING, icon: BookOpen, label: "읽는 중" },
-  { status: MY_BOOK_STATUS.READ, icon: BookCheck, label: "읽었어요" },
-];
-
 /**
- * `MyBookShelfStatus`의 `children` 자리에 끼워 넣는 걸 전제로 한다. 그
- * 자리가 이제 이 버튼 3개만 채우므로(안내 문구 없음), 패널·제목 없이 3등분
- * grid로 폭을 꽉 채운다 — 버튼 라벨(읽고 싶어요/읽는 중/읽었어요) 자체가
- * "아직 안 담았다"는 걸 이미 말하고 있어 별도 문구가 필요 없다.
+ * 아직 서재에 없는 책을 담는 3버튼. `MyBookShelfStatus`가 미담김 갈래에서 쓴다.
+ *
+ * `UpdateMyBookActions`와 **같은 3등분 grid**를 쓴다 — 담는 순간 이 자리가 그쪽으로
+ * 교체되므로 골격이 다르면 화면이 튄다. 버튼 목록도 `entities/my-book`의
+ * `MY_BOOK_STATUS_OPTIONS`를 함께 참조해 라벨·아이콘이 갈라지지 않게 한다.
  */
 export function AddMyBookActions({ isbn }: { isbn: string }) {
   const { mutate, isPending } = useAddMyBook();
 
   return (
     <div className="grid w-full grid-cols-3 gap-2">
-      {MY_BOOK_BUTTONS.map(({ status, icon, label }) => (
+      {MY_BOOK_STATUS_OPTIONS.map(({ status, icon, label }) => (
         <MyBookButton
           key={status}
           icon={icon}
