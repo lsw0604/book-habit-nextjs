@@ -58,8 +58,9 @@ export function DeleteMyBookDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>서재에서 뺄까요?</AlertDialogTitle>
           <AlertDialogDescription>
+            {/* "가/이"는 끝말(4점·진행)에 따라 달라져 어디에나 맞는 "도"를 쓴다. */}
             {loss
-              ? `${loss}가 함께 삭제됩니다. 되돌릴 수 없어요.`
+              ? `${loss}도 함께 삭제됩니다. 되돌릴 수 없어요.`
               : "되돌릴 수 없어요."}
           </AlertDialogDescription>
         </AlertDialogHeader>
