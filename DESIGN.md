@@ -8,7 +8,7 @@
 
 - **토큰**: 컬러·elevation·radius 전부 `globals.css`에 구현 완료.
 - **다크 테마**: 변수는 `.dark`에 정의됐지만 클래스를 붙이는 토글이 아직 없다 → 현재는 라이트만 렌더링된다. 그래도 신규 코드는 다크 대비를 항상 함께 검증한다.
-- **구현된 컴포넌트** (`src/shared/ui/`): Button, Input, Textarea, FormInput, FormSelect, PasswordInput, Checkbox, Switch, RadioGroup, Label, Field, Separator, Avatar, Skeleton, Tooltip, Calendar, ActivityCalendar, InputDatepicker, InputTimepicker, Card, Select, Popover, AlertDialog, EmptyState, Badge, Progress, Thumbnail.
+- **구현된 컴포넌트** (`src/shared/ui/`): Button, Input, Textarea, FormInput, FormSelect, PasswordInput, Checkbox, Switch, RadioGroup, Label, Field, Separator, Avatar, Skeleton, Tooltip, Calendar, ActivityCalendar, InputDatepicker, InputTimepicker, Card, Select, Popover, Dialog, AlertDialog, EmptyState, Badge, Progress, Thumbnail.
 - **미구현**: Toast, 연간 Streak Heatmap, Feed Item 등 → ④의 **신규 컴포넌트 파생 규칙**을 따라 만든다.
 
 ---
@@ -228,6 +228,9 @@ gray100 #F5F5F5 · gray300 #E0E0E0 · gray500 #757575 · gray800 #333333
 **AlertDialog** — 되돌릴 수 없는 액션의 확인 창. `@base-ui/react`의 **AlertDialog**를 쓴다(Dialog가 아니다) — **바깥(딤) 클릭으로 닫히지 않고**(`disablePointerDismissal`이 강제라 prop으로 되돌릴 수 없다) `role="alertdialog"`로 읽힌다. **ESC는 닫힌다** — 키보드 탈출구는 남겨야 하고, 딤 클릭과 달리 의도 없이 눌리지 않는다. 초기 포커스는 팝업 안 첫 tabbable로 가므로 **DOM 순서를 취소 → 실행으로 두면** 덜 파괴적인 쪽이 잡힌다. 포커스 트랩·스크롤 잠금·포털·`aria-modal`은 전부 프리미티브가 맡으므로 직접 구현하지 않는다.
 
 > 딤 클릭으로 닫는 게 맞는 창은 **Dialog**다. 되돌릴 수 없는 확인이 아니라 보기·입력 목적의 창(기록 상세, 등록/수정 폼)은 Dialog를 쓰고 딤 클릭 닫기를 기본으로 둔다. 단 입력 중인 폼은 `disablePointerDismissal`로 막는다 — 거기서는 딤 클릭이 '취소'가 아니라 '작성 중인 내용 폐기'가 되기 때문이다.
+>
+> 두 창의 껍데기(딤·본체·제목·푸터)는 `shared/ui/modal-shell.ts`를 함께 쓴다. `Dialog` 안에서 뜨는
+> `Popover`(날짜 달력 등)는 창에 가리지 않도록 `z-40`으로 올라온다.
 
 - **딤**: `bg-backdrop` + `z-40`. 투명도만 쓰고 **블러를 얹지 않는다**(⑦ 장식 금지). 다크가 더 짙은 이유는 ⑥ elevation과 같다 — 어두운 지면 위에서는 40%로 뒤가 물러나지 않는다.
 - **본체**: `bg-background dark:bg-card`(④ 파생규칙 1 오버레이) + `border-border` + `shadow-elevation-4` + `z-40`. 그림자는 ⑥에 따라 이 하나뿐이라 `ring`을 덧대지 않는다.
