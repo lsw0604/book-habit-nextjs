@@ -1,8 +1,10 @@
 import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import { AppShell } from "./_shell";
 
+import { ACCESS_TOKEN_COOKIE } from "@/app/_config";
 import { userQueryKeys, userService } from "@/entities/user";
 import { getQueryClient } from "@/shared/api";
 import { withServerAuth } from "@/shared/api/server";
@@ -26,17 +28,22 @@ export default async function MainLayout({
 }) {
   const queryClient = getQueryClient();
 
-  // prefetchQuery는 실패해도 throw하지 않는다. 세션이 없으면 캐시가 빈 채로
-  // 내려가고, 클라이언트의 useSession이 요청해 인터셉터가 갱신을 시도한다.
-  // 서버에서는 갱신을 할 수 없다 — 레이아웃은 쿠키를 새로 심지 못하기 때문이다.
+  // prefetchQuery는 실패해도 throw하지 않는다. 세션이 없으면 캐시가 빈 채로 내려간다.
   await queryClient.prefetchQuery({
     queryKey: userQueryKeys.me.queryKey,
     queryFn: async () => userService.me(await withServerAuth()),
   });
 
+  // 쿠키는 토큰보다 오래 남는다. 쿠키가 있는데 세션을 못 받았으면 대개 토큰이 만료된
+  // 것이다. 서버에서는 갱신을 할 수 없어(레이아웃은 쿠키를 새로 심지 못한다) 브라우저에
+  // 맡긴다.
+  const needsSessionRestore =
+    (await cookies()).has(ACCESS_TOKEN_COOKIE) &&
+    queryClient.getQueryData(userQueryKeys.me.queryKey) === undefined;
+
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <AppShell>{children}</AppShell>
+      <AppShell needsSessionRestore={needsSessionRestore}>{children}</AppShell>
     </HydrationBoundary>
   );
 }
