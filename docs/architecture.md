@@ -15,7 +15,7 @@ CQRS(쓰기/읽기 분리) 원칙으로 명확히 고정한 **클린 FSD**를 �
    - **조회 조건을 입력받는 UI**(검색창·필터·정렬 토글)는 둘 다 아니고 `widgets`가 소유한다.
      입력 상태(디바운스·URL 동기화 포함)를 들고 entities의 조회 훅에 파라미터만 넘긴다.
      단 **쓰기를 위한 입력**은 그 자동완성이 조회를 하더라도 feature 몫이다
-     (예: 태그 추가 폼의 태그 자동완성 → `features/my-book-tag-manage`가 `entities/tag` 조회 훅을 쓴다).
+     (예: 태그 추가 폼의 태그 자동완성 → `features/manage-my-book-tag`가 `entities/tag` 조회 훅을 쓴다).
      가르는 기준은 "입력의 끝이 쓰기냐, 보이는 결과만 바뀌냐"다.
    > 예전에는 "필수 파라미터가 자유 텍스트인 `GET`"을 features에 두는 예외가 있었다.
    > 같은 자유 텍스트 읽기가 `query`가 선택이면(`/api/tag`) entities, 필수면(`/api/books`)
@@ -29,7 +29,7 @@ CQRS(쓰기/읽기 분리) 원칙으로 명확히 고정한 **클린 FSD**를 �
      하향 이관해 양쪽이 그곳에서 import한다. feature가 다른 슬라이스의 queryKey를 직접
      참조하지 않는다. 조회는 규칙 1에 따라 전부 `entities` 소유이므로 queryKey 팩토리도
      항상 `entities`에 있다. (예: 태그 조회는 규칙 1-2)에 따라 `entities/tag`가 조회 함수와
-     queryKey 팩토리를 소유하고, `features/my-book-tag-manage`가 태그 생성 후 그곳을 통해
+     queryKey 팩토리를 소유하고, `features/manage-my-book-tag`가 태그 생성 후 그곳을 통해
      무효화한다.)
    - **entities 간 UI 공유**도 동일 원칙이다: 두 entities 슬라이스가 같은 표시 로직을
      써야 하면(예: 책 자체 정보와 서재 항목에 딸린 책 정보처럼 원본이 같은 데이터),
@@ -43,6 +43,8 @@ CQRS(쓰기/읽기 분리) 원칙으로 명확히 고정한 **클린 FSD**를 �
      한쪽 도메인 타입에서 파생(`Pick`)하지 않는다. (예: `entities/book/ui/book-overview.tsx`의
      `BookOverviewInfo` — 검색 상세는 `BookDetail`을, 서재 상세는 `MyBookDetail['book']`을
      이 타입에 맞춰 넘긴다.)
+   - **작성과 수정이 같은 필드를 편집하면 `save-*` 한 슬라이스로 묶는다.** 둘로 나누면 서로 참조할 수
+     없어 폼이 중복된다. 편집하는 필드가 다르면 나눈다. 이름과 파일 구성은 `docs/feature-recipe.md`를 따른다.
    - 검색·필터 widget이 공유하는 디바운스/URL 동기화 로직은 `shared/lib/`에 두는 것을
      미리 승인한다 (widget마다 재구현하거나 서로 참조하지 않는다).
      단 **그런 widget이 둘 이상이 되기 전에는 만들지 않는다** — 공유할 상대가 없는
@@ -57,6 +59,8 @@ CQRS(쓰기/읽기 분리) 원칙으로 명확히 고정한 **클린 FSD**를 �
    세그먼트가 이유가 있으면 자기 몫의 Public API를 따로 가질 수 있다 — 예:
    `shared/api/server`는 `next/headers`를 쓰는 서버 전용 코드를 클라이언트 번들에서
    분리하려고 `shared/api`의 루트 `index.ts`와 별개로 노출한다.
+
+> 규칙 2·3·5는 `npm run check`가 자동으로 검사한다(`eslint.boundaries.mjs`).
 
 ---
 
