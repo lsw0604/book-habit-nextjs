@@ -8,12 +8,9 @@ import {
   startOfDay,
 } from "date-fns";
 
-import { getValidHour, getValidMinuteOrSecond } from "../lib";
+import { EMPTY_SEGMENT, getValidHour, getValidMinuteOrSecond } from "../lib";
 
 export type PickerType = "hours" | "minutes" | "seconds";
-
-/** 값이 없을 때 보여줄 자리 표시 */
-export const EMPTY_SEGMENT = "--";
 
 interface UseTimePickerProps {
   date: Date | undefined;

@@ -21,6 +21,7 @@ export * from "./progress";
 export * from "./query-state";
 export * from "./radio-group";
 export * from "./select";
+export * from "./section";
 export * from "./separator";
 export * from "./skeleton";
 export * from "./switch";

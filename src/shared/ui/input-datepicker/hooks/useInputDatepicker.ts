@@ -2,16 +2,17 @@ import { format } from "date-fns";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import type { OnSelectHandler } from "react-day-picker";
 
-import {
-  INPUT_DATEPICKER_CONSTRAINTS,
-  INPUT_DATEPICKER_FORMAT,
-} from "../lib/constants";
-import { extractDigits, addSeparatorsToDateString } from "../lib/formatter";
+import { countDigits, extractDigits, formatDigitInput } from "@/shared/lib";
+
 import {
   type DateBounds,
-  validatePartialDate,
+  INPUT_DATEPICKER_CONSTRAINTS,
+  INPUT_DATEPICKER_ERROR_MESSAGES,
+  INPUT_DATEPICKER_FORMAT,
+  formatDateDigits,
   parseAndValidateDate,
-} from "../lib/validator";
+  validatePartialDate,
+} from "../lib";
 
 interface UseInputDatepickerProps {
   value: Date | undefined;
@@ -25,6 +26,8 @@ interface UseInputDatepickerReturn {
   error: string | null;
   hasError: boolean;
   handleInputChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  /** 입력칸이 포커스를 잃었을 때. 쓰다 만 날짜를 에러로 알린다 */
+  handleInputBlur: () => void;
   handleCalendarSelect: OnSelectHandler<Date | undefined>;
   handleClearDate: () => void;
 }
@@ -36,7 +39,7 @@ export const useInputDatepicker = ({
   externalError,
 }: UseInputDatepickerProps): UseInputDatepickerReturn => {
   const [dateStr, setDateStr] = useState<string>(() =>
-    value ? format(value, INPUT_DATEPICKER_FORMAT.DISPLAY) : ""
+    value ? format(value, INPUT_DATEPICKER_FORMAT.DISPLAY) : "",
   );
   const [internalError, setInternalError] = useState<string | null>(null);
 
@@ -66,11 +69,24 @@ export const useInputDatepicker = ({
   }, [value]);
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const digits = extractDigits(
-      e.target.value,
-      INPUT_DATEPICKER_CONSTRAINTS.MAX_DIGITS
-    );
-    setDateStr(addSeparatorsToDateString(digits));
+    const input = e.target;
+    const { value: formatted, caret } = formatDigitInput({
+      rawValue: input.value,
+      caret: input.selectionStart ?? input.value.length,
+      inputType: (e.nativeEvent as InputEvent).inputType,
+      format: formatDateDigits,
+    });
+    const digits = extractDigits(formatted);
+
+    /**
+     * DOM에 직접 쓰는 이유: 포맷 결과가 이전 state와 같으면 React는 리렌더 없이
+     * 입력칸 값만 되돌리는데, 그때도 커서가 끝으로 간다. 여기서 먼저 맞춰 두면
+     * React가 쓸 값과 DOM이 이미 같아 커서를 건드리지 않는다.
+     */
+    input.value = formatted;
+    input.setSelectionRange(caret, caret);
+
+    setDateStr(formatted);
 
     let newDate: Date | null = null;
     let newError: string | null = null;
@@ -101,6 +117,19 @@ export const useInputDatepicker = ({
     }
   };
 
+  const handleInputBlur = () => {
+    // 이미 다른 에러가 떠 있으면 그 메시지가 더 구체적이다
+    if (internalError) return;
+
+    const digitCount = countDigits(dateStr);
+    if (
+      digitCount > 0 &&
+      digitCount < INPUT_DATEPICKER_CONSTRAINTS.MAX_DIGITS
+    ) {
+      setInternalError(INPUT_DATEPICKER_ERROR_MESSAGES.INCOMPLETE);
+    }
+  };
+
   const handleCalendarSelect: OnSelectHandler<Date | undefined> = (day) => {
     notifyChange(day);
     setInternalError(null);
@@ -118,6 +147,7 @@ export const useInputDatepicker = ({
     error: internalError,
     hasError,
     handleInputChange,
+    handleInputBlur,
     handleCalendarSelect,
     handleClearDate,
   };
