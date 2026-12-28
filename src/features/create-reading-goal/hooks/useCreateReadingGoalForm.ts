@@ -10,5 +10,4 @@ import {
 export const useCreateReadingGoalForm = () =>
   useFormWithSchema(createReadingGoalSchema, {
     defaultValues: getDefaultCreateReadingGoal(),
-    resetOnSubmit: true,
   });

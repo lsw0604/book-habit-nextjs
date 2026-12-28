@@ -1,24 +1,48 @@
 "use client";
 
-import { PencilIcon, PlusIcon, TargetIcon, Trash2Icon } from "lucide-react";
+import {
+  LogInIcon,
+  PencilIcon,
+  PlusIcon,
+  TargetIcon,
+  Trash2Icon,
+} from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 
 import {
-  CreateReadingGoalForm,
-  type RequestCreateReadingGoalDTO,
-} from "@/features/create-reading-goal";
-import {
+  formatReadingGoalName,
   ReadingGoalList,
   selectReadingGoalList,
   toReadingGoalViewModel,
+  useFetchReadingGoals,
   type ReadingGoal,
   type ReadingGoalDTO,
 } from "@/entities/reading-goal";
-import { APIError } from "@/shared/api";
-import { Button, EmptyState, Label, Separator, Switch } from "@/shared/ui";
+import { useCachedSession } from "@/entities/user";
+import { CreateReadingGoalForm } from "@/features/create-reading-goal";
+import { DeleteReadingGoalDialog } from "@/features/delete-reading-goal";
+import { UpdateReadingGoalForm } from "@/features/update-reading-goal";
+import { cn } from "@/shared/lib";
+import {
+  Button,
+  buttonVariants,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  Label,
+  QueryState,
+  Separator,
+  Skeleton,
+  Switch,
+} from "@/shared/ui";
 
 /**
- * `entities/reading-goal`의 UI를 눈으로 확인하는 쇼케이스 화면.
+ * 독서 목표를 눈으로 확인하는 쇼케이스 화면. 1번과 2번 구역은 실제 API를 쓰고 나머지는
+ * 더미 데이터를 쓴다.
  *
  * 더미 데이터는 BE가 실제로 내려주는 DTO 모양으로 만들고, 화면에는 실제
  * 매퍼(`selectReadingGoalList`/`toReadingGoalViewModel`)를 거쳐 넘긴다 —
@@ -45,10 +69,7 @@ function goalDTO(
   };
 }
 
-/**
- * `GET /api/reading-goal`(필터 없음). 순서를 **일부러 섞었다** — BE가 정렬을
- * 보장하지 않으므로 `selectReadingGoalList`가 고정하는 순서를 확인하려는 것이다.
- */
+/** `GET /api/reading-goal`(필터 없음)을 흉내 낸 더미. 3번 구역이 여기서 한 달을 골라 쓴다. */
 const DUMMY_DATA: ReadingGoalDTO[] = [
   goalDTO(7, 2026, 9, "MINUTES", 600),
   goalDTO(2, 2025, null, "BOOK_COUNT", 12),
@@ -74,46 +95,6 @@ const DETAIL_DUMMY_DATA: ReadingGoalDTO = goalDTO(4, 2026, null, "MINUTES", 6000
 
 const MONTHLY_GOALS = selectReadingGoalList(MONTHLY_DUMMY_DATA);
 const DETAIL_GOAL = toReadingGoalViewModel(DETAIL_DUMMY_DATA);
-
-/** 네트워크 왕복을 흉내 내 `isSubmitting`("저장 중…")이 보이게 한다. */
-const FAKE_LATENCY_MS = 600;
-
-/**
- * `POST /api/reading-goal`을 흉내 낸다. 같은 연도·기간·지표 목표가 이미 있으면
- * 409로 거절한다고 **가정했다** — 명세에 중복 규칙이 적혀 있지 않아 BE 확인이 필요하다.
- */
-function fakeCreateReadingGoal(
-  goals: readonly ReadingGoalDTO[],
-  payload: RequestCreateReadingGoalDTO,
-): Promise<ReadingGoalDTO> {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      const month = payload.month ?? null;
-      const duplicated = goals.some(
-        (goal) =>
-          goal.year === payload.year &&
-          goal.month === month &&
-          goal.metric === payload.metric,
-      );
-
-      if (duplicated) {
-        reject(
-          new APIError(
-            "이미 같은 기간·지표의 목표가 있어요.",
-            "server",
-            409,
-          ),
-        );
-        return;
-      }
-
-      const nextId = Math.max(0, ...goals.map((goal) => goal.id)) + 1;
-      resolve(
-        goalDTO(nextId, payload.year, month, payload.metric, payload.targetValue),
-      );
-    }, FAKE_LATENCY_MS);
-  });
-}
 
 function Section({
   title,
@@ -149,30 +130,132 @@ function useDarkThemePreview(enabled: boolean) {
   }, [enabled]);
 }
 
-/**
- * 수정·삭제 버튼 자리만 보여주는 더미 슬롯. `features/update-reading-goal`·
- * `features/delete-reading-goal`가 생기면 그 버튼이 이 자리를 대신 채운다.
- */
-function renderDummyActions(
-  goal: ReadingGoal,
-  onAction: (message: string) => void,
-) {
+/** 세션이 없는데 조회하면 401을 거쳐 로그인 화면으로 튕기므로, 요청하지 않고 안내만 한다. */
+function SignedOutNotice({ title }: { title: string }) {
+  return (
+    <EmptyState icon={LogInIcon} title={title}>
+      <Link
+        href={`/login?redirectTo=${encodeURIComponent("/demo/reading-goal")}`}
+        className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+      >
+        로그인
+      </Link>
+    </EmptyState>
+  );
+}
+
+interface EditorState {
+  isOpen: boolean;
+  goal?: ReadingGoal;
+}
+
+/** 실제 목표 목록에 수정 창과 삭제 확인 창을 조합한다. */
+function MyReadingGoals() {
+  const { data, error, isPending, refetch } = useFetchReadingGoals();
+  const [editor, setEditor] = useState<EditorState>({ isOpen: false });
+  const [deletingGoal, setDeletingGoal] = useState<ReadingGoal | null>(null);
+
+  // `goal`은 남겨 둔다. 함께 비우면 창이 사라지는 동안 폼이 먼저 없어진다.
+  const closeEditor = () => setEditor((prev) => ({ ...prev, isOpen: false }));
+
+  return (
+    <>
+      <QueryState
+        isPending={isPending}
+        // 다시 불러오기만 실패했으면 이미 받은 목표를 계속 보여준다.
+        isError={!data}
+        error={error}
+        onRetry={refetch}
+        errorTitle="독서 목표를 불러오지 못했어요"
+        skeleton={<MyReadingGoalsSkeleton />}
+      >
+        {data && data.length > 0 ? (
+          <ReadingGoalList
+            goals={data}
+            renderActions={(goal) => (
+              <ReadingGoalActions
+                goal={goal}
+                onEdit={() => setEditor({ isOpen: true, goal })}
+                onDelete={() => setDeletingGoal(goal)}
+              />
+            )}
+          />
+        ) : (
+          <EmptyState
+            icon={TargetIcon}
+            title="아직 독서 목표가 없어요"
+            description="아래 입력 폼에서 첫 목표를 만들어 보세요."
+          />
+        )}
+      </QueryState>
+
+      <Dialog
+        open={editor.isOpen}
+        onOpenChange={(open) => {
+          if (!open) closeEditor();
+        }}
+        disablePointerDismissal
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>목표 수정</DialogTitle>
+            {editor.goal ? (
+              <DialogDescription>
+                {formatReadingGoalName(editor.goal)}
+              </DialogDescription>
+            ) : null}
+          </DialogHeader>
+          {editor.goal ? (
+            <UpdateReadingGoalForm
+              key={editor.goal.id}
+              goal={editor.goal}
+              onSaved={closeEditor}
+              onCancel={closeEditor}
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      <DeleteReadingGoalDialog
+        goal={deletingGoal}
+        onCancel={() => setDeletingGoal(null)}
+        onDeleted={() => setDeletingGoal(null)}
+      />
+    </>
+  );
+}
+
+/** 누르는 영역은 44px로 두고, 위아래를 당겨 행 높이를 유지한다. */
+const actionClassName = "-my-3 text-muted-foreground";
+
+function ReadingGoalActions({
+  goal,
+  onEdit,
+  onDelete,
+}: {
+  goal: ReadingGoal;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const name = formatReadingGoalName(goal);
+
   return (
     <>
       <Button
         variant="ghost"
-        size="icon-sm"
-        aria-label="목표 수정"
-        onClick={() => onAction(`목표 수정 — id=${goal.id}`)}
+        size="icon"
+        className={actionClassName}
+        aria-label={`${name} 수정`}
+        onClick={onEdit}
       >
         <PencilIcon />
       </Button>
       <Button
         variant="ghost"
-        size="icon-sm"
-        aria-label="목표 삭제"
-        className="text-destructive hover:text-destructive"
-        onClick={() => onAction(`목표 삭제 — id=${goal.id}`)}
+        size="icon"
+        className={actionClassName}
+        aria-label={`${name} 삭제`}
+        onClick={onDelete}
       >
         <Trash2Icon />
       </Button>
@@ -180,21 +263,32 @@ function renderDummyActions(
   );
 }
 
+function MyReadingGoalsSkeleton() {
+  return (
+    <ul
+      aria-busy
+      aria-label="독서 목표를 불러오는 중"
+      className="divide-y divide-border"
+    >
+      {[0, 1, 2].map((key) => (
+        <li key={key} className="flex items-center gap-4 py-3">
+          <Skeleton className="size-5 shrink-0" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <Skeleton className="h-5 w-20" />
+            <Skeleton className="h-4 w-32" />
+          </div>
+          <Skeleton className="h-5 w-16" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function ReadingGoalDemoView() {
   const [dark, setDark] = useState(false);
-  const [actionLog, setActionLog] = useState<string | null>(null);
-  const [goalDTOs, setGoalDTOs] = useState<ReadingGoalDTO[]>(DUMMY_DATA);
-  const [lastRequest, setLastRequest] =
-    useState<RequestCreateReadingGoalDTO | null>(null);
+  const [createdCount, setCreatedCount] = useState(0);
+  const { isAuthenticated } = useCachedSession();
   useDarkThemePreview(dark);
-
-  const allGoals = selectReadingGoalList(goalDTOs);
-
-  const handleCreate = async (payload: RequestCreateReadingGoalDTO) => {
-    setLastRequest(payload);
-    const created = await fakeCreateReadingGoal(goalDTOs, payload);
-    setGoalDTOs((previous) => [...previous, created]);
-  };
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-4 py-10 md:px-6">
@@ -203,9 +297,9 @@ export function ReadingGoalDemoView() {
           ReadingGoal UI
         </h1>
         <p className="text-base leading-[1.6] text-foreground">
-          <code className="font-mono text-sm">ReadingGoalList</code>를 더미
-          데이터로 확인합니다. BE가 달성량을 내려주지 않아 목표치만 보이고 진행
-          바는 없습니다.
+          독서 목표의 목록과 만들기·수정·삭제를 확인합니다. 1번과 2번은 실제
+          API를 쓰고 나머지는 더미 데이터입니다. BE가 달성량을 내려주지 않아
+          목표치만 보이고 진행 바는 없습니다.
         </p>
         <div className="flex items-center gap-2">
           <Switch id="dark-toggle" checked={dark} onCheckedChange={setDark} />
@@ -217,35 +311,37 @@ export function ReadingGoalDemoView() {
 
       <Section
         title="1. 전체 목표 (필터 없음)"
-        description="더미 DTO는 순서를 섞어 두었습니다. 최근 연도 → 연간 목표 → 1월부터 월간 목표 → 지표(책·쪽수·시간) 순으로 정렬돼야 합니다. 아래 입력 폼으로 만든 목표도 여기에 정렬돼 들어갑니다. 수정·삭제 슬롯은 아직 dummy입니다."
+        description="로그인한 계정의 실제 목표입니다. 여기서 수정하거나 삭제하면 실제 데이터가 바뀝니다. 최근 연도 → 연간 목표 → 1월부터 월간 목표 → 지표(책·쪽수·시간) 순으로 정렬돼야 합니다."
       >
         <div className="max-w-xl">
-          <ReadingGoalList
-            goals={allGoals}
-            renderActions={(goal) => renderDummyActions(goal, setActionLog)}
-          />
+          {isAuthenticated ? (
+            <MyReadingGoals />
+          ) : (
+            <SignedOutNotice title="로그인하면 내 독서 목표를 볼 수 있어요" />
+          )}
         </div>
-        <p className="font-mono text-sm text-muted-foreground">
-          {actionLog ?? "버튼을 눌러보세요."}
-        </p>
       </Section>
 
       <Section
         title="2. 입력 폼 (features/create-reading-goal)"
-        description="API 대신 로컬 더미 상태에 추가합니다(600ms 지연). 목표를 비우거나 숫자가 아니면 검증 오류, 이미 있는 연도·기간·지표 조합(예: 2026년 · 연간 · 읽은 책)이면 409 오류를 흉내 냅니다. 독서 시간은 시간 단위로 입력하고 분으로 바꿔 보냅니다."
+        description="저장하면 로그인한 계정에 실제 목표가 만들어지고 1번 목록에 나타납니다. 목표를 비우거나 숫자가 아니면 검증 오류, 이미 있는 연도·기간·지표 조합이면 409 안내가 보여야 합니다. 독서 시간은 시간 단위로 입력하고 분으로 바꿔 보냅니다."
       >
-        <div className="grid max-w-3xl gap-6 md:grid-cols-2">
-          <CreateReadingGoalForm onSubmit={handleCreate} />
-          <div className="flex flex-col gap-2">
-            <p className="text-sm leading-normal font-medium text-foreground">
-              마지막 요청 바디
-            </p>
-            <pre className="rounded-lg bg-muted p-4 font-mono text-xs leading-[1.4] whitespace-pre-wrap text-muted-foreground">
-              {lastRequest
-                ? JSON.stringify(lastRequest, null, 2)
-                : "아직 제출하지 않았어요."}
-            </pre>
-          </div>
+        <div className="max-w-xl">
+          {isAuthenticated ? (
+            <div className="flex flex-col gap-4">
+              <CreateReadingGoalForm
+                onSaved={() => setCreatedCount((count) => count + 1)}
+              />
+              <p
+                aria-live="polite"
+                className="text-sm leading-normal text-muted-foreground"
+              >
+                이 화면에서 만든 목표 {createdCount}개
+              </p>
+            </div>
+          ) : (
+            <SignedOutNotice title="로그인하면 독서 목표를 만들 수 있어요" />
+          )}
         </div>
       </Section>
 
