@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import { useFetchMyBookByIsbn, type MyBookDetail } from "@/entities/my-book";
 import { useCachedSession } from "@/entities/user";
@@ -19,7 +19,7 @@ import {
 } from "@/features/delete-my-book";
 import { UpdateMyBookActions } from "@/features/update-my-book";
 import { cn } from "@/shared/lib";
-import { Button, buttonVariants, Skeleton } from "@/shared/ui";
+import { Button, buttonVariants, FieldError, Skeleton } from "@/shared/ui";
 
 interface MyBookShelfStatusProps {
   isbn: string;
@@ -118,15 +118,43 @@ function ShelfStatusForMember({ isbn }: MyBookShelfStatusProps) {
   } = useFetchMyBookByIsbn(isbn);
 
   const [pendingDelete, setPendingDelete] = useState<MyBookDetail | null>(null);
-  const { mutate: deleteMyBook, isPending: isDeleting } = useDeleteMyBook();
+  const {
+    mutateAsync: deleteMyBook,
+    isPending: isDeleting,
+    error: deleteError,
+    reset: resetDelete,
+  } = useDeleteMyBook();
+  // 버튼이 꺼지기 전에 연달아 누르면 이미 뺀 책을 또 지워 404가 난다.
+  const isDeletingRef = useRef(false);
+
+  const remove = async (target: MyBookDetail) => {
+    if (isDeletingRef.current) return;
+    isDeletingRef.current = true;
+
+    try {
+      await deleteMyBook(target.id);
+      setPendingDelete(null);
+    } catch {
+      // 문구는 아래에서 뮤테이션의 `error`로 그린다. 확인 창은 열어 둔다.
+    } finally {
+      isDeletingRef.current = false;
+    }
+  };
 
   const requestDelete = (target: MyBookDetail) => {
     if (getMyBookDeletionLoss(target) === null) {
-      deleteMyBook(target.id);
+      remove(target);
       return;
     }
 
+    // 확인 없이 빼다가 실패한 안내가 새로 연 창에 남아 보이지 않게 한다.
+    resetDelete();
     setPendingDelete(target);
+  };
+
+  const cancelDelete = () => {
+    resetDelete();
+    setPendingDelete(null);
   };
 
   if (isPending) return <ShelfStatusSkeleton />;
@@ -187,18 +215,20 @@ function ShelfStatusForMember({ isbn }: MyBookShelfStatusProps) {
           onRequestDelete={() => requestDelete(myBook)}
           disabled={isDeleting}
         />
+        {/* 확인 창이 떠 있으면 그 안에서 안내한다. */}
+        {deleteError && !deleteError.isCanceled && pendingDelete === null && (
+          <FieldError className="whitespace-pre-line">
+            {deleteError.userMessage}
+          </FieldError>
+        )}
       </ShelfStatusShell>
 
       <DeleteMyBookDialog
         myBook={pendingDelete}
         isPending={isDeleting}
-        onCancel={() => setPendingDelete(null)}
-        onConfirm={() =>
-          pendingDelete &&
-          deleteMyBook(pendingDelete.id, {
-            onSuccess: () => setPendingDelete(null),
-          })
-        }
+        error={deleteError}
+        onCancel={cancelDelete}
+        onConfirm={() => pendingDelete && remove(pendingDelete)}
       />
     </>
   );

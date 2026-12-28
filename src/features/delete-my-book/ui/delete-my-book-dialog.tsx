@@ -1,6 +1,7 @@
 "use client";
 
 import type { MyBookDetail } from "@/entities/my-book";
+import type { APIError } from "@/shared/api";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,6 +11,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  FieldError,
 } from "@/shared/ui";
 
 import { getMyBookDeletionLoss } from "../lib";
@@ -20,6 +22,8 @@ interface DeleteMyBookDialogProps {
   onConfirm: () => void;
   onCancel: () => void;
   isPending?: boolean;
+  /** 빼지 못한 이유. 창을 열어 둔 채 보여준다. */
+  error?: APIError | null;
 }
 
 /**
@@ -38,6 +42,7 @@ export function DeleteMyBookDialog({
   onConfirm,
   onCancel,
   isPending,
+  error,
 }: DeleteMyBookDialogProps) {
   const loss = myBook ? getMyBookDeletionLoss(myBook) : null;
 
@@ -45,7 +50,8 @@ export function DeleteMyBookDialog({
     <AlertDialog
       open={myBook !== null}
       onOpenChange={(open) => {
-        if (!open) onCancel();
+        // 빼는 중에 닫히면 실패해도 안내를 볼 수 없다.
+        if (!open && !isPending) onCancel();
       }}
     >
       <AlertDialogContent>
@@ -57,6 +63,13 @@ export function DeleteMyBookDialog({
               : "되돌릴 수 없어요."}
           </AlertDialogDescription>
         </AlertDialogHeader>
+
+        {error && !error.isCanceled && (
+          <FieldError className="whitespace-pre-line">
+            {error.userMessage}
+          </FieldError>
+        )}
+
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>취소</AlertDialogCancel>
           <AlertDialogAction onClick={onConfirm} disabled={isPending}>
