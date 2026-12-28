@@ -16,6 +16,12 @@ function toProgress(currentPage: number, totalPage: number | null): number | nul
   return Math.min(100, Math.round((currentPage / totalPage) * 100));
 }
 
+/** 판본마다 쪽수가 달라 사용자가 고칠 수 있다. 고친 값이 책 정보보다 먼저다. */
+const resolveTotalPage = (dto: {
+  totalPage: number | null;
+  book: { totalPage: number | null };
+}): number | null => dto.totalPage ?? dto.book.totalPage;
+
 export const toMyBookSummaryViewModel = (
   dto: MyBookListItemDTO,
 ): MyBookSummary => ({
@@ -26,8 +32,8 @@ export const toMyBookSummaryViewModel = (
   readCount: dto.readCount,
   title: dto.book.title,
   thumbnail: dto.book.thumbnail,
-  totalPage: dto.book.totalPage,
-  progress: toProgress(dto.currentPage, dto.book.totalPage),
+  totalPage: resolveTotalPage(dto),
+  progress: toProgress(dto.currentPage, resolveTotalPage(dto)),
 });
 
 export const toMyBookDetailViewModel = (dto: MyBookDetailDTO): MyBookDetail => ({
@@ -36,11 +42,12 @@ export const toMyBookDetailViewModel = (dto: MyBookDetailDTO): MyBookDetail => (
   rating: dto.rating,
   currentPage: dto.currentPage,
   readCount: dto.readCount,
-  progress: toProgress(dto.currentPage, dto.book.totalPage),
+  totalPage: resolveTotalPage(dto),
+  progress: toProgress(dto.currentPage, resolveTotalPage(dto)),
   startedAt: formatMyBookDate(dto.startedAt),
   finishedAt: formatMyBookDate(dto.finishedAt),
   lastReadAt: formatMyBookDate(dto.lastReadAt),
-  pageProgressLabel: formatPageProgress(dto.currentPage, dto.book.totalPage),
+  pageProgressLabel: formatPageProgress(dto.currentPage, resolveTotalPage(dto)),
   book: {
     title: dto.book.title,
     subTitle: dto.book.subTitle,
@@ -52,11 +59,10 @@ export const toMyBookDetailViewModel = (dto: MyBookDetailDTO): MyBookDetail => (
     // 포맷되어 "유효하지 않은 날짜 형식입니다."가 뜬다.
     pubDate: dto.book.pubDate,
     coverImage: dto.book.coverImage,
-    description: dto.book.description,
+    url: dto.book.url,
     totalPage: dto.book.totalPage,
   },
   counts: {
     readingLog: dto._count.readingLog,
-    review: dto._count.review,
   },
 });

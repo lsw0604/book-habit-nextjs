@@ -5,6 +5,8 @@ export interface MyBookListItemBookDTO {
   title: string;
   thumbnail: string | null;
   totalPage: number | null;
+  /** ISBN-13. 검색 결과의 isbn과 같은 정규화 형식이라 문자열 비교로 대조한다. */
+  isbn: string;
 }
 
 /** `GET /api/my-book` 목록 아이템(`MyBookListItemDto`). */
@@ -13,6 +15,8 @@ export interface MyBookListItemDTO {
   status: MyBookStatus;
   rating: number;
   currentPage: number;
+  /** 사용자가 직접 입력한 총 쪽수. `null`이면 `book.totalPage`를 쓴다. */
+  totalPage: number | null;
   readCount: number;
   book: MyBookListItemBookDTO;
 }
@@ -21,7 +25,6 @@ export interface MyBookListItemDTO {
 export interface MyBookListParamsDTO {
   status?: MyBookStatus;
   minRating?: number;
-  hasReview?: boolean;
   order?: "asc" | "desc";
   page?: number;
   limit?: number;
@@ -37,16 +40,13 @@ export interface MyBookDetailBookDTO {
   publisher: string | null;
   thumbnail: string | null;
   coverImage: string | null;
-  description: string | null;
   url: string | null;
   pubDate: string | null;
   totalPage: number | null;
-  stockStatus: string | null;
 }
 
 export interface MyBookCountDTO {
   readingLog: number;
-  review: number;
 }
 
 /** `GET /api/my-book/{id}`(`MyBookResponseDto`). */
@@ -55,6 +55,8 @@ export interface MyBookDetailDTO {
   status: MyBookStatus;
   rating: number;
   currentPage: number;
+  /** 사용자가 직접 입력한 총 쪽수. `null`이면 `book.totalPage`를 쓴다. */
+  totalPage: number | null;
   readCount: number;
   startedAt: string | null;
   finishedAt: string | null;
