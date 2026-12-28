@@ -1,3 +1,5 @@
+"use client";
+
 import { useFormWithSchema } from "@/shared/hooks";
 
 import { type RegisterType, DEFAULT_REGISTER, registerSchema } from "../model";

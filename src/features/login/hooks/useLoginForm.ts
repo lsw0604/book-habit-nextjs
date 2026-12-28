@@ -1,3 +1,5 @@
+"use client";
+
 import { useFormWithSchema } from "@/shared/hooks";
 import { DEFAULT_LOGIN, loginSchema, type LoginType } from "../model";
 
