@@ -7,6 +7,9 @@ export interface ReadingLogSummary {
   /** `endPage - startPage`. */
   pagesRead: number;
   date: Date;
+  /** 시각 원본. 수정 폼의 초기값으로 쓴다. */
+  startTime: Date;
+  endTime: Date;
   /** `14:00 - 14:30` 형태. */
   timeRangeLabel: string;
   readingMinutes: number;
@@ -25,8 +28,17 @@ export interface ReadingLogDetail {
   endPage: number;
   pagesRead: number;
   date: Date;
+  startTime: Date;
+  endTime: Date;
   timeRangeLabel: string;
   readingMinutes: number;
   durationLabel: string;
   memo: string | null;
+}
+
+/** 이어서 불러온 독서 기록 전체. */
+export interface ReadingLogPages {
+  items: ReadingLogSummary[];
+  /** 아직 불러오지 않은 것까지 포함한 개수. */
+  totalCount: number;
 }
