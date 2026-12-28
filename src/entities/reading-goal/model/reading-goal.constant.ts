@@ -20,3 +20,10 @@ export const READING_GOAL_METRIC_OPTIONS: {
   { metric: READING_GOAL_METRIC.PAGE_COUNT, icon: FileText, label: "읽은 쪽수" },
   { metric: READING_GOAL_METRIC.MINUTES, icon: Clock, label: "독서 시간" },
 ];
+
+/** 폼이 받는 단위. 독서 시간만 서버(분)와 다르다(`toReadingGoalTargetValue` 참고). */
+export const READING_GOAL_INPUT_UNIT: Record<ReadingGoalMetric, string> = {
+  [READING_GOAL_METRIC.BOOK_COUNT]: "권",
+  [READING_GOAL_METRIC.PAGE_COUNT]: "쪽",
+  [READING_GOAL_METRIC.MINUTES]: "시간",
+};
