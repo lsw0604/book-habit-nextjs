@@ -1,21 +1,33 @@
 "use client";
 
-import { PlusIcon, TagIcon, XIcon } from "lucide-react";
+import { LibraryIcon, LogInIcon, PlusIcon, TagIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { useFetchMyBooks, type MyBookSummary } from "@/entities/my-book";
 import {
   MyBookTagList,
   selectMyBookTagList,
-  type MyBookTag,
+  useFetchMyBookTags,
   type MyBookTagDTO,
 } from "@/entities/my-book-tag";
-import { Button, EmptyState, Label, Separator, Switch } from "@/shared/ui";
+import { useCachedSession } from "@/entities/user";
+import { ManageMyBookTag } from "@/features/manage-my-book-tag";
+import {
+  Button,
+  EmptyState,
+  Label,
+  QueryState,
+  Separator,
+  Skeleton,
+  Switch,
+} from "@/shared/ui";
 
 /**
  * `entities/my-book-tag`의 UI를 눈으로 확인하는 쇼케이스 화면.
  *
  * 더미 데이터는 BE가 실제로 내려주는 DTO 모양으로 만들고, 화면에는 실제
  * 매퍼(`selectMyBookTagList`)를 거쳐 넘긴다 — `reading-goal-demo-view`와 같은 이유다.
+ * 추가·제거 구역만 실제 API를 쓴다.
  */
 
 const MY_BOOK_ID = 1;
@@ -87,36 +99,97 @@ function useDarkThemePreview(enabled: boolean) {
 }
 
 /**
- * 제거 버튼 자리만 보여주는 더미 슬롯. `features/manage-my-book-tag`가 생기면
- * 그 버튼이 이 자리를 대신 채운다. 제거는 연결(`id`)만 지우고 태그 자체는 BE가
- * 재사용하려고 남긴다 — 그래서 로그에 두 값을 함께 찍는다.
+ * 로그인한 사용자의 서재에서 첫 책의 태그를 실제로 고친다.
+ *
+ * 로그인 여부는 `useCachedSession`으로 먼저 가른다. 비로그인으로 서재를 조회하면
+ * 401이 나고, 세션 만료로 처리되어 데모를 보던 사람이 로그인 화면으로 옮겨진다.
  */
-function renderDummyRemove(tag: MyBookTag, onRemove: (tag: MyBookTag) => void) {
+function ManageTagsDemo() {
+  const { isAuthenticated } = useCachedSession();
+
+  if (!isAuthenticated) {
+    return (
+      <EmptyState
+        icon={LogInIcon}
+        title="로그인이 필요해요"
+        description="로그인하면 서재의 첫 책에 태그를 붙여볼 수 있어요."
+      />
+    );
+  }
+
+  return <FirstBookTags />;
+}
+
+function FirstBookTags() {
+  const { data: books, error, isPending, refetch } = useFetchMyBooks();
+  const firstBook = books?.[0];
+
   return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      aria-label={`${tag.value} 태그 제거`}
-      className="-my-2 text-muted-foreground"
-      onClick={() => onRemove(tag)}
+    <QueryState
+      isPending={isPending}
+      isError={!books}
+      error={error}
+      onRetry={refetch}
+      errorTitle="서재를 불러오지 못했어요"
+      skeleton={<ManageTagsSkeleton />}
     >
-      <XIcon />
-    </Button>
+      {firstBook ? (
+        <BookTags book={firstBook} />
+      ) : (
+        <EmptyState
+          icon={LibraryIcon}
+          title="아직 담은 책이 없어요"
+          description="서재에 책을 담으면 태그를 붙여볼 수 있어요."
+        />
+      )}
+    </QueryState>
+  );
+}
+
+function BookTags({ book }: { book: Pick<MyBookSummary, "id" | "title"> }) {
+  const {
+    data: tags,
+    error,
+    isPending,
+    refetch,
+  } = useFetchMyBookTags(book.id);
+
+  return (
+    <QueryState
+      isPending={isPending}
+      isError={!tags}
+      error={error}
+      onRetry={refetch}
+      errorTitle="태그를 불러오지 못했어요"
+      skeleton={<ManageTagsSkeleton />}
+    >
+      <div className="flex flex-col gap-4">
+        <h3 className="text-xl leading-[1.35] font-semibold text-title">
+          {book.title}
+        </h3>
+        <ManageMyBookTag myBookId={book.id} tags={tags ?? []} />
+      </div>
+    </QueryState>
+  );
+}
+
+function ManageTagsSkeleton() {
+  return (
+    <div
+      aria-busy
+      aria-label="태그를 불러오는 중"
+      className="flex flex-col gap-4"
+    >
+      <Skeleton className="h-7 w-48" />
+      <Skeleton className="h-5 w-64" />
+      <Skeleton className="h-11 w-full" />
+    </div>
   );
 }
 
 export function MyBookTagDemoView() {
   const [dark, setDark] = useState(false);
-  const [editableTags, setEditableTags] = useState<MyBookTag[]>(TAGS);
-  const [actionLog, setActionLog] = useState<string | null>(null);
   useDarkThemePreview(dark);
-
-  const handleRemove = (tag: MyBookTag) => {
-    setEditableTags((previous) => previous.filter(({ id }) => id !== tag.id));
-    setActionLog(
-      `DELETE /api/my-book-tag/${tag.id} — 연결만 제거, tagId=${tag.tagId}는 유지`,
-    );
-  };
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-4 py-10 md:px-6">
@@ -147,35 +220,11 @@ export function MyBookTagDemoView() {
       </Section>
 
       <Section
-        title="2. 제거 슬롯"
-        description="renderActions에 dummy 제거 버튼을 꽂았습니다. 누르면 로컬 상태에서만 빠집니다(API 호출 없음)."
+        title="2. 태그 추가·제거 (실제 API)"
+        description="내 서재의 첫 책을 불러와 ManageMyBookTag로 태그를 붙이고 뗍니다. 더미가 아니라 실제 데이터가 바뀝니다."
       >
-        <div className="flex max-w-xl flex-col gap-3">
-          {editableTags.length > 0 ? (
-            <MyBookTagList
-              tags={editableTags}
-              renderActions={(tag) => renderDummyRemove(tag, handleRemove)}
-            />
-          ) : (
-            <p className="text-sm leading-normal text-muted-foreground">
-              태그를 모두 제거했어요.
-            </p>
-          )}
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setEditableTags(TAGS);
-                setActionLog(null);
-              }}
-            >
-              되돌리기
-            </Button>
-          </div>
-          <p className="font-mono text-sm text-muted-foreground">
-            {actionLog ?? "× 버튼을 눌러보세요."}
-          </p>
+        <div className="max-w-xl">
+          <ManageTagsDemo />
         </div>
       </Section>
 
