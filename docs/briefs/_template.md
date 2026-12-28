@@ -36,10 +36,11 @@
 ## 고칠 수 있는 파일
 
 이 목록 밖은 고치지 않는다. 필요하면 멈추고 "공용 변경 요청"에 적는다.
+데모 화면을 맡기면 테스트 파일(`src/views/<도메인>-demo-view.test.tsx`)도 함께 적는다.
 
 아래는 어떤 지시서에도 넣지 않는다(지휘 세션만 고친다).
 
-- `src/shared/**` · `src/app/**` · `src/widgets/**` · `src/views/**`(도메인의 데모 화면 제외)
+- `src/shared/**` · `src/app/**` · `src/widgets/**` · `src/views/**`(도메인의 데모 화면과 그 테스트 제외)
 - `docs/**` · `DESIGN.md` · `AGENTS.md` · `CLAUDE.md`
 - `package.json` · `package-lock.json` · `eslint.config.mjs` · `eslint.boundaries.mjs` ·
   `vitest.config.mts` · `scripts/**` · `test/**`

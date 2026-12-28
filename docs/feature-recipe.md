@@ -47,6 +47,8 @@ features/save-reading-log/
 - 경로는 `API_ENDPOINTS`만 쓴다. 문자열을 이어 붙이지 않는다.
 - `hooks/use*.ts`는 `"use client"`로 시작하고, 파일 이름과 export 이름이 같다.
 - 타입만 가져올 때는 `import type`을 쓴다.
+- 여러 feature가 같은 입력칸을 쓰면 그 칸의 zod 스키마와 단위 변환을 entity의 `model/`과 `lib/`에 둔다.
+  feature끼리는 참조할 수 없다. 폼 전체의 스키마는 각 feature가 갖는다. (예: `readingGoalTargetValueSchema`)
 - 자기 슬라이스 안에서는 상대 경로를 쓴다. 별칭(`@/features/...`)은 옆 슬라이스 참조로 보고 막는다.
 - 슬라이스의 `index.ts`에서 일부 세그먼트를 일부러 감추면 이유를 주석으로 남긴다.
 
@@ -60,6 +62,8 @@ features/save-reading-log/
 - 폼은 `useFormWithSchema`와 `mutateAsync`를 쓴다.
 - 중복 저장은 ref로 막고, 버튼은 뮤테이션의 `isPending`으로 막는다. 버튼만 막으면 다시 그려지기
   전의 두 번째 클릭이 통과하고, 폼의 `isSubmitting`은 그 두 번째 제출이 끝나면서 먼저 풀린다.
+- ref로 막는 폼에는 `resetOnSubmit`을 쓰지 않는다. 걸러진 두 번째 제출도 성공으로 처리돼 저장 중인
+  입력값이 지워진다. 비워야 하면 저장에 성공한 뒤 `resetForm()`을 부른다.
 - 비울 수 있는 값(날짜 등)은 `Controller`에 `undefined`가 아니라 `null`로 넣는다. `undefined`를
   넣으면 react-hook-form이 기본값을 되살려 지울 수 없다.
 - 예외: `delete-my-book`은 확인 없이 지우는 경로가 있어 호출부가 뮤테이션을 갖는다.
@@ -73,9 +77,11 @@ features/save-reading-log/
 - `isCanceled`인 오류는 표시하지 않는다.
 - 예외: 로그인과 회원가입은 서버 문구가 안내 역할을 하므로 `message`를 쓴다.
 
-## 5. 캐시 갱신
+## 5. 조회와 캐시 갱신
 
 - 키는 entity의 queryKey 팩토리로만 만든다.
+- 로그인하지 않아도 열리는 화면에서 로그인이 필요한 조회를 하려면 `useCachedSession`으로 먼저 확인한다.
+  그냥 조회하면 401이 세션 만료로 처리돼 로그인 화면으로 튕긴다.
 - 지시서의 "캐시 영향" 표에 적힌 것을 `onSuccess`에서 전부 갱신한다.
 - 서버가 부수 효과로 다른 데이터를 바꾸면 응답을 끼워 맞추지 않고 무효화한다.
 - 무효화를 기다리지 않는다. 기다리면 재조회가 끝날 때까지 저장 버튼이 풀리지 않는다.
@@ -85,6 +91,8 @@ features/save-reading-log/
 
 - 되돌릴 수 없고 잃을 내용이 있으면 `AlertDialog`로 확인한다.
 - 실패하면 창을 닫지 않고 오류를 보인다.
+- 확인 창 없이 목록에서 바로 지우면, 성공한 항목의 버튼을 목록이 갱신될 때까지 막아 둔다. 무효화를
+  기다리지 않으므로 지운 항목이 잠시 남고, 다시 누르면 404가 난다. (예: `features/manage-my-book-tag`)
 
 ---
 
