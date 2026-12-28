@@ -1,6 +1,9 @@
 /**
- * BE 엔드포인트 경로. 명세(http://localhost:3000/api-json)의 32개 경로와 1:1로 맞춘다.
- * (명세의 33개 중 카카오 콜백은 FE가 호출하지 않아 상수를 두지 않는다.)
+ * BE 엔드포인트 경로. 명세(`docs/contracts/openapi.json`)의 **26개 경로** 중
+ * 25개와 1:1로 맞춘다 — 카카오 콜백(`/api/auth/kakao/callback`)만
+ * 빠진다(카카오↔BE 사이에서만 오가고 FE 코드가 참조하지 않는다).
+ *
+ * 명세에 없는 부수 효과와 오류 조건은 `docs/api-spec.md`가 정리해 뒀다.
  *
  * 식별자가 들어가는 경로는 함수로 둔다.
  */
@@ -14,11 +17,15 @@ export const API_ENDPOINTS = {
     ME: "/api/auth/me",
     LOGOUT: "/api/auth/logout",
   },
+  /**
+   * "내 계정"만 다룬다. 가입은 `AUTH.SIGNUP`이 소유하고(세션 쿠키까지 발급),
+   * 유저 목록 엔드포인트는 BE에 없다. 본인 ID가 아니면 403이다.
+   * 내 정보 조회는 이쪽이 아니라 `AUTH.ME`를 쓴다 — ID를 모르는 상태에서도 된다.
+   */
   USER: {
-    ROOT: "/api/user",
     BY_ID: (id: number) => `/api/user/${id}`,
   },
-  /** 카카오 검색(자유 텍스트) + 알라딘 ISBN 단건 조회 */
+  /** 카카오 검색(자유 텍스트) + ISBN 단건 조회(카카오 + 국립중앙도서관 보강) */
   BOOK: {
     SEARCH: "/api/books",
     DETAIL: (isbn: string) => `/api/books/detail/${isbn}`,
@@ -36,34 +43,26 @@ export const API_ENDPOINTS = {
     ROOT: "/api/reading-log",
     BY_ID: (id: number) => `/api/reading-log/${id}`,
   },
-  MY_BOOK_REVIEW: {
-    ROOT: "/api/my-book-review",
-    LIKED: "/api/my-book-review/liked",
-    COMMENTED: "/api/my-book-review/commented",
+  BOOK_NOTE: {
+    /** 비로그인 조회 가능. 섹션 문구의 단일 출처라 FE에 하드코딩하지 않는다. */
+    TEMPLATES: "/api/book-note/templates",
     /**
-     * 경로의 `id`는 한줄평 자신의 PK가 아니라 `myBookId`다. MyBook당 한줄평이
-     * 최대 1개라(1:1) 상위 리소스의 식별자로 유일한 자식을 찾는 설계다 —
-     * `MY_BOOK.BY_ISBN`이 ISBN을 키로 쓰는 것과 같은 결. 응답 바디의 `id`
-     * 필드(한줄평 자신의 PK)와는 다른 값이니 혼동하지 않는다.
+     * MyBook당 노트가 최대 1개라 조회·저장(PUT upsert)·삭제 모두 `myBookId`를 키로 쓴다.
+     * **아직 안 썼으면 404가 아니라 200 + `data: null`이다.**
      */
-    BY_MY_BOOK_ID: (myBookId: number) => `/api/my-book-review/${myBookId}`,
+    BY_MY_BOOK_ID: (myBookId: number) =>
+      `/api/book-note/by-my-book/${myBookId}`,
   },
-  /** 생성·삭제 모두 `myBookReviewId`로 대상을 지정한다 (삭제는 쿼리). */
-  REVIEW_LIKE: {
-    ROOT: "/api/review-like",
-  },
-  REVIEW_COMMENT: {
-    ROOT: "/api/review-comment",
-    BY_ID: (id: number) => `/api/review-comment/${id}`,
-  },
-  /** 비로그인 조회 가능 */
-  PUBLIC_REVIEW: {
-    ROOT: "/api/public-review",
-    BY_ID: (id: number) => `/api/public-review/${id}`,
-  },
-  /** 자유 텍스트 자동완성(초성 매칭 지원) */
+  /**
+   * 자유 텍스트 자동완성(초성 매칭 지원). `query`가 **선택**이라 생략하면
+   * 전체 태그를 `limit`만큼 돌려준다 — 검색 전용이 아니라 목록 겸용이다.
+   */
   TAG: {
     ROOT: "/api/tag",
+  },
+  /** 인기 태그 집계. 비로그인 조회 가능하고 2명 이상이 쓴 태그만 내려온다. */
+  PUBLIC_TAG: {
+    ROOT: "/api/public-tag",
   },
   MY_BOOK_TAG: {
     ROOT: "/api/my-book-tag",
@@ -77,5 +76,6 @@ export const API_ENDPOINTS = {
     ROOT: "/api/reading-goal",
     BY_ID: (id: number) => `/api/reading-goal/${id}`,
   },
+  /** 인프라 프로브용. FE에서 호출하지 않는다. */
   HEALTH: "/api/health",
 } as const;

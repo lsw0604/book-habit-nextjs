@@ -1,5 +1,5 @@
 /**
- * BE 공통 응답 봉투. 명세: http://localhost:3000/api-json
+ * BE 공통 응답 봉투. 명세: `docs/contracts/openapi.json`
  *
  * `success`는 반드시 리터럴 `true`여야 한다. `boolean`으로 바꾸면
  * `ResponseDTO | ErrorDTO`가 판별 유니온이 아니게 되어 else 분기가
@@ -15,9 +15,8 @@ export interface ResponseDTO<TData> {
 /**
  * 페이로드 없는 성공 응답. `data` 키 자체가 없다.
  *
- * 해당 엔드포인트 10개 — `DELETE` 8종(my-book, reading-log, my-book-review,
- * review-like, review-comment, my-book-tag, quote, reading-goal),
- * `POST /api/auth/logout`, `POST /api/auth/refresh`.
+ * 해당 엔드포인트 8개 — `DELETE` 6종(my-book, reading-log, my-book-tag, quote,
+ * reading-goal, book-note), `POST /api/auth/logout`, `POST /api/auth/refresh`.
  */
 export type ResponseDTOVoid = Omit<ResponseDTO<never>, "data">;
 

@@ -2,7 +2,7 @@ import type { ReadingGoalMetric } from "../model";
 
 /**
  * `GET /api/reading-goal`·`/{id}` 공통 응답(`ReadingGoalResponseDto`).
- * 목록과 단건의 모양이 같다 — reading-log·my-book-review와 달리 목록에만 붙는 책 정보가 없다.
+ * 목록과 단건의 모양이 같다 — reading-log와 달리 목록에만 붙는 책 정보가 없다.
  */
 export interface ReadingGoalDTO {
   id: number;
