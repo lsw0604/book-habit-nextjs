@@ -70,8 +70,8 @@ const removeButton = (value: string) =>
   screen.getByRole<HTMLButtonElement>("button", { name: `${value} 태그 제거` });
 
 /** jsdom은 Enter로 폼을 제출하지 않는다. 막지 않은 Enter만 제출로 이어지는 것을 흉내 낸다. */
-const pressEnter = async ({ isComposing }: { isComposing: boolean }) => {
-  const isAllowed = fireEvent.keyDown(input(), { key: "Enter", isComposing });
+const pressEnter = async (init: { isComposing: boolean; keyCode?: number }) => {
+  const isAllowed = fireEvent.keyDown(input(), { key: "Enter", ...init });
   if (isAllowed) fireEvent.submit(input());
   await settle();
 };
@@ -219,6 +219,32 @@ describe("추가", () => {
 
     await pressEnter({ isComposing: false });
     expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  // Safari는 조합을 끝낸 뒤에 keydown을 보내 `isComposing`이 false다. keyCode만 229로 남는다.
+  it("Safari에서 조합을 끝내는 Enter로는 요청하지 않는다", async () => {
+    const post = vi.spyOn(apiClient, "post").mockResolvedValue({});
+    renderTags();
+    type("철학");
+
+    await pressEnter({ isComposing: false, keyCode: 229 });
+    expect(post).not.toHaveBeenCalled();
+
+    await pressEnter({ isComposing: false, keyCode: 13 });
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it("이미 붙였다는 안내는 그 태그를 떼면 사라지고 입력값은 남는다", async () => {
+    vi.spyOn(apiClient, "post").mockRejectedValue(conflict());
+    const { rerender } = renderTags();
+    type("심리학");
+    await submit();
+    expect(screen.getByText("이미 붙인 태그예요.")).toBeTruthy();
+
+    rerender(<ManageMyBookTag myBookId={7} tags={[TAGS[1]]} />);
+
+    expect(screen.queryByText("이미 붙인 태그예요.")).toBeNull();
+    expect(input().value).toBe("심리학");
   });
 
   it("이미 붙인 태그(409)면 정한 문구를 보여주고 입력값을 남긴다", async () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import { Controller } from "react-hook-form";
 import { useDebounceValue } from "usehooks-ts";
 
@@ -14,6 +14,8 @@ import { TagSuggestions } from "./tag-suggestions";
 
 const INPUT_ID = "my-book-tag-value";
 const SEARCH_DELAY_MS = 300;
+/** 한글 입력기가 처리 중인 키에 브라우저가 붙이는 `keyCode`. */
+const IME_KEY_CODE = 229;
 
 interface CreateMyBookTagFormProps {
   myBookId: number;
@@ -38,6 +40,11 @@ export function CreateMyBookTagForm({
   const [searchQuery, setSearchQuery] = useDebounceValue("", SEARCH_DELAY_MS);
   // 버튼이 꺼지기 전의 두 번째 클릭을 막는다. 추가 버튼과 추천이 함께 쓴다.
   const isSavingRef = useRef(false);
+
+  // "이미 붙인 태그예요."가 뜬 채로 그 태그를 떼면 틀린 안내가 된다.
+  useEffect(() => {
+    clearErrors("root");
+  }, [attachedTags, clearErrors]);
 
   const search = (value: string) => {
     const query = value.trim();
@@ -68,9 +75,17 @@ export function CreateMyBookTagForm({
     search("");
   };
 
-  /** 조합 중인 Enter는 글자를 확정하는 키다. 제출하면 마지막 글자가 빠지거나 겹친다. */
+  /**
+   * 조합 중인 Enter는 글자를 확정하는 키다. 제출하면 마지막 글자가 빠지거나 겹친다.
+   *
+   * Safari는 조합을 끝낸 뒤에 keydown을 보내 `isComposing`이 이미 false다. 이때도
+   * `keyCode`는 229라서 함께 본다.
+   */
   const blockComposingEnter = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter" && event.nativeEvent.isComposing) {
+    const isComposing =
+      event.nativeEvent.isComposing || event.keyCode === IME_KEY_CODE;
+
+    if (event.key === "Enter" && isComposing) {
       event.preventDefault();
     }
   };
