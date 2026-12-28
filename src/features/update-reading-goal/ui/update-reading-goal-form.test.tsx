@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ReadingGoal, ReadingGoalMetric } from "@/entities/reading-goal";
 import { APIError, apiClient } from "@/shared/api";
+import { Dialog, DialogContent, DialogTitle } from "@/shared/ui";
 import { renderWithClient } from "@test/render-hook-with-client";
 
 import { UpdateReadingGoalForm } from "./update-reading-goal-form";
@@ -106,6 +107,30 @@ describe("UpdateReadingGoalForm", () => {
 
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
     expect(patch).toHaveBeenCalledTimes(2);
+  });
+
+  it("저장하는 동안에는 담고 있는 창이 Escape로 닫히지 않는다", async () => {
+    vi.spyOn(apiClient, "patch").mockReturnValue(new Promise(() => {}));
+    const onOpenChange = vi.fn();
+    renderWithClient(
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogTitle>목표 수정</DialogTitle>
+          <UpdateReadingGoalForm
+            goal={{ id: 3, metric: "BOOK_COUNT", targetValue: 20 } as ReadingGoal}
+            onSaved={vi.fn()}
+            onCancel={vi.fn()}
+          />
+        </DialogContent>
+      </Dialog>,
+    );
+    enterTarget("30");
+    submit();
+    await screen.findByRole("button", { name: "저장 중…" });
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it("저장을 연달아 눌러도 요청은 한 번이다", async () => {

@@ -15,6 +15,7 @@ import {
   FieldError,
   FieldGroup,
   FormInput,
+  useDialogCloseLock,
 } from "@/shared/ui";
 
 import { useUpdateReadingGoal, useUpdateReadingGoalForm } from "../hooks";
@@ -42,6 +43,9 @@ export function UpdateReadingGoalForm({
   } = useUpdateReadingGoalForm(initialValue);
   const { mutateAsync: updateReadingGoal, isPending: isSaving } =
     useUpdateReadingGoal();
+
+  // 저장 중에 창이 닫히면 실패해도 안내를 볼 수 없다.
+  useDialogCloseLock(isSaving);
 
   // 버튼이 꺼지기 전에 연달아 누른 두 번째 제출을 막는다.
   const isSavingRef = useRef(false);

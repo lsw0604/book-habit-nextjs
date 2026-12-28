@@ -64,6 +64,8 @@ features/save-reading-log/
   전의 두 번째 클릭이 통과하고, 폼의 `isSubmitting`은 그 두 번째 제출이 끝나면서 먼저 풀린다.
 - ref로 막는 폼에는 `resetOnSubmit`을 쓰지 않는다. 걸러진 두 번째 제출도 성공으로 처리돼 저장 중인
   입력값이 지워진다. 비워야 하면 저장에 성공한 뒤 `resetForm()`을 부른다.
+- `Dialog`에 담는 폼은 `useDialogCloseLock(isPending)`을 부른다. 저장 중에 ESC로 닫히면 실패해도
+  안내를 볼 수 없다.
 - 비울 수 있는 값(날짜 등)은 `Controller`에 `undefined`가 아니라 `null`로 넣는다. `undefined`를
   넣으면 react-hook-form이 기본값을 되살려 지울 수 없다.
 - 예외: `delete-my-book`은 확인 없이 지우는 경로가 있어 호출부가 뮤테이션을 갖는다.
@@ -90,7 +92,7 @@ features/save-reading-log/
 ## 6. 삭제 확인
 
 - 되돌릴 수 없고 잃을 내용이 있으면 `AlertDialog`로 확인한다.
-- 실패하면 창을 닫지 않고 오류를 보인다.
+- 실패하면 창을 닫지 않고 오류를 보인다. 지우는 동안에는 ESC로도 닫히지 않게 `onOpenChange`에서 거른다.
 - 확인 창 없이 목록에서 바로 지우면, 성공한 항목의 버튼을 목록이 갱신될 때까지 막아 둔다. 무효화를
   기다리지 않으므로 지운 항목이 잠시 남고, 다시 누르면 404가 난다. (예: `features/manage-my-book-tag`)
 

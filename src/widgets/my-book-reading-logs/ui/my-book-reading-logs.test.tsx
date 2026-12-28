@@ -129,3 +129,28 @@ it("확인을 거쳐 고른 기록을 삭제하고 창을 닫는다", async () =
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   expect(remove).toHaveBeenCalledWith("/api/reading-log/1");
 });
+
+it("저장하는 동안에는 Escape로 닫히지 않고, 실패하면 안내를 보고 닫을 수 있다", async () => {
+  vi.spyOn(apiClient, "get").mockResolvedValue(toPage([toItem(1, 3)]));
+  let fail: (error: APIError) => void = () => {};
+  vi.spyOn(apiClient, "patch").mockReturnValue(
+    new Promise((_resolve, reject) => {
+      fail = reject;
+    }),
+  );
+  renderLogs();
+  fireEvent.click(await screen.findByRole("button", { name: /기록 수정$/ }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "저장" }));
+  await within(dialog).findByRole("button", { name: "저장 중…" });
+
+  fireEvent.keyDown(dialog, { key: "Escape" });
+  fail(APIError.network());
+
+  expect(
+    await within(dialog).findByText(/서버에 연결할 수 없습니다/),
+  ).toBeTruthy();
+
+  fireEvent.keyDown(dialog, { key: "Escape" });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});

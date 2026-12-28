@@ -61,7 +61,8 @@ export function DeleteReadingLogDialog({
     <AlertDialog
       open={log !== null}
       onOpenChange={(open) => {
-        if (!open) cancel();
+        // 지우는 중에 닫히면 실패해도 안내를 볼 수 없다.
+        if (!open && !isPending) cancel();
       }}
     >
       <AlertDialogContent>

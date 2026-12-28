@@ -16,6 +16,7 @@ import {
   InputTimepicker,
   Label,
   Textarea,
+  useDialogCloseLock,
 } from "@/shared/ui";
 
 import {
@@ -71,6 +72,9 @@ export function SaveReadingLogForm({
    */
   const isSavingRef = useRef(false);
   const isSaving = isCreating || isUpdating;
+
+  // 저장 중에 창이 닫히면 실패해도 안내를 볼 수 없다.
+  useDialogCloseLock(isSaving);
 
   const save = async (values: SaveReadingLogFormValues) => {
     if (isSavingRef.current) return;

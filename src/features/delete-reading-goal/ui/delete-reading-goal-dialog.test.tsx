@@ -70,3 +70,26 @@ it("삭제를 연달아 눌러도 요청은 한 번이다", async () => {
   await waitFor(() => expect(onDeleted).toHaveBeenCalledTimes(1));
   expect(remove).toHaveBeenCalledTimes(1);
 });
+
+it("삭제하는 동안에는 Escape로 닫히지 않고, 끝나면 닫을 수 있다", async () => {
+  let fail: (error: APIError) => void = () => {};
+  vi.spyOn(apiClient, "delete").mockReturnValue(
+    new Promise((_resolve, reject) => {
+      fail = reject;
+    }),
+  );
+  const onCancel = vi.fn();
+  renderWithClient(
+    <DeleteReadingGoalDialog goal={GOAL} onCancel={onCancel} onDeleted={vi.fn()} />,
+  );
+  fireEvent.click(deleteButton());
+  await screen.findByRole("button", { name: "삭제 중…" });
+
+  fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" });
+  expect(onCancel).not.toHaveBeenCalled();
+
+  fail(APIError.network());
+  expect(await screen.findByText(/서버에 연결할 수 없습니다/)).toBeTruthy();
+  fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" });
+  expect(onCancel).toHaveBeenCalledTimes(1);
+});
