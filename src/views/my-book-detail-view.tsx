@@ -13,6 +13,7 @@ import {
   Section,
   Skeleton,
 } from "@/shared/ui";
+import { MyBookReadingLogs } from "@/widgets/my-book-reading-logs";
 
 interface MyBookDetailViewProps {
   myBookId: number;
@@ -95,6 +96,7 @@ function MyBookDetailContent({ myBook }: { myBook: MyBookDetail }) {
        */}
       <Section title="독서 기록">
         <MyBookRecordTable myBook={myBook} />
+        <MyBookReadingLogs myBook={myBook} />
       </Section>
     </article>
   );
