@@ -171,3 +171,55 @@ describe("SaveReadingLogForm", () => {
     expect(post).not.toHaveBeenCalled();
   });
 });
+
+// react-hook-form의 setFocus는 다음 틱에 포커스를 옮겨서 기다려야 한다.
+describe("다 친 칸에서 다음 칸으로", () => {
+  const press = (input: HTMLElement, ...keys: string[]) => {
+    for (const key of keys) fireEvent.keyDown(input, { key });
+  };
+
+  const typeTime = (label: string, index: number, digits: string) => {
+    const hourInput = screen.getByLabelText(label);
+    fireEvent.focus(hourInput);
+    press(hourInput, ...digits.slice(0, 2));
+    press(screen.getAllByLabelText("분")[index], ...digits.slice(2));
+  };
+
+  it("날짜를 다 치면 시작 시각의 시 칸으로 간다", async () => {
+    renderForm();
+    const dateInput = screen.getByLabelText("날짜");
+
+    // 실행일과 상관없는 지난 날짜
+    fireEvent.change(dateInput, { target: { value: "2026010" } });
+    fireEvent.change(dateInput, { target: { value: "20260102" } });
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByLabelText("시작 시각")),
+    );
+  });
+
+  it("시작 시각을 다 치면 종료 시각의 시 칸으로 간다", async () => {
+    renderForm();
+
+    typeTime("시작 시각", 0, "2130");
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByLabelText("종료 시각")),
+    );
+  });
+
+  it("종료 시각을 다 치면 시작 쪽으로 가고 미리 든 쪽이 선택돼 있다", async () => {
+    renderForm();
+
+    typeTime("종료 시각", 1, "2210");
+
+    const startPage = screen.getByRole<HTMLInputElement>("textbox", {
+      name: "시작 쪽",
+    });
+    await waitFor(() => expect(document.activeElement).toBe(startPage));
+    expect([startPage.selectionStart, startPage.selectionEnd]).toEqual([
+      0,
+      "120".length,
+    ]);
+  });
+});

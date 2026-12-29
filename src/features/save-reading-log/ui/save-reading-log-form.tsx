@@ -59,6 +59,7 @@ export function SaveReadingLogForm({
     control,
     handleSubmit,
     setError,
+    setFocus,
     formState: { errors },
   } = useSaveReadingLogForm({ ...myBook, log });
   const { mutateAsync: createReadingLog, isPending: isCreating } =
@@ -127,6 +128,7 @@ export function SaveReadingLogForm({
               value={field.value ?? undefined}
               onChange={(value) => field.onChange(value ?? null)}
               toDate={new Date()}
+              onComplete={() => setFocus("startTime")}
               error={errors.date?.message}
             />
           )}
@@ -144,6 +146,7 @@ export function SaveReadingLogForm({
                   label="시작 시각"
                   value={field.value}
                   onChange={field.onChange}
+                  onComplete={() => setFocus("endTime")}
                   error={errors.startTime?.message}
                 />
               )}
@@ -158,6 +161,10 @@ export function SaveReadingLogForm({
                   label="종료 시각"
                   value={field.value}
                   onChange={field.onChange}
+                  // 이어 읽던 쪽이 미리 들어 있어, 선택해 두면 그대로 넘기거나 바로 덮어쓸 수 있다.
+                  onComplete={() =>
+                    setFocus("startPage", { shouldSelect: true })
+                  }
                   error={errors.endTime?.message}
                 />
               )}
