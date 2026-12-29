@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** 서버에는 제한이 없다. 문장이 아니라 장 전체를 붙여 넣는 일을 막으려고 화면에서 정했다. */
-const CONTENT_MAX_LENGTH = 1000;
+export const QUOTE_MAX_LENGTH = 1000;
 
 interface SaveQuoteSchemaOptions {
   /** 쪽의 상한. 모르는 책은 `null`이고, 그때는 상한을 두지 않는다. */
@@ -15,8 +15,8 @@ export const createSaveQuoteSchema = ({ totalPage }: SaveQuoteSchemaOptions) =>
       .string()
       .trim()
       .min(1, { message: "문장을 입력해주세요." })
-      .max(CONTENT_MAX_LENGTH, {
-        message: `${CONTENT_MAX_LENGTH.toLocaleString("ko-KR")}자까지 쓸 수 있어요.`,
+      .max(QUOTE_MAX_LENGTH, {
+        message: `${QUOTE_MAX_LENGTH.toLocaleString("ko-KR")}자까지 쓸 수 있어요.`,
       }),
     page: z
       .string()

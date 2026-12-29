@@ -33,6 +33,7 @@
   --color-disabled-foreground: var(--disabled-foreground);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-text: var(--destructive-text);
+  --color-warning-text: var(--warning-text);
   --color-switch-off: var(--switch-off);
   --color-backdrop: var(--backdrop);
   --color-heat-1: var(--heat-1);
@@ -118,6 +119,7 @@
   --destructive: #b84832; /* error. 채움·점 */
   --destructive-foreground: #ffffff;
   --destructive-text: #903e2e; /* on-error-container. 글자는 이 색을 쓴다 */
+  --warning-text: #814d00; /* on-warning-container. 글자 수가 얼마 안 남았을 때 */
 
   --border: #efeae4; /* outline. 구분선 */
   --input: #877f76; /* outline-strong. 컨트롤 테두리 */
@@ -189,6 +191,7 @@
   --destructive: #bc4c31;
   --destructive-foreground: #ffffff;
   --destructive-text: #feac9a;
+  --warning-text: #edba7a;
 
   --border: #2a231c;
   --input: #877f76;

@@ -13,6 +13,7 @@ export * from "./empty-state";
 export * from "./field";
 export * from "./form-input";
 export * from "./form-select";
+export * from "./form-textarea";
 export * from "./input";
 export * from "./input-datepicker";
 export * from "./input-timepicker";

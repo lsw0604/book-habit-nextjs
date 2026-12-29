@@ -563,6 +563,7 @@ radius는 요소 크기에 비례합니다. 카드가 없어서 큰 radius는 �
 | outline / outline-strong | `border-border` / `border-input` |
 | focus | `ring-ring` |
 | error 채움 / error 글자 | `bg-destructive` / `text-destructive-text` |
+| warning 글자 | `text-warning-text` |
 | disabled / on-disabled | `bg-disabled` / `text-disabled-foreground` |
 | heat 1~4 | `bg-heat-1` ~ `bg-heat-4` |
 
@@ -575,6 +576,7 @@ radius는 요소 크기에 비례합니다. 카드가 없어서 큰 radius는 �
 
 - **터치 기기에서는 버튼이 44px**다(`pointer-coarse:`). 마우스에서는 원본의 32·40px이다.
 - **입력칸 글씨는 좁은 화면에서 16px**다. iOS Safari는 그보다 작은 입력칸을 누르면 화면을 확대한다.
+- **Textarea의 글씨는 16px**다. 인용구를 쓰는 칸은 17px / 600이다. 쓰는 동안 보이는 글씨가 상세에서 다시 읽을 글씨와 같다.
 - **페이지 제목은 좁은 화면에서 28px**(상세의 책 제목은 24px)다.
 - **레일은 화면 폭이 아니라 놓인 자리의 폭**(860px)으로 접는다(`DetailLayout`). 사이드바를 뺀 자리라 화면 폭으로는 약 1100px이다.
 - **여러 구역 가운데 하나만 비었을 때**는 그림 칸 없이 한두 줄로 쓴다(`EmptyState`의 `compact`).
@@ -582,9 +584,9 @@ radius는 요소 크기에 비례합니다. 카드가 없어서 큰 radius는 �
 
 ## 아직 없는 것
 
-토스트와 되돌리기, 다크 모드 전환, 배너, 글자 수 경고(90%), 날짜 확인 문장, 사이드바의 "읽는 중" 바로가기와
-동기화 상태, 피드와 별점 입력, 일부 선택 체크박스. 만들 때는 위 본문을 따른다. 경고(warning)와 성공(success)
-색은 쓰는 화면이 아직 없어 CSS 변수로 옮기지 않았다. 처음 쓰는 화면을 만들 때 추가한다.
+토스트와 되돌리기, 다크 모드 전환, 배너, 날짜 확인 문장, 사이드바의 "읽는 중" 바로가기와
+동기화 상태, 피드와 별점 입력, 일부 선택 체크박스. 만들 때는 위 본문을 따른다. 경고(warning)의 점·면 색과
+성공(success) 색은 쓰는 화면이 아직 없어 CSS 변수로 옮기지 않았다. 처음 쓰는 화면을 만들 때 추가한다.
 
 ## 이 저장소의 규칙
 
@@ -597,6 +599,8 @@ radius는 요소 크기에 비례합니다. 카드가 없어서 큰 radius는 �
   화면에는 YES24 출처가 꼭 있어야 해서 책 정보 표를 따로 쓰지 않는다.
 - **복합 입력**(`InputDatepicker`·`InputTimepicker`)은 `inputShellClassName`을 쓰고 `Input`과 늘 같이 바꾼다. 안쪽
   아이콘 버튼은 `-my-1.5`로 줄 높이 안에 눕힌다. 슬롯에 넣는 버튼은 `InputIconButton`이다.
+- **긴 글 입력**은 `FormTextarea`를 쓴다. `limit`을 넘겨도 자르지 않고 얼마나 줄일지 알린다. 브라우저의 `maxLength`는
+  붙여넣은 글을 말없이 자르므로 쓰지 않는다.
 - **달력의 날짜 버튼에는 `text-inherit`** 이 있어야 한다. `ghost` 버튼의 글자색이 주말·다른 달의 색을 가린다.
 - **창**: 껍데기는 `modal-shell.ts`를 함께 쓴다. 좁은 화면에서는 바텀 시트가 되고, 이 분기는 JS가 아니라 `sm:`으로 한다.
   입력 폼을 담은 창은 `disablePointerDismissal`로 바깥 클릭을 막는다. **저장·삭제 중에는 ESC로도 닫히지 않는다**

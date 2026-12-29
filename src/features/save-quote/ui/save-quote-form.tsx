@@ -11,13 +11,12 @@ import {
   FieldError,
   FieldGroup,
   FormInput,
-  Label,
-  Textarea,
+  FormTextarea,
   useDialogCloseLock,
 } from "@/shared/ui";
 
 import { useCreateQuote, useSaveQuoteForm, useUpdateQuote } from "../hooks";
-import type { SaveQuoteFormValues } from "../model";
+import { QUOTE_MAX_LENGTH, type SaveQuoteFormValues } from "../model";
 
 interface SaveQuoteFormProps {
   myBook: { id: number; currentPage: number; totalPage: number | null };
@@ -87,23 +86,16 @@ export function SaveQuoteForm({
           name="content"
           control={control}
           render={({ field }) => (
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="quote-content">문장</Label>
-              <Textarea
-                id="quote-content"
-                className="min-h-28"
-                aria-invalid={!!errors.content}
-                aria-describedby={
-                  errors.content ? "quote-content-error" : undefined
-                }
-                {...field}
-              />
-              {errors.content && (
-                <FieldError id="quote-content-error">
-                  {errors.content.message}
-                </FieldError>
-              )}
-            </div>
+            <FormTextarea
+              id="quote-content"
+              label="문장"
+              limit={QUOTE_MAX_LENGTH}
+              error={errors.content?.message}
+              // 상세의 인용구와 같은 글씨다. 옮겨 적는 동안 다시 읽을 모습이 보인다. 크기를 바꾸면
+              // 기본 줄 간격이 지워지므로 함께 적는다.
+              textareaClassName="text-[1.0625rem] leading-[1.6] font-semibold placeholder:font-normal"
+              {...field}
+            />
           )}
         />
 

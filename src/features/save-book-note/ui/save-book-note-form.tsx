@@ -30,10 +30,9 @@ import {
   FieldError,
   FieldGroup,
   FormSelect,
-  Label,
+  FormTextarea,
   QueryState,
   Skeleton,
-  Textarea,
 } from "@/shared/ui";
 
 import { useSaveBookNote, useSaveBookNoteForm } from "../hooks";
@@ -216,9 +215,8 @@ function SaveBookNoteFields({
           </div>
 
           {template?.sections.map((section) => {
-            const { key, label, prompt, placeholder } = section;
+            const { key, label, prompt, placeholder, maxLength } = section;
             const id = `book-note-${key}`;
-            const errorMessage = errors.contents?.[key]?.message;
 
             return (
               <Controller
@@ -226,10 +224,15 @@ function SaveBookNoteFields({
                 name={`contents.${key}`}
                 control={control}
                 render={({ field }) => (
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <Label htmlFor={id}>{label}</Label>
-                      {materials.length > 0 ? (
+                  <FormTextarea
+                    id={id}
+                    label={label}
+                    hint={prompt}
+                    limit={maxLength}
+                    placeholder={placeholder}
+                    error={errors.contents?.[key]?.message}
+                    labelAction={
+                      materials.length > 0 ? (
                         <Button
                           type="button"
                           variant="ghost"
@@ -249,30 +252,10 @@ function SaveBookNoteFields({
                           <ImportIcon />
                           가져오기
                         </Button>
-                      ) : null}
-                    </div>
-                    <p
-                      id={`${id}-prompt`}
-                      className="text-sm leading-normal text-muted-foreground"
-                    >
-                      {prompt}
-                    </p>
-                    <Textarea
-                      id={id}
-                      className="min-h-28"
-                      placeholder={placeholder}
-                      aria-invalid={!!errorMessage}
-                      aria-describedby={
-                        errorMessage
-                          ? `${id}-prompt ${id}-error`
-                          : `${id}-prompt`
-                      }
-                      {...field}
-                    />
-                    {errorMessage && (
-                      <FieldError id={`${id}-error`}>{errorMessage}</FieldError>
-                    )}
-                  </div>
+                      ) : null
+                    }
+                    {...field}
+                  />
                 )}
               />
             );
