@@ -5,9 +5,12 @@ import { useFormWithSchema } from "@/shared/hooks";
 import {
   createReadingGoalSchema,
   getDefaultCreateReadingGoal,
+  type CreateReadingGoalFormInput,
 } from "../model";
 
-export const useCreateReadingGoalForm = () =>
+export const useCreateReadingGoalForm = (
+  initialValue: Partial<CreateReadingGoalFormInput> = {},
+) =>
   useFormWithSchema(createReadingGoalSchema, {
-    defaultValues: getDefaultCreateReadingGoal(),
+    defaultValues: { ...getDefaultCreateReadingGoal(), ...initialValue },
   });
