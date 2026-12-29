@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import type { ReadingLogSummary } from "@/entities/reading-log";
 
-import { getEditReadingLogInput, getNewReadingLogInput } from "./to-form-input";
+import {
+  describeStartPage,
+  getEditReadingLogInput,
+  getNewReadingLogInput,
+} from "./to-form-input";
 
 const TODAY = new Date(2026, 0, 10);
 
@@ -53,4 +57,31 @@ it("수정할 때는 기존 기록으로 채운다", () => {
     endPage: "30",
     memo: "",
   });
+});
+
+describe("새 기록의 시작 쪽 설명", () => {
+  it.each([
+    {
+      currentPage: 120,
+      totalPage: 300,
+      expected: "읽던 쪽에서 이어서 시작해요",
+    },
+    {
+      currentPage: 120,
+      totalPage: null,
+      expected: "읽던 쪽에서 이어서 시작해요",
+    },
+    {
+      currentPage: 300,
+      totalPage: 300,
+      expected: "다 읽은 책이라 처음부터 시작해요",
+    },
+    { currentPage: 0, totalPage: 300, expected: null },
+    { currentPage: 0, totalPage: null, expected: null },
+  ])(
+    "현재 $currentPage, 전체 $totalPage → $expected",
+    ({ currentPage, totalPage, expected }) => {
+      expect(describeStartPage({ currentPage, totalPage })).toBe(expected);
+    },
+  );
 });

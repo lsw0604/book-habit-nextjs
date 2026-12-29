@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { Controller, useWatch, type Control } from "react-hook-form";
 
 import type { ReadingLogSummary } from "@/entities/reading-log";
@@ -11,6 +11,8 @@ import {
   DialogFooter,
   FieldError,
   FieldGroup,
+  FieldLegend,
+  FieldSet,
   FormInput,
   FormTextarea,
   InputDatepicker,
@@ -25,6 +27,7 @@ import {
 } from "../hooks";
 import {
   describeReadingPages,
+  describeStartPage,
   resolveReadingPeriod,
   toCreateReadingLogRequest,
   toUpdateReadingLogRequest,
@@ -135,7 +138,11 @@ export function SaveReadingLogForm({
           )}
         />
 
-        <div className="flex flex-col gap-2">
+        <PairedFields
+          id="reading-log-time"
+          legend="읽은 시간"
+          description="자정을 넘기면 다음 날로 계산해요"
+        >
           <div className="grid grid-cols-2 gap-4">
             <Controller
               name="startTime"
@@ -172,9 +179,14 @@ export function SaveReadingLogForm({
             />
           </div>
           <ReadingPeriodPreview control={control} />
-        </div>
+        </PairedFields>
 
-        <div className="flex flex-col gap-2">
+        <PairedFields
+          id="reading-log-pages"
+          legend="읽은 쪽"
+          // 수정할 때 시작 쪽은 그 기록에 적었던 값이라 설명할 것이 없다.
+          description={log ? null : describeStartPage(myBook)}
+        >
           <div className="grid grid-cols-2 gap-4">
             <Controller
               name="startPage"
@@ -216,7 +228,7 @@ export function SaveReadingLogForm({
             />
           </div>
           <ReadingPagesPreview control={control} totalPage={myBook.totalPage} />
-        </div>
+        </PairedFields>
 
         <Controller
           name="memo"
@@ -225,6 +237,7 @@ export function SaveReadingLogForm({
             <FormTextarea
               id="reading-log-memo"
               label="메모"
+              optional
               limit={MEMO_MAX_LENGTH}
               error={errors.memo?.message}
               {...field}
@@ -253,6 +266,43 @@ export function SaveReadingLogForm({
         </DialogFooter>
       </FieldGroup>
     </form>
+  );
+}
+
+/**
+ * 나란히 놓인 두 칸을 묶는다. 설명은 두 칸 위에 한 번만 둔다. 한쪽 라벨 밑에 두면 그 칸만
+ * 내려가 두 입력칸의 높이가 어긋난다.
+ */
+function PairedFields({
+  id,
+  legend,
+  description,
+  children,
+}: {
+  id: string;
+  legend: string;
+  description: string | null;
+  children: ReactNode;
+}) {
+  const descriptionId = description ? `${id}-description` : undefined;
+
+  /*
+   * 간격은 gap이 아니라 margin으로 준다. fieldset의 legend는 flex 항목으로 놓이지 않아 gap이
+   * 걸리지 않는다. fieldset의 기본 min-inline-size(min-content)는 좁은 창에서 줄어들지 않게 막아 푼다.
+   */
+  return (
+    <FieldSet className="min-w-0 gap-0" aria-describedby={descriptionId}>
+      <FieldLegend className="mb-1">{legend}</FieldLegend>
+      {description ? (
+        <p
+          id={descriptionId}
+          className="text-sm leading-normal text-muted-foreground"
+        >
+          {description}
+        </p>
+      ) : null}
+      <div className="mt-3 flex flex-col gap-2">{children}</div>
+    </FieldSet>
   );
 }
 

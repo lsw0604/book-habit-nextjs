@@ -172,6 +172,41 @@ describe("SaveReadingLogForm", () => {
   });
 });
 
+describe("묶음 제목과 설명", () => {
+  it("시각과 쪽을 묶고, 묶음마다 설명을 붙인다", () => {
+    renderForm();
+
+    const time = screen.getByRole("group", { name: "읽은 시간" });
+    const pages = screen.getByRole("group", { name: "읽은 쪽" });
+    expect(time.getAttribute("aria-describedby")).toBeTruthy();
+    expect(
+      document.getElementById(time.getAttribute("aria-describedby")!)
+        ?.textContent,
+    ).toBe("자정을 넘기면 다음 날로 계산해요");
+    expect(
+      document.getElementById(pages.getAttribute("aria-describedby")!)
+        ?.textContent,
+    ).toBe("읽던 쪽에서 이어서 시작해요");
+  });
+
+  it("수정할 때는 시작 쪽 설명을 보이지 않는다", () => {
+    renderForm(LOG);
+
+    expect(screen.queryByText("읽던 쪽에서 이어서 시작해요")).toBeNull();
+    expect(
+      screen
+        .getByRole("group", { name: "읽은 쪽" })
+        .hasAttribute("aria-describedby"),
+    ).toBe(false);
+  });
+
+  it("메모는 선택 항목으로 표시한다", () => {
+    renderForm();
+
+    expect(screen.getByRole("textbox", { name: "메모 선택" })).toBeTruthy();
+  });
+});
+
 describe("쪽 미리보기", () => {
   it("종료 쪽을 넣으면 읽은 쪽수와 끝난 지점을 보인다", async () => {
     renderForm();
