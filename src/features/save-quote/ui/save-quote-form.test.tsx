@@ -26,7 +26,7 @@ const renderForm = ({
 };
 
 const contentInput = () => screen.getByLabelText<HTMLTextAreaElement>("문장");
-const pageInput = () => screen.getByLabelText<HTMLInputElement>("쪽");
+const pageInput = () => screen.getByLabelText<HTMLInputElement>("쪽 번호");
 const saveButton = () => screen.getByRole("button", { name: "저장" });
 
 it("읽던 쪽에서 시작하고, 앞뒤 공백을 지워 보낸다", async () => {

@@ -103,8 +103,14 @@ export function SaveQuoteForm({
           render={({ field }) => (
             <FormInput
               id="quote-page"
-              label="쪽"
+              label="쪽 번호"
               inputMode="numeric"
+              rightSlot={
+                <span className="text-sm" aria-hidden="true">
+                  쪽
+                </span>
+              }
+              inputClassName="text-right tabular-nums"
               error={errors.page?.message}
               {...field}
             />
