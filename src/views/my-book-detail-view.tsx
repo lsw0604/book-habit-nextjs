@@ -16,6 +16,7 @@ import {
 } from "@/entities/my-book";
 import { useFetchQuotes } from "@/entities/quote";
 import { useFetchReadingLogsInRange } from "@/entities/reading-log";
+import { RateMyBook } from "@/features/update-my-book";
 import {
   DescriptionList,
   DetailLayout,
@@ -101,6 +102,7 @@ function MyBookDetailContent({ myBook }: { myBook: MyBookDetail }) {
           <Breadcrumb title={book.title} />
           <BookOverview book={book}>
             <MyBookProgress myBook={myBook} />
+            <RateMyBook myBook={myBook} />
           </BookOverview>
         </div>
 
@@ -135,12 +137,6 @@ function MyBookProgress({ myBook }: { myBook: MyBookDetail }) {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] leading-normal text-foreground-variant tabular-nums">
         <MyBookStatusBadge status={myBook.status} />
-        {myBook.rating > 0 ? (
-          <span>
-            ★ {myBook.rating.toFixed(1)}
-            <span className="sr-only"> 점 (5점 만점)</span>
-          </span>
-        ) : null}
         {myBook.readCount > 1 ? <span>{myBook.readCount}회 완독</span> : null}
         <span>
           {myBook.pageProgressLabel}
