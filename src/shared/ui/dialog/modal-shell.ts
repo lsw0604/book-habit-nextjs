@@ -45,9 +45,14 @@ export const modalHeaderClassName = "flex flex-col gap-1";
  *
  * 구분선은 가려진 내용이 있는 쪽에만 그린다. 늘 그리면 짧은 창에도 쓸모없는 선이
  * 생긴다. 색만 바꾸므로 선이 생겨도 내용이 1px 밀리지 않는다.
+ *
+ * `relative`가 있어야 안쪽의 `absolute` 요소(`sr-only` 등)가 이 칸에서 잘린다. 없으면
+ * 그 요소의 기준이 창 본체가 되어, 스크롤로 가려진 아래쪽에 있을 때 본체까지 넘치게
+ * 하고 창 전체에 스크롤이 하나 더 생긴다(검증 오류로 내용이 늘어난 독서 기록 창).
  */
 export const modalBodyClassName = [
   // Tailwind는 소스에 그대로 적힌 이름만 CSS로 만든다. 접두사를 코드로 붙이지 않는다.
+  "in-data-[slot=dialog-content]:relative",
   "in-data-[slot=dialog-content]:-mx-6 in-data-[slot=dialog-content]:min-h-0",
   "in-data-[slot=dialog-content]:overflow-y-auto in-data-[slot=dialog-content]:overscroll-contain",
   "in-data-[slot=dialog-content]:px-6 in-data-[slot=dialog-content]:py-1",
