@@ -44,7 +44,6 @@ function FooterSlotStory() {
             type="button"
             variant="ghost"
             size="sm"
-            className="-my-1.5 -ml-3 pointer-coarse:-my-2.5"
             onClick={() => setValue((text) => `${text.trimEnd()}\n"${QUOTE}"`)}
           >
             <ImportIcon />
@@ -162,7 +161,8 @@ export const TEXTAREA_DOCS: ComponentDoc[] = [
         name: "footerSlot",
         type: "ReactNode",
         defaultValue: "—",
-        description: "글 아래 왼쪽 자리. 이 칸에 무언가를 하는 버튼을 둡니다.",
+        description:
+          "글 아래 왼쪽 자리. 이 칸에 무언가를 하는 sm 버튼을 둡니다. 여백은 부품이 맞춥니다.",
       },
       {
         name: "className / textareaClassName",

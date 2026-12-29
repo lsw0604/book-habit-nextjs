@@ -29,7 +29,7 @@ type TextareaProps = Omit<
   "className" | "maxLength" | "value"
 > &
   VariantProps<typeof textareaVariants> & {
-    /** 글 아래 왼쪽 자리. 이 칸에 무언가를 하는 버튼을 둔다. */
+    /** 글 아래 왼쪽 자리. 이 칸에 무언가를 하는 `sm` 버튼을 둔다. 여백은 여기서 맞춘다. */
     footerSlot?: ReactNode;
     /** 테두리가 있는 바깥 상자용. textarea 자체는 `textareaClassName`을 쓴다. */
     className?: string;
@@ -126,6 +126,10 @@ function Textarea({
           data-slot="textarea-footer"
           className={cn(
             "flex min-h-5 flex-wrap items-center justify-between gap-x-4 gap-y-1",
+            // 아이콘은 글과 같은 줄에서 시작하고, 마우스를 올렸을 때 보이는 버튼의 면은 테두리에서
+            // 왼쪽과 아래가 같은 간격(5px)으로 떨어진다. 터치 기기에서는 버튼이 44px로 커져 아래가
+            // 좁아지지만 그 면이 보이지 않는다. 위아래 음수 마진은 버튼을 한 줄 높이 안에 눕힌다.
+            "[&>button]:-my-1.5 [&>button]:-ml-2 [&>button]:px-2 pointer-coarse:[&>button]:-my-2.5",
             disabled ? "cursor-not-allowed" : "cursor-text",
           )}
           onPointerDown={disabled ? undefined : focusTextarea}
