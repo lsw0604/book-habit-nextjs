@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 
 import { MY_BOOK_STATUS, type MyBookDetail } from "@/entities/my-book";
@@ -12,6 +12,9 @@ import {
 } from "@/shared/ui";
 
 import { useUpdateMyBook } from "../hooks";
+
+/** 더블클릭으로 보는 간격(ms). 운영체제의 기본값과 같다. */
+const DOUBLE_CLICK_MS = 500;
 
 /**
  * 완독과 내 별점. 별을 고르면 바로 저장한다.
@@ -25,6 +28,7 @@ export function RateMyBook({ myBook }: { myBook: MyBookDetail }) {
   const [isOpen, setIsOpen] = useState(false);
   const ratingRef = useRef<RatingInputHandle>(null);
   const openButtonRef = useRef<HTMLButtonElement>(null);
+  const openedAtRef = useRef(0);
 
   const isRead = myBook.status === MY_BOOK_STATUS.READ;
   // 실패하면 상태만 되돌아와 별이 다시 열리게, 저장된 뒤에만 끈다. `onSuccess`에서 끄면 완독이
@@ -35,7 +39,10 @@ export function RateMyBook({ myBook }: { myBook: MyBookDetail }) {
   const hasRating = myBook.rating > 0;
 
   // 포커스는 여기서 바로 옮긴다. effect로 옮기면 실패해서 별이 다시 열릴 때도 빼앗는다.
-  const open = () => {
+  const open = (event: MouseEvent) => {
+    openedAtRef.current = event.timeStamp;
+    // 별점을 고치다 난 오류가 남아 있으면 완독에 실패한 것처럼 보인다.
+    if (!isPending) reset();
     flushSync(() => setIsOpen(true));
     ratingRef.current?.focus();
   };
@@ -58,6 +65,17 @@ export function RateMyBook({ myBook }: { myBook: MyBookDetail }) {
   return (
     <div
       className="flex flex-col gap-1"
+      // 별은 누른 버튼 자리에 열린다. 더블클릭이나 길게 누른 Enter가 그 별에 이어지면 고르지
+      // 않은 별점으로 완독되고, 늘어난 완독 횟수는 되돌릴 수 없다. 키보드 클릭은 detail이 0이다.
+      onClickCapture={(event) => {
+        const sinceOpened = event.timeStamp - openedAtRef.current;
+        if (isAsking && event.detail > 0 && sinceOpened < DOUBLE_CLICK_MS) {
+          event.stopPropagation();
+        }
+      }}
+      onKeyDownCapture={(event) => {
+        if (event.key === "Enter" && event.repeat) event.preventDefault();
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && isAsking && !isPending) close();
       }}
@@ -88,7 +106,7 @@ export function RateMyBook({ myBook }: { myBook: MyBookDetail }) {
             onClick={() => {
               if (isPending) return;
               // 저장하면 이 버튼이 사라진다. 포커스가 문서 처음으로 튀지 않게 먼저 옮긴다.
-              ratingRef.current?.focus();
+              ratingRef.current?.focus(myBook.rating || 1);
               finish();
             }}
           >

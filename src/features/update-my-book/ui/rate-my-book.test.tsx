@@ -1,4 +1,9 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  createEvent,
+  fireEvent,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -55,9 +60,16 @@ const renderRating = async (myBook: Partial<MyBookDetailDTO> = {}) => {
 const star = (count: number) =>
   screen.getByRole("radio", { name: new RegExp(`^별 ${count}개`) });
 
-const button = (name: string) => screen.getByRole("button", { name });
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const spyOnPatch = (saved: Partial<MyBookDetailDTO> = {}) =>
   vi.spyOn(apiClient, "patch").mockResolvedValue({ ...MY_BOOK, ...saved });
+
+/** 마우스나 손가락으로 누른다. 키보드로 누르면 `detail`이 0이다. */
+const pointerClick = (element: HTMLElement, timeStamp: number) => {
+  const event = createEvent.click(element, { detail: 1 });
+  Object.defineProperty(event, "timeStamp", { value: timeStamp });
+  fireEvent(element, event);
+};
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -123,10 +135,11 @@ it.each(["WANT_TO_READ", "CURRENTLY_READING"] as const)(
 );
 
 it("별점 없이 완독하면 상태만 보내고, 나중에 매길 별을 남긴다", async () => {
-  await renderRating({ status: "CURRENTLY_READING" });
+  const { client } = await renderRating({ status: "CURRENTLY_READING" });
   const patch = spyOnPatch({ status: "READ" });
 
   fireEvent.click(button("다 읽었어요"));
+  button("별점 없이 완독").focus();
   fireEvent.click(button("별점 없이 완독"));
 
   await waitFor(() =>
@@ -134,6 +147,43 @@ it("별점 없이 완독하면 상태만 보내고, 나중에 매길 별을 남�
   );
   expect(screen.queryByRole("button", { name: "취소" })).toBeNull();
   expect(document.activeElement).toBe(star(1));
+
+  // 다시 읽기 시작해도, 전에 열었던 별이 저절로 열리지 않는다.
+  await client.invalidateQueries();
+  expect(
+    await screen.findByRole("button", { name: "다 읽었어요" }),
+  ).toBeTruthy();
+  expect(screen.queryByRole("radiogroup")).toBeNull();
+});
+
+it.each([0, 4])(
+  "별점 %i: 더블클릭의 두 번째 클릭으로는 완독하지 않는다",
+  async (rating) => {
+    await renderRating({ status: "CURRENTLY_READING", rating });
+    const patch = spyOnPatch({ status: "READ", rating: 2 });
+
+    pointerClick(button("다 읽었어요"), 1000);
+    pointerClick(star(2), 1200);
+    pointerClick(button(/완독$/), 1200);
+    // 막히지 않았다면 여기서 먼저 간 요청이 드러난다.
+    pointerClick(star(2), 1600);
+
+    await waitFor(() =>
+      expect(patch.mock.calls).toEqual([
+        ["/api/my-book/7", { status: "READ", rating: 2 }],
+      ]),
+    );
+  },
+);
+
+it("Enter를 누르고 있어도 열린 별이 이어서 눌리지 않는다", async () => {
+  await renderRating({ status: "CURRENTLY_READING" });
+  fireEvent.click(button("다 읽었어요"));
+
+  expect(fireEvent.keyDown(star(1), { key: "Enter", repeat: true })).toBe(
+    false,
+  );
+  expect(fireEvent.keyDown(star(1), { key: "Enter" })).toBe(true);
 });
 
 it.each([
@@ -153,10 +203,20 @@ it.each([
 
 it("완독을 저장하지 못하면 별이 열린 채 이유를 보이고, 취소하면 이유도 사라진다", async () => {
   await renderRating({ status: "CURRENTLY_READING" });
-  vi.spyOn(apiClient, "patch").mockRejectedValue(APIError.network());
+  let fail = () => {};
+  vi.spyOn(apiClient, "patch").mockReturnValue(
+    new Promise((_, reject) => {
+      fail = () => reject(APIError.network());
+    }),
+  );
 
   fireEvent.click(button("다 읽었어요"));
   fireEvent.click(star(5));
+  // 응답을 기다리는 동안에는 완독으로 보인다. 그 뒤에 실패해도 별이 열려 있어야 한다.
+  await waitFor(() =>
+    expect(star(5).getAttribute("aria-checked")).toBe("true"),
+  );
+  fail();
 
   expect(await screen.findByText(/서버에 연결할 수 없습니다/)).toBeTruthy();
   expect(star(5).getAttribute("aria-checked")).toBe("false");
@@ -212,6 +272,20 @@ describe("다시 읽는 책", () => {
       ]),
     );
     expect(star(4).getAttribute("aria-checked")).toBe("true");
+    expect(document.activeElement).toBe(star(4));
+  });
+
+  it("별점을 고치지 못한 뒤 별을 열면 예전 오류를 지운다", async () => {
+    await renderRating(REREADING);
+    vi.spyOn(apiClient, "patch").mockRejectedValue(APIError.network());
+    fireEvent.click(star(5));
+    await screen.findByText(/서버에 연결할 수 없습니다/);
+
+    fireEvent.click(button("다 읽었어요"));
+
+    await waitFor(() =>
+      expect(screen.queryByText(/서버에 연결할 수 없습니다/)).toBeNull(),
+    );
   });
 });
 
