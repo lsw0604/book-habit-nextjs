@@ -91,9 +91,7 @@ export function SaveQuoteForm({
               label="문장"
               limit={QUOTE_MAX_LENGTH}
               error={errors.content?.message}
-              // 상세의 인용구와 같은 글씨다. 옮겨 적는 동안 다시 읽을 모습이 보인다. 크기를 바꾸면
-              // 기본 줄 간격이 지워지므로 함께 적는다.
-              textareaClassName="text-[1.0625rem] leading-[1.6] font-semibold placeholder:font-normal"
+              variant="quote"
               {...field}
             />
           )}

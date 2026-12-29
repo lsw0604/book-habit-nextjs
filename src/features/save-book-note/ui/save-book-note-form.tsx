@@ -231,13 +231,13 @@ function SaveBookNoteFields({
                     limit={maxLength}
                     placeholder={placeholder}
                     error={errors.contents?.[key]?.message}
-                    labelAction={
+                    footerSlot={
                       materials.length > 0 ? (
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="-my-3 -mr-3"
+                          className="-my-1.5 -ml-3 pointer-coarse:-my-2.5"
                           aria-label={`${label}에 가져오기`}
                           disabled={isSaving}
                           onClick={() =>

@@ -599,8 +599,9 @@ radius는 요소 크기에 비례합니다. 카드가 없어서 큰 radius는 �
   화면에는 YES24 출처가 꼭 있어야 해서 책 정보 표를 따로 쓰지 않는다.
 - **복합 입력**(`InputDatepicker`·`InputTimepicker`)은 `inputShellClassName`을 쓰고 `Input`과 늘 같이 바꾼다. 안쪽
   아이콘 버튼은 `-my-1.5`로 줄 높이 안에 눕힌다. 슬롯에 넣는 버튼은 `InputIconButton`이다.
-- **긴 글 입력**은 `FormTextarea`를 쓴다. `limit`을 넘겨도 자르지 않고 얼마나 줄일지 알린다. 브라우저의 `maxLength`는
-  붙여넣은 글을 말없이 자르므로 쓰지 않는다.
+- **긴 글 입력**은 `Textarea`(글씨와 높이) → `TextareaBase`(글자 수와 안쪽 버튼을 한 테두리에) → `FormTextarea`(라벨과
+  오류) 세 층이다. 글씨는 클래스가 아니라 `variant`로 고른다. 브라우저의 `maxLength`는 붙여넣은 글을 말없이 자르므로
+  쓰지 않고 `limit`을 준다.
 - **달력의 날짜 버튼에는 `text-inherit`** 이 있어야 한다. `ghost` 버튼의 글자색이 주말·다른 달의 색을 가린다.
 - **창**: 껍데기는 `modal-shell.ts`를 함께 쓴다. 좁은 화면에서는 바텀 시트가 되고, 이 분기는 JS가 아니라 `sm:`으로 한다.
   입력 폼을 담은 창은 `disablePointerDismissal`로 바깥 클릭을 막는다. **저장·삭제 중에는 ESC로도 닫히지 않는다**

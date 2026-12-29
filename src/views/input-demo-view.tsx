@@ -12,6 +12,7 @@ import {
   type DemoPage,
 } from "./demo-storybook";
 import { RECIPE_PAGES } from "./input-demo-recipes";
+import { TEXTAREA_DOCS } from "./textarea-demo-docs";
 import {
   Calendar,
   FormInput,
@@ -824,6 +825,7 @@ const DOCS: ComponentDoc[] = [
     ],
     screens: [],
   },
+  ...TEXTAREA_DOCS,
   {
     id: "alignment",
     group: "조합",
