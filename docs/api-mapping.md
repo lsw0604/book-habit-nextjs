@@ -29,7 +29,7 @@
 | POST | `/api/auth/login` | 1 | **`features/login`** |
 | GET | `/api/auth/kakao` | — | **`features/login`** — `<a>` 링크만(아래 예외 참조) |
 | GET | `/api/auth/kakao/callback` | — | FE에서 호출하지 않음(아래 예외 참조) |
-| POST | `/api/auth/logout` | 1 | `features/logout` |
+| POST | `/api/auth/logout` | 1 | **`features/logout`** |
 | POST | `/api/auth/refresh` | 1 | **`shared/api`** (아래 예외 참조) |
 | GET | `/api/auth/me` | 2 | **`entities/user`** |
 
