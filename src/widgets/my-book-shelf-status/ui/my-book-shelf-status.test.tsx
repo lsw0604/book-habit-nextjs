@@ -7,8 +7,10 @@ import {
 } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
+import type { BookNoteDTO } from "@/entities/book-note";
 import type { MyBookDetailDTO } from "@/entities/my-book";
 import type { MyBookTagDTO } from "@/entities/my-book-tag";
+import type { QuoteDTO } from "@/entities/quote";
 import { userQueryKeys, type AccessDTO } from "@/entities/user";
 import { APIError, apiClient } from "@/shared/api";
 import { renderWithClient } from "@test/render-hook-with-client";
@@ -73,20 +75,23 @@ interface RemovalSetup {
   readingLog: number;
   /** 태그 조회의 결과. 끝나지 않거나 실패하는 요청도 넣을 수 있다. */
   tags?: () => Promise<MyBookTagDTO[]>;
+  quotes?: () => Promise<QuoteDTO[]>;
+  note?: () => Promise<BookNoteDTO | null>;
 }
 
 /** 지금 상태를 다시 눌러 서재에서 빼기를 시작한다. */
 const startRemoving = async ({
   readingLog,
   tags = async () => [],
+  quotes = async () => [],
+  note = async () => null,
 }: RemovalSetup) => {
-  const get = vi
-    .spyOn(apiClient, "get")
-    .mockImplementation((url) =>
-      url === "/api/my-book-tag"
-        ? (tags() as never)
-        : (Promise.resolve(toMyBook(readingLog)) as never),
-    );
+  const get = vi.spyOn(apiClient, "get").mockImplementation((url) => {
+    if (url === "/api/my-book-tag") return tags() as never;
+    if (url === "/api/quote") return quotes() as never;
+    if (url === "/api/book-note/by-my-book/7") return note() as never;
+    return Promise.resolve(toMyBook(readingLog)) as never;
+  });
   const { client } = renderWithClient(
     <MyBookShelfStatus isbn="9788996991342" />,
   );
@@ -175,5 +180,41 @@ it.each([
 
   const dialog = await screen.findByRole("alertdialog");
   expect(within(dialog).getByText(/^붙인 태그도 함께 삭제됩니다/)).toBeTruthy();
+  expect(remove).not.toHaveBeenCalled();
+});
+
+const QUOTE: QuoteDTO = {
+  id: 1,
+  myBookId: 7,
+  page: 42,
+  content: "문장",
+  createdAt: "2026-01-03T05:00:00.000Z",
+};
+
+const NOTE = { myBookId: 7, template: "FREE", sections: [] } as unknown;
+
+it.each<[string, Partial<RemovalSetup>, RegExp]>([
+  ["인용구만 있는", { quotes: async () => [QUOTE] }, /^인용구 1개도 함께/],
+  [
+    "노트만 있는",
+    { note: async () => NOTE as BookNoteDTO },
+    /^독서 노트도 함께/,
+  ],
+  [
+    "인용구를 불러오지 못한",
+    { quotes: () => Promise.reject(APIError.network()) },
+    /^남긴 인용구도 함께/,
+  ],
+  [
+    "노트를 불러오지 못한",
+    { note: () => Promise.reject(APIError.network()) },
+    /^독서 노트도 함께/,
+  ],
+])("%s 책도 바로 빼지 않고 확인한다", async (_case, setup, text) => {
+  const remove = vi.spyOn(apiClient, "delete").mockResolvedValue(undefined);
+  await startRemoving({ readingLog: 0, ...setup });
+
+  const dialog = await screen.findByRole("alertdialog");
+  expect(within(dialog).getByText(text)).toBeTruthy();
   expect(remove).not.toHaveBeenCalled();
 });

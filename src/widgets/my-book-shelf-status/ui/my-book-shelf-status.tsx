@@ -9,13 +9,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 
+import { useFetchBookNote } from "@/entities/book-note";
 import { useFetchMyBookByIsbn, type MyBookDetail } from "@/entities/my-book";
 import { useFetchMyBookTags } from "@/entities/my-book-tag";
+import { useFetchQuotes } from "@/entities/quote";
 import { useCachedSession } from "@/entities/user";
 import { AddMyBookActions } from "@/features/add-my-book";
 import {
   DeleteMyBookDialog,
   getMyBookDeletionLoss,
+  type MyBookExtras,
   useDeleteMyBook,
 } from "@/features/delete-my-book";
 import { UpdateMyBookActions } from "@/features/update-my-book";
@@ -117,9 +120,17 @@ function ShelfStatusForMember({ isbn }: MyBookShelfStatusProps) {
     isError,
     refetch,
   } = useFetchMyBookByIsbn(isbn);
-  // 뺄 때 함께 사라질 태그 수를 알리려고 미리 받아 둔다. 서재에 없으면 NaN이라 조회하지 않는다.
-  const { data: tags } = useFetchMyBookTags(myBook?.id ?? NaN);
-  const tagCount = tags?.length;
+  // 뺄 때 함께 사라질 것을 알리려고 미리 받아 둔다. 서재에 없으면 NaN이라 조회하지 않는다.
+  const myBookId = myBook?.id ?? NaN;
+  const { data: tags } = useFetchMyBookTags(myBookId);
+  const { data: quotes } = useFetchQuotes(myBookId);
+  const { data: note } = useFetchBookNote(myBookId);
+  const extras: MyBookExtras = {
+    tagCount: tags?.length,
+    quoteCount: quotes?.length,
+    // `null`은 아직 안 쓴 것이고 `undefined`는 아직 모르는 것이다.
+    hasNote: note === undefined ? undefined : note !== null,
+  };
 
   const [pendingDelete, setPendingDelete] = useState<MyBookDetail | null>(null);
   const {
@@ -146,7 +157,7 @@ function ShelfStatusForMember({ isbn }: MyBookShelfStatusProps) {
   };
 
   const requestDelete = (target: MyBookDetail) => {
-    if (getMyBookDeletionLoss(target, tagCount) === null) {
+    if (getMyBookDeletionLoss(target, extras) === null) {
       remove(target);
       return;
     }
@@ -229,7 +240,7 @@ function ShelfStatusForMember({ isbn }: MyBookShelfStatusProps) {
 
       <DeleteMyBookDialog
         myBook={pendingDelete}
-        tagCount={tagCount}
+        extras={extras}
         isPending={isDeleting}
         error={deleteError}
         onCancel={cancelDelete}
