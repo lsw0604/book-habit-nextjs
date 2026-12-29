@@ -69,3 +69,9 @@ it("그 밖의 폼 오류는 그대로 보이고 칸과 연결한다", () => {
   expect(description()).toContain("무엇이 남았나요?");
   expect(description()).toContain("메모를 입력해주세요.");
 });
+
+it("선택 항목이면 라벨 옆에 선택이라고 붙인다", () => {
+  render(<FormTextarea id="memo" label="메모" optional />);
+
+  expect(screen.getByRole("textbox", { name: "메모 선택" })).toBeTruthy();
+});

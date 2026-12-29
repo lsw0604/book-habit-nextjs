@@ -171,3 +171,102 @@ describe("SaveReadingLogForm", () => {
     expect(post).not.toHaveBeenCalled();
   });
 });
+
+describe("묶음 제목과 설명", () => {
+  it("시각과 쪽을 묶고, 묶음마다 설명을 붙인다", () => {
+    renderForm();
+
+    const time = screen.getByRole("group", { name: "읽은 시간" });
+    const pages = screen.getByRole("group", { name: "읽은 쪽" });
+    expect(time.getAttribute("aria-describedby")).toBeTruthy();
+    expect(
+      document.getElementById(time.getAttribute("aria-describedby")!)
+        ?.textContent,
+    ).toBe("자정을 넘기면 다음 날로 계산해요");
+    expect(
+      document.getElementById(pages.getAttribute("aria-describedby")!)
+        ?.textContent,
+    ).toBe("읽던 쪽에서 이어서 시작해요");
+  });
+
+  it("수정할 때는 시작 쪽 설명을 보이지 않는다", () => {
+    renderForm(LOG);
+
+    expect(screen.queryByText("읽던 쪽에서 이어서 시작해요")).toBeNull();
+    expect(
+      screen
+        .getByRole("group", { name: "읽은 쪽" })
+        .hasAttribute("aria-describedby"),
+    ).toBe(false);
+  });
+
+  it("메모는 선택 항목으로 표시한다", () => {
+    renderForm();
+
+    expect(screen.getByRole("textbox", { name: "메모 선택" })).toBeTruthy();
+  });
+});
+
+describe("쪽 미리보기", () => {
+  it("종료 쪽을 넣으면 읽은 쪽수와 끝난 지점을 보인다", async () => {
+    renderForm();
+
+    fireEvent.change(endPageInput(), { target: { value: "144" } });
+
+    expect(
+      await screen.findByText("24쪽 읽음 · 300쪽 중 48%까지"),
+    ).toBeTruthy();
+  });
+});
+
+// react-hook-form의 setFocus는 다음 틱에 포커스를 옮겨서 기다려야 한다.
+describe("다 친 칸에서 다음 칸으로", () => {
+  const press = (input: HTMLElement, ...keys: string[]) => {
+    for (const key of keys) fireEvent.keyDown(input, { key });
+  };
+
+  const typeTime = (label: string, index: number, digits: string) => {
+    const hourInput = screen.getByLabelText(label);
+    fireEvent.focus(hourInput);
+    press(hourInput, ...digits.slice(0, 2));
+    press(screen.getAllByLabelText("분")[index], ...digits.slice(2));
+  };
+
+  it("날짜를 다 치면 시작 시각의 시 칸으로 간다", async () => {
+    renderForm();
+    const dateInput = screen.getByLabelText("날짜");
+
+    // 실행일과 상관없는 지난 날짜
+    fireEvent.change(dateInput, { target: { value: "2026010" } });
+    fireEvent.change(dateInput, { target: { value: "20260102" } });
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByLabelText("시작 시각")),
+    );
+  });
+
+  it("시작 시각을 다 치면 종료 시각의 시 칸으로 간다", async () => {
+    renderForm();
+
+    typeTime("시작 시각", 0, "2130");
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByLabelText("종료 시각")),
+    );
+  });
+
+  it("종료 시각을 다 치면 시작 쪽으로 가고 미리 든 쪽이 선택돼 있다", async () => {
+    renderForm();
+
+    typeTime("종료 시각", 1, "2210");
+
+    const startPage = screen.getByRole<HTMLInputElement>("textbox", {
+      name: "시작 쪽",
+    });
+    await waitFor(() => expect(document.activeElement).toBe(startPage));
+    expect([startPage.selectionStart, startPage.selectionEnd]).toEqual([
+      0,
+      "120".length,
+    ]);
+  });
+});

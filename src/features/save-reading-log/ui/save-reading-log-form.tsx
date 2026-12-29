@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { Controller, useWatch, type Control } from "react-hook-form";
 
 import type { ReadingLogSummary } from "@/entities/reading-log";
@@ -11,6 +11,8 @@ import {
   DialogFooter,
   FieldError,
   FieldGroup,
+  FieldLegend,
+  FieldSet,
   FormInput,
   FormTextarea,
   InputDatepicker,
@@ -24,6 +26,8 @@ import {
   useUpdateReadingLog,
 } from "../hooks";
 import {
+  describeReadingPages,
+  describeStartPage,
   resolveReadingPeriod,
   toCreateReadingLogRequest,
   toUpdateReadingLogRequest,
@@ -59,6 +63,7 @@ export function SaveReadingLogForm({
     control,
     handleSubmit,
     setError,
+    setFocus,
     formState: { errors },
   } = useSaveReadingLogForm({ ...myBook, log });
   const { mutateAsync: createReadingLog, isPending: isCreating } =
@@ -127,12 +132,17 @@ export function SaveReadingLogForm({
               value={field.value ?? undefined}
               onChange={(value) => field.onChange(value ?? null)}
               toDate={new Date()}
+              onComplete={() => setFocus("startTime")}
               error={errors.date?.message}
             />
           )}
         />
 
-        <div className="flex flex-col gap-2">
+        <PairedFields
+          id="reading-log-time"
+          legend="읽은 시간"
+          description="자정을 넘기면 다음 날로 계산해요"
+        >
           <div className="grid grid-cols-2 gap-4">
             <Controller
               name="startTime"
@@ -144,6 +154,7 @@ export function SaveReadingLogForm({
                   label="시작 시각"
                   value={field.value}
                   onChange={field.onChange}
+                  onComplete={() => setFocus("endTime")}
                   error={errors.startTime?.message}
                 />
               )}
@@ -158,54 +169,66 @@ export function SaveReadingLogForm({
                   label="종료 시각"
                   value={field.value}
                   onChange={field.onChange}
+                  // 이어 읽던 쪽이 미리 들어 있어, 선택해 두면 그대로 넘기거나 바로 덮어쓸 수 있다.
+                  onComplete={() =>
+                    setFocus("startPage", { shouldSelect: true })
+                  }
                   error={errors.endTime?.message}
                 />
               )}
             />
           </div>
           <ReadingPeriodPreview control={control} />
-        </div>
+        </PairedFields>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Controller
-            name="startPage"
-            control={control}
-            render={({ field }) => (
-              <FormInput
-                id="reading-log-start-page"
-                label="시작 쪽"
-                inputMode="numeric"
-                rightSlot={
-                  <span className="text-sm" aria-hidden="true">
-                    쪽
-                  </span>
-                }
-                inputClassName="text-right tabular-nums"
-                error={errors.startPage?.message}
-                {...field}
-              />
-            )}
-          />
-          <Controller
-            name="endPage"
-            control={control}
-            render={({ field }) => (
-              <FormInput
-                id="reading-log-end-page"
-                label="종료 쪽"
-                inputMode="numeric"
-                rightSlot={
-                  <span className="text-sm" aria-hidden="true">
-                    쪽
-                  </span>
-                }
-                inputClassName="text-right tabular-nums"
-                error={errors.endPage?.message}
-                {...field}
-              />
-            )}
-          />
-        </div>
+        <PairedFields
+          id="reading-log-pages"
+          legend="읽은 쪽"
+          // 수정할 때 시작 쪽은 그 기록에 적었던 값이라 설명할 것이 없다.
+          description={log ? null : describeStartPage(myBook)}
+        >
+          <div className="grid grid-cols-2 gap-4">
+            <Controller
+              name="startPage"
+              control={control}
+              render={({ field }) => (
+                <FormInput
+                  id="reading-log-start-page"
+                  label="시작 쪽"
+                  inputMode="numeric"
+                  rightSlot={
+                    <span className="text-sm" aria-hidden="true">
+                      쪽
+                    </span>
+                  }
+                  inputClassName="text-right tabular-nums"
+                  error={errors.startPage?.message}
+                  {...field}
+                />
+              )}
+            />
+            <Controller
+              name="endPage"
+              control={control}
+              render={({ field }) => (
+                <FormInput
+                  id="reading-log-end-page"
+                  label="종료 쪽"
+                  inputMode="numeric"
+                  rightSlot={
+                    <span className="text-sm" aria-hidden="true">
+                      쪽
+                    </span>
+                  }
+                  inputClassName="text-right tabular-nums"
+                  error={errors.endPage?.message}
+                  {...field}
+                />
+              )}
+            />
+          </div>
+          <ReadingPagesPreview control={control} totalPage={myBook.totalPage} />
+        </PairedFields>
 
         <Controller
           name="memo"
@@ -214,6 +237,7 @@ export function SaveReadingLogForm({
             <FormTextarea
               id="reading-log-memo"
               label="메모"
+              optional
               limit={MEMO_MAX_LENGTH}
               error={errors.memo?.message}
               {...field}
@@ -246,6 +270,43 @@ export function SaveReadingLogForm({
 }
 
 /**
+ * 나란히 놓인 두 칸을 묶는다. 설명은 두 칸 위에 한 번만 둔다. 한쪽 라벨 밑에 두면 그 칸만
+ * 내려가 두 입력칸의 높이가 어긋난다.
+ */
+function PairedFields({
+  id,
+  legend,
+  description,
+  children,
+}: {
+  id: string;
+  legend: string;
+  description: string | null;
+  children: ReactNode;
+}) {
+  const descriptionId = description ? `${id}-description` : undefined;
+
+  /*
+   * 간격은 gap이 아니라 margin으로 준다. fieldset의 legend는 flex 항목으로 놓이지 않아 gap이
+   * 걸리지 않는다. fieldset의 기본 min-inline-size(min-content)는 좁은 창에서 줄어들지 않게 막아 푼다.
+   */
+  return (
+    <FieldSet className="min-w-0 gap-0" aria-describedby={descriptionId}>
+      <FieldLegend className="mb-1">{legend}</FieldLegend>
+      {description ? (
+        <p
+          id={descriptionId}
+          className="text-sm leading-normal text-muted-foreground"
+        >
+          {description}
+        </p>
+      ) : null}
+      <div className="mt-3 flex flex-col gap-2">{children}</div>
+    </FieldSet>
+  );
+}
+
+/**
  * 고른 시각으로 계산한 독서 시간. 종료가 시작보다 이르면 다음 날로 보기 때문에, 잘못
  * 입력했을 때 "다음 날까지 23시간 읽음"처럼 바로 드러나야 사용자가 알아챈다.
  */
@@ -268,6 +329,33 @@ function ReadingPeriodPreview({ control }: { control: FormControl }) {
       {period
         ? `${period.endsNextDay ? "다음 날까지 " : ""}${formatMinutes(period.minutes)} 읽음`
         : null}
+    </p>
+  );
+}
+
+/** 쪽 칸 아래의 미리보기. 시각 칸 아래의 독서 시간처럼, 잘못 친 쪽을 저장하기 전에 알아채게 한다. */
+function ReadingPagesPreview({
+  control,
+  totalPage,
+}: {
+  control: FormControl;
+  totalPage: number | null;
+}) {
+  const [startPage, endPage] = useWatch({
+    control,
+    name: ["startPage", "endPage"],
+  });
+
+  return (
+    <p
+      aria-live="polite"
+      className="text-sm leading-normal text-muted-foreground tabular-nums empty:hidden"
+    >
+      {describeReadingPages({
+        startPage: startPage ?? "",
+        endPage: endPage ?? "",
+        totalPage,
+      })}
     </p>
   );
 }

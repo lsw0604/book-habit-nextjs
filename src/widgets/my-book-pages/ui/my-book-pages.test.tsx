@@ -153,7 +153,7 @@ it("id가 같은 기록과 인용구 가운데 고른 것을 고친다", async (
   });
   expect(
     within(logDialog).getByRole<HTMLTextAreaElement>("textbox", {
-      name: "메모",
+      name: "메모 선택",
     }).value,
   ).toBe("메모 1");
 });
