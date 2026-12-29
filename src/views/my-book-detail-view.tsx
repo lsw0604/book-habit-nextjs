@@ -42,14 +42,14 @@ export function MyBookDetailView({ myBookId }: MyBookDetailViewProps) {
     data: myBook,
     error,
     isPending,
-    isError,
     refetch,
   } = useFetchMyBookDetail(myBookId);
 
   return (
     <QueryState
       isPending={isPending}
-      isError={isError || !myBook}
+      // 다시 불러오기만 실패하면 보던 화면을 남긴다. 오류로 바꾸면 쓰던 노트가 사라진다.
+      isError={!myBook}
       error={error}
       onRetry={refetch}
       errorTitle="서재 정보를 불러오지 못했어요"

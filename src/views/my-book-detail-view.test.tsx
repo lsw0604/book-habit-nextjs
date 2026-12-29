@@ -2,10 +2,10 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { BookNoteDTO, BookNoteTemplateDTO } from "@/entities/book-note";
-import type { MyBookDetailDTO } from "@/entities/my-book";
+import { myBookQueryKeys, type MyBookDetailDTO } from "@/entities/my-book";
 import type { QuoteDTO } from "@/entities/quote";
 import type { ReadingLogListItemDTO } from "@/entities/reading-log";
-import { apiClient } from "@/shared/api";
+import { APIError, apiClient } from "@/shared/api";
 import { renderWithClient } from "@test/render-hook-with-client";
 
 import { MyBookDetailView } from "./my-book-detail-view";
@@ -85,12 +85,17 @@ interface Server {
   logs: ReadingLogListItemDTO[];
   quotes: QuoteDTO[];
   note: BookNoteDTO | null;
+  /** 책 정보 조회를 실패시킨다. */
+  failMyBook?: boolean;
 }
 
 /** 응답을 도중에 바꿀 수 있게 `server`를 그대로 읽는다. */
 const renderDetail = (server: Server) => {
   const answers: Record<string, () => unknown> = {
-    "/api/my-book/7": () => MY_BOOK,
+    "/api/my-book/7": () => {
+      if (server.failMyBook) throw APIError.network();
+      return MY_BOOK;
+    },
     "/api/my-book-tag": () => [],
     "/api/quote": () => server.quotes,
     "/api/book-note/templates": () => TEMPLATES,
@@ -169,6 +174,27 @@ it("노트를 쓰는 중에 순서가 바뀌어도 쓰던 글이 남는다", asy
   await waitFor(() =>
     expect(mainSections()).toEqual(["독서 노트", "기록과 인용구"]),
   );
+  expect(
+    screen.getByRole<HTMLTextAreaElement>("textbox", { name: "노트" }).value,
+  ).toBe("쓰던 글");
+});
+
+it("책 정보를 다시 불러오다 실패해도 쓰던 노트가 남는다", async () => {
+  const server: Server = { logs: [LOG], quotes: [], note: null };
+  const { client } = renderDetail(server);
+  fireEvent.click(await screen.findByRole("button", { name: "노트 쓰기" }));
+  fireEvent.change(await screen.findByRole("textbox", { name: "노트" }), {
+    target: { value: "쓰던 글" },
+  });
+
+  server.failMyBook = true;
+  await act(() => client.invalidateQueries());
+  await waitFor(() =>
+    expect(
+      client.getQueryState(myBookQueryKeys.detail(7).queryKey)?.status,
+    ).toBe("error"),
+  );
+
   expect(
     screen.getByRole<HTMLTextAreaElement>("textbox", { name: "노트" }).value,
   ).toBe("쓰던 글");

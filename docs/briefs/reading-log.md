@@ -10,9 +10,9 @@
 
 - `features/save-reading-log` — 작성·수정 폼
 - `features/delete-reading-log` — 삭제 확인 창
-- `entities/reading-log`(수정) — 모델에 `startTime`·`endTime`, 이어서 불러오는 `useFetchReadingLogPages`
+- `entities/reading-log`(수정) — 모델에 `startTime`·`endTime`
 - `entities/my-book`(수정) — 총 쪽수를 `myBook.totalPage ?? book.totalPage`로 계산
-- 지휘 세션: `shared/ui/dialog.tsx`, `widgets/my-book-reading-logs`, `views/my-book-detail-view.tsx`
+- 지휘 세션: `shared/ui/dialog.tsx`, `widgets/my-book-pages`, `views/my-book-detail-view.tsx`
 
 ## 계약
 
@@ -43,7 +43,7 @@
 
 | 동작 | 갱신할 키 |
 |---|---|
-| 공통 | `readingLogQueryKeys.list._def` · `readingLogQueryKeys.infiniteList._def` · `myBookQueryKeys.detail(myBookId)` · `myBookQueryKeys.byIsbn._def` · `myBookQueryKeys.list._def` 무효화 |
+| 공통 | `readingLogQueryKeys.list._def` · `myBookQueryKeys.detail(myBookId)` · `myBookQueryKeys.byIsbn._def` · `myBookQueryKeys.list._def` 무효화 |
 | 수정 | `readingLogQueryKeys.detail(id)`를 응답으로 교체 |
 | 삭제 | `readingLogQueryKeys.detail(id)` 제거 |
 

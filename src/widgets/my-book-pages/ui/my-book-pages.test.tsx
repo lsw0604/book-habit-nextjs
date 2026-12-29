@@ -41,7 +41,7 @@ const toQuote = (id: number, page: number): QuoteDTO => ({
 
 interface Server {
   logs: ReadingLogListItemDTO[] | "실패";
-  quotes: QuoteDTO[] | "실패";
+  quotes: QuoteDTO[] | "실패" | "대기";
 }
 
 /** 응답을 도중에 바꿀 수 있게 `server`를 그대로 읽는다. */
@@ -50,6 +50,7 @@ const renderPages = (server: Server) => {
     const isQuote = url === "/api/quote";
     const answer = isQuote ? server.quotes : server.logs;
     if (answer === "실패") throw APIError.network();
+    if (answer === "대기") return new Promise<never>(() => {});
     return (
       isQuote ? answer : { meta: { hasNextPage: false }, items: answer }
     ) as never;
@@ -171,6 +172,43 @@ it("확인을 거쳐 고른 기록을 지운다", async () => {
   expect(remove).toHaveBeenCalledWith("/api/reading-log/1");
 });
 
+it("기록을 고쳐 저장하면 창이 닫히고 고친 글이 보인다", async () => {
+  const server: Server = { logs: [toLog(1, 3, 10, 30)], quotes: [] };
+  renderPages(server);
+  vi.spyOn(apiClient, "patch").mockImplementation(async () => {
+    server.logs = [{ ...toLog(1, 3, 10, 30), memo: "고친 메모" }];
+    return {} as never;
+  });
+
+  await chooseFromMenu("01월 03일 10~30쪽 기록", "수정");
+  const dialog = await screen.findByRole("dialog", { name: "독서 기록 수정" });
+  fireEvent.click(within(dialog).getByRole("button", { name: "저장" }));
+
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(await screen.findByText("고친 메모")).toBeTruthy();
+});
+
+it("고른 인용구를 확인하고 지우면 목록에서 사라진다", async () => {
+  const server: Server = {
+    logs: [],
+    quotes: [toQuote(1, 42), toQuote(2, 84)],
+  };
+  renderPages(server);
+  const remove = vi.spyOn(apiClient, "delete").mockImplementation(async () => {
+    server.quotes = [toQuote(1, 42)];
+    return undefined as never;
+  });
+
+  await chooseFromMenu("84쪽 인용구", "삭제");
+  const dialog = await screen.findByRole("alertdialog");
+  expect(within(dialog).getByText("문장 2")).toBeTruthy();
+  fireEvent.click(within(dialog).getByRole("button", { name: "삭제" }));
+
+  await waitFor(() => expect(screen.queryByText("문장 2")).toBeNull());
+  expect(remove).toHaveBeenCalledWith("/api/quote/2");
+  expect(screen.getByText("문장 1")).toBeTruthy();
+});
+
 it("저장하는 동안에는 Escape로 닫히지 않고, 실패하면 안내를 보고 닫을 수 있다", async () => {
   renderPages({ logs: [toLog(1, 3, 10, 30)], quotes: [] });
   let fail: (error: APIError) => void = () => {};
@@ -208,6 +246,22 @@ it("인용구만 못 불러오면 알리고 기록을 보인다", async () => {
   fireEvent.click(screen.getByRole("button", { name: "다시 시도" }));
 
   expect(await screen.findByText("문장 1")).toBeTruthy();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+it("다시 불러오는 동안에는 실패했다고 하지 않는다", async () => {
+  const server: Server = { logs: [toLog(1, 3, 10, 30)], quotes: "실패" };
+  renderPages(server);
+  await screen.findByRole("alert");
+
+  server.quotes = "대기";
+  fireEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+
+  expect(
+    await screen.findByText(
+      "인용구를 다시 불러오는 중이에요. 지금은 기록만 보여요.",
+    ),
+  ).toBeTruthy();
   expect(screen.queryByRole("alert")).toBeNull();
 });
 

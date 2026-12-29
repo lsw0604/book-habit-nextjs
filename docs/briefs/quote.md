@@ -10,15 +10,14 @@
 
 ## 만들 것
 
-- `entities/quote` — 목록 조회와 표시
+- `entities/quote` — 목록 조회
   - `quoteQueryKeys`: `list(myBookId)`
   - `useFetchQuotes(myBookId)`: 숫자가 아닌 ID면 조회하지 않는다
-  - `QuoteList({ quotes, renderActions })`: `renderActions(quote)`로 항목마다 버튼을 받는다
 - `features/save-quote` — 작성·수정 폼 `SaveQuoteForm({ myBook, quote?, onSaved, onCancel })`.
   `myBook`은 `{ id, currentPage, totalPage }`다. `Dialog` 안에 넣어 쓴다
 - `features/delete-quote` — 삭제 확인 창 `DeleteQuoteDialog({ quote, onCancel, onDeleted })`.
   `quote`가 `null`이면 닫힌 상태다
-- 지휘 세션: `widgets/my-book-quotes`, `views/my-book-detail-view.tsx`(독서 기록 아래, 독서 노트 위),
+- 지휘 세션: `widgets/my-book-pages`(기록과 함께 쪽 순서로 보인다), `views/my-book-detail-view.tsx`,
   서재에서 빼기 연결(`docs/briefs/book-note.md`의 "서재에서 빼기와 연결")
 
 만들지 않는 것:

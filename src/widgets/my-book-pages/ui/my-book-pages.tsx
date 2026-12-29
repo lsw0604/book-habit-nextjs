@@ -11,6 +11,7 @@ import { DeleteReadingLogDialog } from "@/features/delete-reading-log";
 import { SaveQuoteForm } from "@/features/save-quote";
 import { SaveReadingLogForm } from "@/features/save-reading-log";
 import { useToday } from "@/shared/hooks";
+import { cn } from "@/shared/lib";
 import {
   Button,
   Dialog,
@@ -192,10 +193,12 @@ const describeEditor = (target: EditorTarget): string =>
 const MISSING_PART_MESSAGES = {
   "독서 기록": {
     failed: "독서 기록을 불러오지 못했어요.",
+    retrying: "독서 기록을 다시 불러오는 중이에요.",
     remaining: "지금은 인용구만 보여요.",
   },
   인용구: {
     failed: "인용구를 불러오지 못했어요.",
+    retrying: "인용구를 다시 불러오는 중이에요.",
     remaining: "지금은 기록만 보여요.",
   },
 } as const;
@@ -204,12 +207,21 @@ const MISSING_PART_MESSAGES = {
 function MissingPart({ pages }: { pages: BookPages }) {
   if (pages.failedPart === null) return null;
 
-  const { failed, remaining } = MISSING_PART_MESSAGES[pages.failedPart];
+  const { failed, retrying, remaining } =
+    MISSING_PART_MESSAGES[pages.failedPart];
+  const status = pages.isRetrying ? retrying : failed;
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <p role="alert" className="text-sm leading-normal text-destructive-text">
-        {pages.entries.length > 0 ? `${failed} ${remaining}` : failed}
+      <p
+        // 다시 받는 중에도 실패했다고 알리면 재시도가 또 실패한 것으로 들린다.
+        role={pages.isRetrying ? "status" : "alert"}
+        className={cn(
+          "text-sm leading-normal",
+          pages.isRetrying ? "text-muted-foreground" : "text-destructive-text",
+        )}
+      >
+        {pages.entries.length > 0 ? `${status} ${remaining}` : status}
       </p>
       <Button
         variant="secondary"
