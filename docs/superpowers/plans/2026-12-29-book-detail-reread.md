@@ -34,8 +34,8 @@
 
 지금 작업 폴더에는 커밋하지 않은 변경이 많고, 지울 대상인 `src/widgets/my-book-quotes/`는 **한 번도 커밋된 적이 없다.** 지우면 되돌릴 수 없으므로 지금 변경을 먼저 커밋한다. 커밋은 사용자의 허락을 받은 뒤에 한다.
 
-- [ ] `git status --short`에 `docs/portfolio-review.md`만 남았는지 확인한다
-- [ ] `npm run check`가 통과하는지 확인한다
+- [x] `git status --short`에 `docs/portfolio-review.md`만 남았는지 확인한다
+- [x] `npm run check`가 통과하는지 확인한다
 
 ---
 
@@ -66,7 +66,7 @@ export const describeReadingLog: (log: ReadingLogSummary, today: Date | null) =>
 export const nameReadingLog: (log: ReadingLogSummary, today: Date | null) => string;
 ```
 
-- [ ] **Step 1: 실패하는 테스트를 쓴다**
+- [x] **Step 1: 실패하는 테스트를 쓴다**
 
 ```ts
 // to-book-page-entries.test.ts
@@ -116,10 +116,10 @@ it("오늘을 아직 모르면 연도를 붙이지 않는다", () => {
 });
 ```
 
-- [ ] **Step 2: 실패를 확인한다** — `npx vitest run src/widgets/my-book-pages/lib`. Expected: FAIL, 모듈을 찾을 수 없음
-- [ ] **Step 3: 구현한다** — `DATE_FORMATS`에 `monthDayWeekday: "MM월 dd일 eeee"`를 더하고, 연도가 있는 쪽은 기존 `long`과 `medium`을 쓴다. 정렬은 새 배열에서 한다
-- [ ] **Step 4: 통과를 확인한다** — 같은 명령. Expected: 6 passed
-- [ ] **Step 5: 커밋** — `(widgets/my-book-pages): ✨ 기록과 인용구를 쪽 순서로 놓는 함수 추가`
+- [x] **Step 2: 실패를 확인한다** — `npx vitest run src/widgets/my-book-pages/lib`. Expected: FAIL, 모듈을 찾을 수 없음
+- [x] **Step 3: 구현한다** — `DATE_FORMATS`에 `monthDayWeekday: "MM월 dd일 eeee"`를 더하고, 연도가 있는 쪽은 기존 `long`과 `medium`을 쓴다. 정렬은 새 배열에서 한다
+- [x] **Step 4: 통과를 확인한다** — 같은 명령. Expected: 6 passed
+- [x] **Step 5: 커밋** — `(widgets/my-book-pages): ✨ 기록과 인용구를 쪽 순서로 놓는 함수 추가`
 
 ---
 
