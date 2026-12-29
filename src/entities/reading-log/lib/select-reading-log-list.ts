@@ -1,4 +1,5 @@
 import type { ResponsePagination } from "@/shared/api";
+import { normalizedDate, toDateKey } from "@/shared/lib";
 
 import type { ReadingLogListItemDTO } from "../api";
 import type { ReadingLogSummary } from "../model";
@@ -15,3 +16,13 @@ export const selectReadingLogList = (
   meta: data.meta,
   items: data.items.map(toReadingLogSummaryViewModel),
 });
+
+/** 페이지를 모두 모은 배열용. */
+export const selectReadingLogItems = (
+  items: ReadingLogListItemDTO[],
+): ReadingLogSummary[] => items.map(toReadingLogSummaryViewModel);
+
+/** 기록마다 읽은 날의 키. 캘린더와 같은 방식(`toDateKey`)으로 만들어야 날짜가 어긋나지 않는다. */
+export const toReadDateKeys = (
+  items: readonly ReadingLogListItemDTO[],
+): string[] => items.map(({ date }) => toDateKey(normalizedDate(date)));
