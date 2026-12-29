@@ -19,6 +19,8 @@ interface UseInputDatepickerProps {
   onChange: (date: Date | undefined) => void;
   bounds: DateBounds;
   externalError?: boolean;
+  /** 덜 찬 칸을 채워 올바른 날짜가 됐을 때 부른다 */
+  onComplete?: () => void;
 }
 
 interface UseInputDatepickerReturn {
@@ -37,6 +39,7 @@ export const useInputDatepicker = ({
   onChange,
   bounds,
   externalError,
+  onComplete,
 }: UseInputDatepickerProps): UseInputDatepickerReturn => {
   const [dateStr, setDateStr] = useState<string>(() =>
     value ? format(value, INPUT_DATEPICKER_FORMAT.DISPLAY) : "",
@@ -77,6 +80,8 @@ export const useInputDatepicker = ({
       format: formatDateDigits,
     });
     const digits = extractDigits(formatted);
+    const wasFull =
+      countDigits(dateStr) === INPUT_DATEPICKER_CONSTRAINTS.MAX_DIGITS;
 
     /**
      * DOM에 직접 쓰는 이유: 포맷 결과가 이전 state와 같으면 React는 리렌더 없이
@@ -111,6 +116,8 @@ export const useInputDatepicker = ({
       if (!value || newDate.getTime() !== value.getTime()) {
         notifyChange(newDate);
       }
+      // 이미 꽉 찬 칸을 고칠 때는 알리지 않는다. 고치던 사람이 칸 밖으로 튕겨 나간다
+      if (!wasFull) onComplete?.();
     } else if (value) {
       // 날짜가 완성되지 않은 동안에는 값을 비워 둔다
       notifyChange(undefined);

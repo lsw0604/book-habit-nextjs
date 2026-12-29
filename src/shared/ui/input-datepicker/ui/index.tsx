@@ -29,6 +29,11 @@ interface InputDatepickerProps {
   fromDate?: Date;
   /** 선택 가능한 마지막 날 */
   toDate?: Date;
+  /**
+   * 덜 찬 칸에 입력해 올바른 날짜가 되면 부른다. 다음 칸으로 옮기는 일은 호출부가 한다.
+   * 달력에서 고른 경우에는 부르지 않는다.
+   */
+  onComplete?: () => void;
   /** 폼 라이브러리가 포커스를 옮길 수 있도록 텍스트 입력에 연결한다 */
   ref?: Ref<HTMLInputElement>;
 }
@@ -46,6 +51,7 @@ function InputDatepicker({
   error,
   fromDate = DEFAULT_FROM_DATE,
   toDate = DEFAULT_TO_DATE,
+  onComplete,
   ref,
 }: InputDatepickerProps) {
   const generatedId = useId();
@@ -62,7 +68,13 @@ function InputDatepicker({
     handleInputChange,
     handleInputBlur,
     handleCalendarSelect,
-  } = useInputDatepicker({ onChange, value, bounds, externalError: !!error });
+  } = useInputDatepicker({
+    onChange,
+    value,
+    bounds,
+    externalError: !!error,
+    onComplete,
+  });
 
   const finalErrorMessage = internalError || error;
   const showErrorMessage = hasError && !!finalErrorMessage;
