@@ -54,6 +54,7 @@ import {
 interface Option<TValue extends string | number = string> {
   label: string;
   value: TValue;
+  description?: string;
 }
 
 const SORT_OPTIONS: Option[] = [
@@ -66,6 +67,24 @@ const STATUS_OPTIONS: Option[] = [
   { label: "읽고 싶음", value: "wish" },
   { label: "읽는 중", value: "reading" },
   { label: "다 읽음", value: "done" },
+];
+
+const STATUS_OPTIONS_WITH_DESCRIPTION: Option[] = [
+  {
+    label: "읽고 싶음",
+    value: "wish",
+    description: "서재에 담아 두고 아직 펼치지 않은 책",
+  },
+  {
+    label: "읽는 중",
+    value: "reading",
+    description: "독서 기록이 쌓이고 진행률이 보여요",
+  },
+  {
+    label: "다 읽음",
+    value: "done",
+    description: "별점을 매기고 다시 읽을 수 있어요",
+  },
 ];
 
 const GENRE_GROUPS = [
@@ -151,6 +170,7 @@ function SimpleSelect({
 function SelectStories() {
   const [genre, setGenre] = useState<string | null>("novel");
   const [status, setStatus] = useState<string | null>("reading");
+  const [described, setDescribed] = useState<string | null>(null);
 
   return (
     <>
@@ -187,6 +207,28 @@ function SelectStories() {
                   </SelectItem>
                 ))}
               </SelectGroup>
+            ))}
+          </SelectContent>
+        </Select>
+      </Story>
+      <Story name="설명이 붙은 항목" value={JSON.stringify(described)}>
+        <Select
+          value={described}
+          onValueChange={setDescribed}
+          items={STATUS_OPTIONS_WITH_DESCRIPTION}
+        >
+          <SelectTrigger aria-label="독서 상태" className="w-full">
+            <SelectValue placeholder="상태를 골라 주세요" />
+          </SelectTrigger>
+          <SelectContent>
+            {STATUS_OPTIONS_WITH_DESCRIPTION.map((option) => (
+              <SelectItem
+                key={option.value}
+                value={option.value}
+                description={option.description}
+              >
+                {option.label}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -254,6 +296,7 @@ function FormSelectStories() {
   const [sort, setSort] = useState("recent");
   const [status, setStatus] = useState("wish");
   const [year, setYear] = useState(2026);
+  const [described, setDescribed] = useState("reading");
 
   return (
     <>
@@ -273,6 +316,15 @@ function FormSelectStories() {
           value={year}
           onChange={(value) => value && setYear(value)}
           options={YEAR_OPTIONS}
+        />
+      </Story>
+      <Story name="설명이 붙은 선택지" value={JSON.stringify(described)}>
+        <FormSelect
+          id="demo-form-select-description"
+          label="독서 상태"
+          value={described}
+          onChange={(value) => value && setDescribed(value)}
+          options={STATUS_OPTIONS_WITH_DESCRIPTION}
         />
       </Story>
       <Story name="에러">
@@ -387,6 +439,13 @@ const DOCS: ComponentDoc[] = [
         description: "이 항목의 값.",
       },
       {
+        name: "SelectItem: description",
+        type: "ReactNode",
+        defaultValue: "—",
+        description:
+          "목록에서만 라벨 아래에 보이는 설명. 트리거에는 라벨만 나옵니다. 고른 항목도 설명은 굵게 하지 않습니다.",
+      },
+      {
         name: "SelectItem: disabled",
         type: "boolean",
         defaultValue: "false",
@@ -437,9 +496,10 @@ const DOCS: ComponentDoc[] = [
       },
       {
         name: "options",
-        type: "{ label: string; value: TValue }[]",
+        type: "{ label: string; value: TValue; description?: string }[]",
         defaultValue: "필수",
-        description: "선택지. 목록과 닫힌 상태의 라벨에 함께 쓰입니다.",
+        description:
+          "선택지. label은 목록과 닫힌 상태에 함께 쓰이고, description은 목록에서만 라벨 아래에 보입니다.",
       },
       {
         name: "error",

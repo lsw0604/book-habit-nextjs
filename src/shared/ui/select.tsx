@@ -142,24 +142,46 @@ function SelectLabel({
  * 고른 항목은 600 + 오른쪽 로즈 체크다. base-ui는 `data-selected=""`를 붙이는데 shadcn의
  * `data-selected:` 변형은 `="true"`만 잡으므로 `data-[selected]:`로 쓴다. 가리키는 항목의
  * 글자색을 자식에까지 내려보내면 체크가 잉크색이 되므로 항목에만 준다.
+ *
+ * `description`은 목록에서만 라벨 아래 13px dim으로 보이고 트리거에는 나오지 않는다.
+ * 글자를 쳐서 건너뛰는 기준이 설명까지 섞이지 않게, 라벨이 문자열이면 `label`로 넘긴다.
  */
 function SelectItem({
   className,
   children,
+  description,
+  label,
   ...props
-}: SelectPrimitive.Item.Props) {
+}: SelectPrimitive.Item.Props & { description?: React.ReactNode }) {
+  const itemText = (
+    <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
+      {children}
+    </SelectPrimitive.ItemText>
+  )
+
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
+      label={label ?? (description && typeof children === "string" ? children : undefined)}
       className={cn(
         "relative flex min-h-10 w-full cursor-default items-center gap-1.5 rounded-md py-2 pr-8 pl-2.5 text-[0.9375rem] outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[selected]:font-semibold dark:focus:bg-raised data-disabled:pointer-events-none data-disabled:text-disabled-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
-        {children}
-      </SelectPrimitive.ItemText>
+      {description ? (
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          {itemText}
+          <span
+            data-slot="select-item-description"
+            className="text-[0.8125rem] leading-normal font-normal text-muted-foreground in-data-disabled:text-disabled-foreground"
+          >
+            {description}
+          </span>
+        </div>
+      ) : (
+        itemText
+      )}
       <SelectPrimitive.ItemIndicator
         render={
           <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />

@@ -14,6 +14,8 @@ import {
 export interface FormSelectOption<TValue extends string | number> {
   label: string;
   value: TValue;
+  /** 목록에서만 라벨 아래에 보이는 한 줄 설명. 트리거에는 나오지 않는다. */
+  description?: string;
 }
 
 interface FormSelectProps<TValue extends string | number> {
@@ -71,7 +73,11 @@ export function FormSelect<TValue extends string | number>({
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
+            <SelectItem
+              key={option.value}
+              value={option.value}
+              description={option.description}
+            >
               {option.label}
             </SelectItem>
           ))}
