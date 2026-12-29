@@ -12,7 +12,7 @@
 - `features/delete-reading-log` — 삭제 확인 창
 - `entities/reading-log`(수정) — 모델에 `startTime`·`endTime`
 - `entities/my-book`(수정) — 총 쪽수를 `myBook.totalPage ?? book.totalPage`로 계산
-- 지휘 세션: `shared/ui/dialog.tsx`, `widgets/my-book-pages`, `views/my-book-detail-view.tsx`
+- 지휘 세션: `shared/ui/dialog/dialog.tsx`, `widgets/my-book-pages`, `views/my-book-detail-view.tsx`
 
 ## 계약
 
