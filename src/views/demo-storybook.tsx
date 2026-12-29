@@ -4,7 +4,7 @@ import { SearchIcon, XIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { cn } from "@/shared/lib";
-import { FormInput, Label, Switch } from "@/shared/ui";
+import { FormInput, InputIconButton, Label, Switch } from "@/shared/ui";
 
 /**
  * 데모 화면들이 같이 쓰는 스토리북 틀.
@@ -71,7 +71,7 @@ export interface Recipe {
   /** 조합에 쓴 것 (예: "Label + Input + FieldError") */
   uses: string;
   description: string;
-  /** 기존 세 층으로는 안 돼서 예시 안에 새로 만든 조합 */
+  /** 기존 부품으로는 안 돼서 예시 안에 새로 만든 조합 */
   standalone?: boolean;
   Example: () => ReactNode;
   code: string;
@@ -181,29 +181,23 @@ function ComponentList({
 
   return (
     <nav aria-label="컴포넌트 목록" className="flex flex-col gap-4">
-      {query ? (
-        <FormInput
-          id="demo-component-search"
-          aria-label="컴포넌트 찾기"
-          placeholder="컴포넌트 찾기"
-          icon={XIcon}
-          iconPosition="right"
-          onIconClick={() => setQuery("")}
-          iconLabel="검색어 지우기"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      ) : (
-        <FormInput
-          id="demo-component-search"
-          aria-label="컴포넌트 찾기"
-          placeholder="컴포넌트 찾기"
-          icon={SearchIcon}
-          iconPosition="right"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      )}
+      <FormInput
+        id="demo-component-search"
+        aria-label="컴포넌트 찾기"
+        placeholder="컴포넌트 찾기"
+        leftSlot={<SearchIcon className="size-4" aria-hidden="true" />}
+        rightSlot={
+          query && (
+            <InputIconButton
+              icon={XIcon}
+              label="검색어 지우기"
+              onClick={() => setQuery("")}
+            />
+          )
+        }
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
 
       {groups.length === 0 && (
         <p className="text-sm leading-normal text-muted-foreground">

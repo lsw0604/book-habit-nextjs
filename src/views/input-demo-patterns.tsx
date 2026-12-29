@@ -30,7 +30,6 @@ import {
   Button,
   FieldError,
   Input,
-  InputBase,
   InputIconButton,
   Label,
   Popover,
@@ -50,8 +49,8 @@ import type { RecipePage } from "./demo-storybook";
  * 입력 컴포넌트에서 흔히 쓰는 조합을 "무엇을 어디에 붙이느냐"로 나눈 패턴 모음.
  * 이 프로젝트의 화면에 맞춘 것이 아니라, 어떤 조합이 가능한지 훑어보는 용도다.
  *
- * - 기존 세 층(`Input` · `InputBase` · `FormInput`)으로 되는 것은 그대로 조합했다.
- * - 세 층으로 안 되는 것은 이 파일 안에 **독자 구현**으로 만들었다
+ * - 기존 부품(`Input` · `FormInput`)으로 되는 것은 그대로 조합했다.
+ * - 기존 부품으로 안 되는 것은 이 파일 안에 **독자 구현**으로 만들었다
  *   (`standalone: true`). 쓸모가 확인되면 그때 `shared/ui`로 올린다.
  */
 
@@ -62,23 +61,23 @@ import type { RecipePage } from "./demo-storybook";
 function AffixExample() {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <InputBase
+      <Input
         aria-label="가격"
         inputMode="numeric"
         defaultValue="12000"
         leftSlot={<span>₩</span>}
       />
-      <InputBase
+      <Input
         aria-label="웹사이트"
         placeholder="example.com"
         leftSlot={<span className="text-sm">https://</span>}
       />
-      <InputBase
+      <Input
         aria-label="이메일 아이디"
         defaultValue="book"
         rightSlot={<span className="text-sm">@example.com</span>}
       />
-      <InputBase
+      <Input
         aria-label="무게"
         inputMode="decimal"
         inputClassName="text-right tabular-nums"
@@ -91,7 +90,7 @@ function AffixExample() {
 
 function ShortcutHintExample() {
   return (
-    <InputBase
+    <Input
       aria-label="검색"
       placeholder="검색"
       leftSlot={<SearchIcon className="size-4" aria-hidden="true" />}
@@ -107,7 +106,7 @@ function ShortcutHintExample() {
 function StatusSlotExample() {
   return (
     <div className="flex flex-col gap-4">
-      <InputBase
+      <Input
         aria-label="조회 중인 입력"
         aria-busy
         defaultValue="book-habit"
@@ -119,7 +118,7 @@ function StatusSlotExample() {
           />
         }
       />
-      <InputBase
+      <Input
         aria-label="확인된 입력"
         defaultValue="book-habit"
         rightSlot={
@@ -130,7 +129,7 @@ function StatusSlotExample() {
           />
         }
       />
-      <InputBase
+      <Input
         aria-label="오류가 있는 입력"
         aria-invalid
         defaultValue="admin"
@@ -150,7 +149,7 @@ function StepperExample() {
   const [count, setCount] = useState(1);
 
   return (
-    <InputBase
+    <Input
       aria-label="권수"
       inputMode="numeric"
       className="w-40"
@@ -198,7 +197,7 @@ function SlotMenu({
         aria-label={`${label}: ${value}`}
         className={cn(
           "-my-1.5 flex h-9 items-center gap-1 rounded-md px-2 text-sm text-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
-          "in-data-[slot=input-base-left]:-ml-2 in-data-[slot=input-base-right]:-mr-2",
+          "in-data-[slot=input-left]:-ml-2 in-data-[slot=input-right]:-mr-2",
         )}
       >
         {value}
@@ -235,7 +234,7 @@ function SlotMenuExample() {
 
   return (
     <div className="flex flex-col gap-4">
-      <InputBase
+      <Input
         aria-label="무게"
         inputMode="decimal"
         defaultValue="1.2"
@@ -249,7 +248,7 @@ function SlotMenuExample() {
           />
         }
       />
-      <InputBase
+      <Input
         aria-label="전화번호"
         inputMode="numeric"
         placeholder="10-1234-5678"
@@ -346,7 +345,7 @@ function SelectAndInputExample() {
         <Input
           aria-label="금액"
           inputMode="numeric"
-          className="text-right tabular-nums"
+          inputClassName="text-right tabular-nums"
           defaultValue="12000"
         />
         <Select
@@ -435,7 +434,8 @@ function OtpExample() {
             aria-label={`${index + 1}번째 숫자`}
             inputMode="numeric"
             autoComplete={index === 0 ? "one-time-code" : "off"}
-            className="w-11 px-0 text-center tabular-nums"
+            className="w-11"
+            inputClassName="px-0 text-center tabular-nums"
             value={digit}
             onFocus={(e) => e.target.select()}
             onChange={(e) => handleChange(index, e)}
@@ -454,7 +454,7 @@ function OtpExample() {
 /**
  * [독자 구현] 자식들의 테두리를 하나로 이어 붙이는 그룹.
  *
- * `Input`·`Button`·`InputBase`는 각자 테두리와 둥근 모서리를 갖고 있어서 그냥
+ * `Input`과 `Button`은 각자 테두리와 둥근 모서리를 갖고 있어서 그냥
  * 나란히 두면 사이가 뜬다. 이 그룹은 안쪽 모서리를 직각으로 만들고, 이웃한
  * 테두리를 1px 겹쳐 한 줄로 보이게 한다. 포커스된 자식은 위로 올려 링이 가려지지 않게 한다.
  */
@@ -508,14 +508,14 @@ function JoinedExample() {
           aria-label="최소 쪽수"
           inputMode="numeric"
           placeholder="최소"
-          className="text-center tabular-nums"
+          inputClassName="text-center tabular-nums"
         />
         <JoinedAddon>~</JoinedAddon>
         <Input
           aria-label="최대 쪽수"
           inputMode="numeric"
           placeholder="최대"
-          className="text-center tabular-nums"
+          inputClassName="text-center tabular-nums"
         />
       </JoinedGroup>
     </div>
@@ -538,7 +538,7 @@ interface FieldA11y {
  *
  * `FormInput`은 라벨과 에러만 가진다. 이 껍데기는 나머지 자리를 더하고,
  * 자식에게 연결용 속성(`id`, `aria-describedby` …)을 넘겨준다. 그래서 안에 넣는
- * 컨트롤이 `Input`이든 `InputBase`든 직접 만든 것이든 상관없다.
+ * 컨트롤이 `Input`이든 직접 만든 것이든 상관없다.
  *
  * 아래 줄은 에러 > 성공 > 안내 순으로 **하나만** 보인다. 보이는 것만
  * `aria-describedby`에 실린다.
@@ -741,7 +741,7 @@ function StrengthExample() {
     >
       {(a11y) => (
         <>
-          <InputBase
+          <Input
             {...a11y}
             type={visible ? "text" : "password"}
             value={password}
@@ -777,21 +777,25 @@ function StrengthExample() {
  *
  * 비어 있을 때는 라벨이 placeholder 자리에 있다가, 포커스하거나 값이 생기면
  * 위로 올라간다. `placeholder=" "`(공백 한 칸)과 `:placeholder-shown`으로
- * "비어 있음"을 CSS만으로 판단한다. 높이는 다른 입력과 같은 46px로 맞췄다.
+ * "비어 있음"을 CSS만으로 판단한다. 라벨은 바깥 상자(`peer`)의 형제라 `:has`로 안쪽을 본다. 높이는 다른 입력과 같은 46px로 맞췄다.
  */
 function FloatingLabelExample() {
   const id = useId();
 
   return (
     <div className="relative">
-      <Input id={id} placeholder=" " className="peer pt-4.5 pb-0.5" />
+      <Input
+        id={id}
+        placeholder=" "
+        className="peer"
+        inputClassName="pt-4.5 pb-0.5"
+      />
       <label
         htmlFor={id}
         className={cn(
           "pointer-events-none absolute left-3 text-muted-foreground transition-all duration-150 motion-reduce:transition-none",
           "top-1 text-xs leading-[1.4]",
-          "peer-placeholder-shown:top-3 peer-placeholder-shown:text-base peer-placeholder-shown:leading-[1.4]",
-          "peer-focus:top-1 peer-focus:text-xs",
+          "peer-has-[:placeholder-shown:not(:focus)]:top-3 peer-has-[:placeholder-shown:not(:focus)]:text-base peer-has-[:placeholder-shown:not(:focus)]:leading-[1.4]",
         )}
       >
         도서명
@@ -856,7 +860,7 @@ function FormatterGridExample() {
       {FORMATTERS.map(({ label, placeholder, format }) => (
         <div key={label} className="flex flex-col gap-2">
           <p className="text-xs leading-[1.4] text-muted-foreground">{label}</p>
-          <InputBase
+          <Input
             aria-label={label}
             placeholder={placeholder}
             format={format}
@@ -877,7 +881,7 @@ function IntegerAmountExample() {
 
   return (
     <div className="flex flex-col gap-2">
-      <InputBase
+      <Input
         aria-label="금액"
         format={formatInteger}
         inputClassName="text-right tabular-nums"
@@ -930,9 +934,9 @@ const caretAfterSignificant = (formatted: string, count: number) => {
 /**
  * [독자 구현] 소수점이 있는 금액 입력.
  *
- * `InputBase`의 `format`은 숫자 전용이라 `.`이 걸러진다. 그래서 `format`을 쓰지
+ * `Input`의 `format`은 숫자 전용이라 `.`이 걸러진다. 그래서 `format`을 쓰지
  * 않고, 같은 원리(커서 앞의 의미 있는 글자 수를 세어 포맷 후 되돌린다)를
- * "숫자 + 소수점" 기준으로 직접 구현했다. 껍데기와 슬롯은 `InputBase`를 그대로 쓴다.
+ * "숫자 + 소수점" 기준으로 직접 구현했다. 껍데기와 슬롯은 `Input`를 그대로 쓴다.
  */
 function DecimalAmountExample() {
   const [amount, setAmount] = useState("1,234.5");
@@ -954,7 +958,7 @@ function DecimalAmountExample() {
 
   return (
     <div className="flex flex-col gap-2">
-      <InputBase
+      <Input
         aria-label="달러 금액"
         inputMode="decimal"
         inputClassName="text-right tabular-nums"
@@ -1038,7 +1042,7 @@ function Suggest({
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      <InputBase
+      <Input
         role="combobox"
         aria-label={label}
         aria-expanded={visible}
@@ -1127,7 +1131,7 @@ function RecentSearchExample() {
 /**
  * [독자 구현] 고른 값이 입력 안에 칩으로 쌓이는 태그 입력.
  *
- * `InputBase`는 한 줄짜리 껍데기라 칩이 여러 줄로 감길 수 없다. 그래서 껍데기
+ * `Input`은 한 줄짜리 껍데기라 칩이 여러 줄로 감길 수 없다. 그래서 껍데기
  * 규정(`inputShellClassName`)만 빌려 와 `flex-wrap`으로 다시 짰다. 칩 한 줄(30px)에
  * 위아래 여백을 맞춰 한 줄일 때 높이가 다른 입력과 같은 46px가 된다.
  *
@@ -1228,7 +1232,7 @@ function AsyncValidationExample() {
       }
     >
       {(a11y) => (
-        <InputBase
+        <Input
           {...a11y}
           aria-busy={checking}
           value={value}
@@ -1264,7 +1268,7 @@ function ReadonlyCopyExample() {
 
   return (
     <div className="flex flex-col gap-2">
-      <InputBase
+      <Input
         aria-label="초대 링크"
         readOnly
         value={INVITE_LINK}
@@ -1334,7 +1338,7 @@ function MaskedValueExample() {
   const masked = `${"•".repeat(SECRET.length - 4)}${SECRET.slice(-4)}`;
 
   return (
-    <InputBase
+    <Input
       aria-label="API 키"
       readOnly
       value={visible ? SECRET : masked}
@@ -1358,18 +1362,18 @@ export const PATTERN_PAGES: RecipePage[] = [
     group: "패턴",
     name: "1. 안쪽 앞뒤",
     summary:
-      '입력 안쪽 좌우에 무언가를 넣는 조합. 전부 InputBase의 슬롯으로 만듭니다. 장식 아이콘·지우기·보임 토글·카운터·달력 트리거는 "조합 예시 › InputBase로"에 있습니다.',
+      '입력 안쪽 좌우에 무언가를 넣는 조합. 전부 Input의 양쪽 자리로 만듭니다. 장식 아이콘·지우기·보임 토글·카운터·달력 트리거는 "조합 예시 › Input의 자리와 포맷"에 있습니다.',
     recipes: [
       {
         title: "접두·접미 글자",
-        uses: "InputBase + 글자 슬롯",
+        uses: "Input + 글자 슬롯",
         description:
           "통화 기호, 주소 앞부분, 도메인, 단위처럼 값의 일부가 아닌 고정 글자를 입력 안에 둡니다.",
         Example: AffixExample,
-        code: `<InputBase aria-label="가격" leftSlot={<span>₩</span>} />
-<InputBase aria-label="웹사이트" leftSlot={<span className="text-sm">https://</span>} />
-<InputBase aria-label="이메일 아이디" rightSlot={<span className="text-sm">@example.com</span>} />
-<InputBase
+        code: `<Input aria-label="가격" leftSlot={<span>₩</span>} />
+<Input aria-label="웹사이트" leftSlot={<span className="text-sm">https://</span>} />
+<Input aria-label="이메일 아이디" rightSlot={<span className="text-sm">@example.com</span>} />
+<Input
   aria-label="무게"
   inputClassName="text-right tabular-nums"
   rightSlot={<span className="text-sm">kg</span>}
@@ -1377,11 +1381,11 @@ export const PATTERN_PAGES: RecipePage[] = [
       },
       {
         title: "단축키 힌트",
-        uses: "InputBase + kbd",
+        uses: "Input + kbd",
         description:
           "이 입력으로 바로 오는 단축키를 알려줍니다. 여기서는 표시만 하고 단축키 자체는 걸지 않았습니다.",
         Example: ShortcutHintExample,
-        code: `<InputBase
+        code: `<Input
   aria-label="검색"
   leftSlot={<SearchIcon className="size-4" aria-hidden="true" />}
   rightSlot={<kbd className="rounded-[4px] border border-border px-1.5 tabular-nums text-xs">⌘K</kbd>}
@@ -1389,21 +1393,21 @@ export const PATTERN_PAGES: RecipePage[] = [
       },
       {
         title: "상태 표시",
-        uses: "InputBase + 상태 아이콘",
+        uses: "Input + 상태 아이콘",
         description:
           "확인 중·통과·오류를 오른쪽 아이콘으로 보여줍니다. 색만으로 전하지 않도록 아이콘에 이름을 붙이고, 오류는 aria-invalid도 함께 켭니다.",
         Example: StatusSlotExample,
-        code: `<InputBase aria-busy rightSlot={<LoaderCircleIcon className="size-4 animate-spin" role="img" aria-label="확인 중" />} />
-<InputBase rightSlot={<CheckIcon className="size-4 text-primary" role="img" aria-label="사용할 수 있어요" />} />
-<InputBase aria-invalid rightSlot={<CircleAlertIcon className="size-4 text-destructive-text" role="img" aria-label="사용할 수 없어요" />} />`,
+        code: `<Input aria-busy rightSlot={<LoaderCircleIcon className="size-4 animate-spin" role="img" aria-label="확인 중" />} />
+<Input rightSlot={<CheckIcon className="size-4 text-primary" role="img" aria-label="사용할 수 있어요" />} />
+<Input aria-invalid rightSlot={<CircleAlertIcon className="size-4 text-destructive-text" role="img" aria-label="사용할 수 없어요" />} />`,
       },
       {
         title: "스테퍼",
-        uses: "InputBase + InputIconButton × 2",
+        uses: "Input + InputIconButton × 2",
         description:
           "양쪽 슬롯에 증감 버튼을 둡니다. 직접 숫자를 쳐도 되고, 0에서는 줄이기 버튼이 비활성화됩니다.",
         Example: StepperExample,
-        code: `<InputBase
+        code: `<Input
   aria-label="권수"
   inputMode="numeric"
   inputClassName="text-center tabular-nums"
@@ -1415,11 +1419,11 @@ export const PATTERN_PAGES: RecipePage[] = [
       },
       {
         title: "슬롯 안의 선택 메뉴",
-        uses: "InputBase + Popover (글자 버튼 트리거)",
+        uses: "Input + Popover (글자 버튼 트리거)",
         description:
           "단위나 국가번호처럼 입력과 한 몸인 선택지를 슬롯에 넣습니다. 아이콘이 아닌 글자 버튼이라 InputIconButton 대신 작은 트리거를 따로 만들었습니다.",
         Example: SlotMenuExample,
-        code: `<InputBase
+        code: `<Input
   aria-label="무게"
   rightSlot={
     <Popover open={open} onOpenChange={setOpen}>
@@ -1485,7 +1489,8 @@ export const PATTERN_PAGES: RecipePage[] = [
     aria-label={(index + 1) + "번째 숫자"}
     inputMode="numeric"
     autoComplete={index === 0 ? "one-time-code" : "off"}
-    className="w-11 px-0 text-center tabular-nums"
+    className="w-11"
+    inputClassName="px-0 text-center tabular-nums"
     value={digit}
     onFocus={(e) => e.target.select()}             // 치면 그 칸을 덮어쓴다
     onChange={(e) => fillFrom(index, e.target.value)} // 여러 글자가 한 번에 와도 차례로
@@ -1499,7 +1504,7 @@ export const PATTERN_PAGES: RecipePage[] = [
         uses: "JoinedGroup + JoinedAddon",
         standalone: true,
         description:
-          "기존 세 층으로는 안 되는 조합입니다. 각 입력이 자기 테두리와 둥근 모서리를 갖고 있어서, 안쪽 모서리를 직각으로 만들고 테두리를 1px 겹치는 그룹을 따로 만들었습니다. 포커스된 칸은 위로 올라와 링이 가려지지 않습니다.",
+          "기존 부품으로는 안 되는 조합입니다. 각 입력이 자기 테두리와 둥근 모서리를 갖고 있어서, 안쪽 모서리를 직각으로 만들고 테두리를 1px 겹치는 그룹을 따로 만들었습니다. 포커스된 칸은 위로 올라와 링이 가려지지 않습니다.",
         Example: JoinedExample,
         code: `function JoinedGroup({ children }) {
   return (
@@ -1594,7 +1599,7 @@ export const PATTERN_PAGES: RecipePage[] = [
       },
       {
         title: "비밀번호 강도",
-        uses: "FieldShell + InputBase + 강도 막대",
+        uses: "FieldShell + Input + 강도 막대",
         standalone: true,
         description:
           "입력 아래에 네 칸짜리 막대를 둡니다. 막대는 장식(aria-hidden)이고, 강도는 안내 줄의 글자로 전합니다.",
@@ -1602,7 +1607,7 @@ export const PATTERN_PAGES: RecipePage[] = [
         code: `<FieldShell label="새 비밀번호" hint={"강도: " + STRENGTH_LABELS[score]}>
   {(a11y) => (
     <>
-      <InputBase {...a11y} type={visible ? "text" : "password"} rightSlot={/* 보임 토글 */} />
+      <Input {...a11y} type={visible ? "text" : "password"} rightSlot={/* 보임 토글 */} />
       <div className="flex gap-1" aria-hidden="true">
         {[1, 2, 3, 4].map((step) => (
           <span key={step} className={cn("h-1 flex-1 rounded-full", step <= score ? "bg-primary" : "bg-muted")} />
@@ -1620,14 +1625,13 @@ export const PATTERN_PAGES: RecipePage[] = [
           '비어 있을 때는 라벨이 입력 안에 있다가 포커스하거나 값이 생기면 위로 올라갑니다. placeholder에 공백 한 칸을 주고 :placeholder-shown으로 "비어 있음"을 CSS만으로 판단합니다.',
         Example: FloatingLabelExample,
         code: `<div className="relative">
-  <Input id={id} placeholder=" " className="peer pt-4.5 pb-0.5" />
+  <Input id={id} placeholder=" " className="peer" inputClassName="pt-4.5 pb-0.5" />
   <label
     htmlFor={id}
     className={cn(
       "pointer-events-none absolute left-3 text-muted-foreground transition-all",
       "top-1 text-xs",
-      "peer-placeholder-shown:top-3 peer-placeholder-shown:text-base",
-      "peer-focus:top-1 peer-focus:text-xs",
+      "peer-has-[:placeholder-shown:not(:focus)]:top-3 peer-has-[:placeholder-shown:not(:focus)]:text-base",
     )}
   >
     도서명
@@ -1641,11 +1645,11 @@ export const PATTERN_PAGES: RecipePage[] = [
     group: "패턴",
     name: "4. 포맷",
     summary:
-      "치는 동안 모양을 잡는 조합. 숫자만으로 이뤄진 포맷은 InputBase의 format으로 되고, 소수점이 들어가면 따로 구현해야 합니다.",
+      "치는 동안 모양을 잡는 조합. 숫자만으로 이뤄진 포맷은 Input의 format으로 되고, 소수점이 들어가면 따로 구현해야 합니다.",
     recipes: [
       {
         title: "자릿수 묶음 포맷",
-        uses: "InputBase(format) + groupDigits",
+        uses: "Input(format) + groupDigits",
         description:
           "묶음 크기와 구분자만 주면 포매터가 됩니다. 중간을 고치거나 구분자 위에서 지워도 커서가 제자리에 남습니다.",
         Example: FormatterGridExample,
@@ -1654,21 +1658,21 @@ export const PATTERN_PAGES: RecipePage[] = [
   ...
 };
 
-<InputBase aria-label="전화번호" format={groupDigits([3, 4, 4], "-")} />
-<InputBase aria-label="카드번호" format={groupDigits([4, 4, 4, 4], " ")} />
-<InputBase aria-label="유효기간" format={groupDigits([2, 2], "/")} />
-<InputBase aria-label="사업자번호" format={groupDigits([3, 2, 5], "-")} />`,
+<Input aria-label="전화번호" format={groupDigits([3, 4, 4], "-")} />
+<Input aria-label="카드번호" format={groupDigits([4, 4, 4, 4], " ")} />
+<Input aria-label="유효기간" format={groupDigits([2, 2], "/")} />
+<Input aria-label="사업자번호" format={groupDigits([3, 2, 5], "-")} />`,
       },
       {
         title: "금액 (정수)",
-        uses: "InputBase(format) + toLocaleString",
+        uses: "Input(format) + toLocaleString",
         description:
           "천 단위 콤마. 폼이 들고 있는 값은 콤마가 붙은 문자열이라, 숫자가 필요하면 콤마를 걷어냅니다.",
         Example: IntegerAmountExample,
         code: `const formatInteger = (digits: string) =>
   digits ? Number(digits.slice(0, 12)).toLocaleString("ko-KR") : "";
 
-<InputBase
+<Input
   aria-label="금액"
   format={formatInteger}
   inputClassName="text-right tabular-nums"
@@ -1677,7 +1681,7 @@ export const PATTERN_PAGES: RecipePage[] = [
       },
       {
         title: "금액 (소수점)",
-        uses: "InputBase + 직접 만든 onChange",
+        uses: "Input + 직접 만든 onChange",
         standalone: true,
         description:
           'format은 숫자 전용이라 소수점이 걸러집니다. 그래서 format을 쓰지 않고 같은 원리를 "숫자 + 소수점" 기준으로 직접 구현했습니다. 소수 둘째 자리까지 받고, 두 번째 소수점은 무시합니다.',
@@ -1697,7 +1701,7 @@ export const PATTERN_PAGES: RecipePage[] = [
   setAmount(formatted);
 };
 
-<InputBase inputMode="decimal" value={amount} onChange={handleChange} leftSlot={<span>$</span>} />`,
+<Input inputMode="decimal" value={amount} onChange={handleChange} leftSlot={<span>$</span>} />`,
       },
     ],
   },
@@ -1706,17 +1710,17 @@ export const PATTERN_PAGES: RecipePage[] = [
     group: "패턴",
     name: "5. 아래로 펼치기",
     summary:
-      '입력 아래에 목록이 뜨는 조합. 달력은 "조합 예시 › InputBase로"에 있습니다. 여기 있는 것들은 목록 부분을 새로 만들었습니다.',
+      '입력 아래에 목록이 뜨는 조합. 달력은 "조합 예시 › Input의 자리와 포맷"에 있습니다. 여기 있는 것들은 목록 부분을 새로 만들었습니다.',
     recipes: [
       {
         title: "자동완성",
-        uses: "InputBase + 직접 만든 목록",
+        uses: "Input + 직접 만든 목록",
         standalone: true,
         description:
           "치면 후보가 뜨고, 위아래 화살표로 옮겨 Enter로 고릅니다. 포커스는 계속 입력칸에 있습니다. Popover를 쓰지 않은 이유는 열릴 때 포커스를 가져가 타이핑이 끊기기 때문입니다.",
         Example: AutocompleteExample,
         code: `<div className="relative">
-  <InputBase
+  <Input
     role="combobox"
     aria-expanded={visible}
     aria-controls={listId}
@@ -1761,7 +1765,7 @@ export const PATTERN_PAGES: RecipePage[] = [
         uses: "inputShellClassName + 칩 + input",
         standalone: true,
         description:
-          "고른 값이 입력 안에 칩으로 쌓입니다. InputBase는 한 줄짜리라 칩이 감길 수 없어서, 껍데기 규정만 빌려 flex-wrap으로 다시 짰습니다. Enter나 쉼표로 추가하고, 비어 있을 때 Backspace로 마지막 태그를 지웁니다.",
+          "고른 값이 입력 안에 칩으로 쌓입니다. Input은 한 줄짜리라 칩이 감길 수 없어서, 껍데기 규정만 빌려 flex-wrap으로 다시 짰습니다. Enter나 쉼표로 추가하고, 비어 있을 때 Backspace로 마지막 태그를 지웁니다.",
         Example: TagInputExample,
         code: `<div className={cn(inputShellClassName, "flex-wrap gap-1.5 py-[7px]")}>
   {tags.map((tag) => (
@@ -1790,11 +1794,11 @@ export const PATTERN_PAGES: RecipePage[] = [
     group: "패턴",
     name: "6. 상태와 동작",
     summary:
-      '입력에 시간이나 모드가 얽히는 조합. 디바운스 검색은 "조합 예시 › InputBase로"의 "조회 중 표시"에 있습니다.',
+      '입력에 시간이나 모드가 얽히는 조합. 디바운스 검색은 "조합 예시 › Input의 자리와 포맷"의 "조회 중 표시"에 있습니다.',
     recipes: [
       {
         title: "비동기 검증",
-        uses: "FieldShell + InputBase + 스피너",
+        uses: "FieldShell + Input + 스피너",
         standalone: true,
         description:
           "입력이 멈추면 확인하고, 그동안 스피너를 보입니다. 결과는 아래 줄의 성공·에러 문구로 나옵니다. admin이나 book을 쳐 보세요.",
@@ -1806,7 +1810,7 @@ export const PATTERN_PAGES: RecipePage[] = [
   success={!checking && value && !taken ? "사용할 수 있는 아이디예요." : undefined}
 >
   {(a11y) => (
-    <InputBase
+    <Input
       {...a11y}
       aria-busy={checking}
       value={value}
@@ -1818,11 +1822,11 @@ export const PATTERN_PAGES: RecipePage[] = [
       },
       {
         title: "읽기 전용 + 복사",
-        uses: "InputBase(readOnly) + InputIconButton",
+        uses: "Input(readOnly) + InputIconButton",
         description:
           "고칠 수 없지만 가져갈 수 있는 값. 누르면 전체가 선택되고, 복사하면 아이콘과 버튼 이름이 잠깐 바뀝니다.",
         Example: ReadonlyCopyExample,
-        code: `<InputBase
+        code: `<Input
   aria-label="초대 링크"
   readOnly
   value={link}
@@ -1863,11 +1867,11 @@ export const PATTERN_PAGES: RecipePage[] = [
       },
       {
         title: "가려진 값",
-        uses: "InputBase(readOnly) + InputIconButton",
+        uses: "Input(readOnly) + InputIconButton",
         description:
           "끝 네 자리만 보이다가 버튼으로 전체를 봅니다. 비밀번호와 달리 type을 바꾸지 않고 보여줄 문자열 자체를 바꿉니다.",
         Example: MaskedValueExample,
-        code: `<InputBase
+        code: `<Input
   aria-label="API 키"
   readOnly
   value={visible ? secret : "•".repeat(secret.length - 4) + secret.slice(-4)}

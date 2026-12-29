@@ -3,7 +3,7 @@
 import { SearchIcon } from "lucide-react";
 import { Controller, useFormContext } from "react-hook-form";
 
-import { FormInput } from "@/shared/ui";
+import { FormInput, InputIconButton } from "@/shared/ui";
 
 import type { SearchBookParams } from "../model";
 
@@ -31,14 +31,15 @@ export function SearchBookQueryInput({ onSearch }: SearchBookQueryInputProps) {
           placeholder="검색어를 입력하세요."
           autoFocus
           autoComplete="off"
-          icon={SearchIcon}
-          iconPosition="right"
-          // FormInput의 아이콘 버튼은 type="button"이라 폼을 제출하지 않는다.
-          // 그래서 Enter와 같은 동작을 직접 걸어준다.
-          iconLabel="검색"
-          onIconClick={onSearch}
+          rightSlot={
+            // type="button"이라 폼을 제출하지 않는다. Enter와 같은 동작을 직접 걸어준다.
+            <InputIconButton
+              icon={SearchIcon}
+              label="검색"
+              onClick={onSearch}
+            />
+          }
           className="md:max-w-md"
-          inputClassName="text-muted-foreground"
           {...field}
         />
       )}

@@ -173,8 +173,16 @@ export function CreateReadingGoalForm({
           render={({ field }) => (
             <FormInput
               id="reading-goal-target"
-              label={`목표 (${unit})`}
+              label="목표"
+              // 단위는 칸 안에만 보인다. 낭독기에는 칸의 이름으로 알린다.
+              aria-label={`목표 (${unit})`}
               inputMode="numeric"
+              rightSlot={
+                <span className="text-sm" aria-hidden="true">
+                  {unit}
+                </span>
+              }
+              inputClassName="text-right tabular-nums"
               placeholder="예: 20"
               error={errors.targetValue?.message}
               {...field}

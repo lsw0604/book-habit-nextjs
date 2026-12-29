@@ -84,7 +84,7 @@ function EmailField({ control }: { control: Control<RegisterType> }) {
           id="email"
           type="email"
           label="이메일"
-          icon={MailIcon}
+          leftSlot={<MailIcon className="size-4" aria-hidden="true" />}
           autoComplete="off"
           error={errors.email?.message}
           {...field}
@@ -103,7 +103,7 @@ function NameField({ control }: { control: Control<RegisterType> }) {
         <FormInput
           id="name"
           label="이름"
-          icon={UserIcon}
+          leftSlot={<UserIcon className="size-4" aria-hidden="true" />}
           autoComplete="off"
           error={errors.name?.message}
           {...field}

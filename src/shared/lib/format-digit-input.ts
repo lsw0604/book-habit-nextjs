@@ -3,7 +3,7 @@
  * (예: 20250115 → 2025-01-15)
  *
  * DOM을 모르는 문자열 계산만 담는다. 실제 입력칸에 반영하는 쪽은
- * `shared/ui/input`의 `InputBase`와 `InputDatepicker`다.
+ * `shared/ui/input`의 `Input`와 `InputDatepicker`다.
  */
 
 export const extractDigits = (input: string, maxLength?: number): string =>

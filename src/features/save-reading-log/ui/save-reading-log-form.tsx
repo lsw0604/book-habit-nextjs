@@ -175,6 +175,12 @@ export function SaveReadingLogForm({
                 id="reading-log-start-page"
                 label="시작 쪽"
                 inputMode="numeric"
+                rightSlot={
+                  <span className="text-sm" aria-hidden="true">
+                    쪽
+                  </span>
+                }
+                inputClassName="text-right tabular-nums"
                 error={errors.startPage?.message}
                 {...field}
               />
@@ -188,6 +194,12 @@ export function SaveReadingLogForm({
                 id="reading-log-end-page"
                 label="종료 쪽"
                 inputMode="numeric"
+                rightSlot={
+                  <span className="text-sm" aria-hidden="true">
+                    쪽
+                  </span>
+                }
+                inputClassName="text-right tabular-nums"
                 error={errors.endPage?.message}
                 {...field}
               />

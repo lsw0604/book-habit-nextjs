@@ -19,7 +19,6 @@ import {
   FieldError,
   FormInput,
   Input,
-  InputBase,
   InputIconButton,
   Label,
   Popover,
@@ -30,7 +29,7 @@ import {
 import type { RecipePage } from "./demo-storybook";
 
 /**
- * `Input` · `InputBase` · `FormInput`을 어떻게 조합하는지 보여주는 예시 모음.
+ * `Input`과 `FormInput`을 어떻게 조합하는지 보여주는 예시 모음.
  *
  * 지금 화면에서 쓰이지 않는 조합도 일부러 넣었다 — "이런 입력이 필요하면
  * 어느 층에서 무엇을 붙이면 되는가"를 눈으로 보려는 용도다.
@@ -152,7 +151,7 @@ function HorizontalLabelExample() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* InputBase로 조합                                                            */
+/* Input의 자리와 포맷                                                         */
 /* -------------------------------------------------------------------------- */
 
 function SearchExample() {
@@ -160,7 +159,7 @@ function SearchExample() {
   const [query, setQuery] = useState("데미안");
 
   return (
-    <InputBase
+    <Input
       ref={inputRef}
       aria-label="책 검색"
       placeholder="책 제목, 저자"
@@ -195,7 +194,7 @@ function LoadingSearchExample() {
   }, [query]);
 
   return (
-    <InputBase
+    <Input
       aria-label="책 검색"
       placeholder="입력하면 0.8초간 조회 중으로 표시돼요"
       value={query}
@@ -219,7 +218,7 @@ function PasswordToggleExample() {
   const [visible, setVisible] = useState(false);
 
   return (
-    <InputBase
+    <Input
       aria-label="비밀번호"
       type={visible ? "text" : "password"}
       defaultValue="book-habit"
@@ -239,7 +238,7 @@ function UnitSuffixExample() {
   const [page, setPage] = useState("128");
 
   return (
-    <InputBase
+    <Input
       aria-label="읽은 쪽수"
       inputMode="numeric"
       className="w-40"
@@ -257,7 +256,7 @@ function CounterExample() {
   const [title, setTitle] = useState("데미안을 다시 읽고");
 
   return (
-    <InputBase
+    <Input
       aria-label="서평 제목"
       maxLength={TITLE_MAX}
       value={title}
@@ -290,7 +289,7 @@ function TagAddExample() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <InputBase
+      <Input
         aria-label="태그 추가"
         placeholder="태그를 입력하고 Enter"
         value={draft}
@@ -312,8 +311,6 @@ function TagAddExample() {
 }
 
 function FormattedFieldExample() {
-  const id = useId();
-  const errorId = `${id}-error`;
   const [value, setValue] = useState("");
   const [touched, setTouched] = useState(false);
 
@@ -322,20 +319,16 @@ function FormattedFieldExample() {
     touched && value && !complete ? "날짜를 끝까지 입력해주세요." : undefined;
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>다 읽은 날</Label>
-      <InputBase
-        id={id}
-        placeholder="YYYY-MM-DD"
-        format={formatDateDigits}
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        onBlur={() => setTouched(true)}
-        aria-invalid={!!error}
-        aria-describedby={error ? errorId : undefined}
-      />
-      {error && <FieldError id={errorId}>{error}</FieldError>}
-    </div>
+    <FormInput
+      id="recipe-formatted-date"
+      label="다 읽은 날"
+      placeholder="YYYY-MM-DD"
+      format={formatDateDigits}
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      onBlur={() => setTouched(true)}
+      error={error}
+    />
   );
 }
 
@@ -346,7 +339,7 @@ function MiniDatepickerExample() {
   const selected = text.length === 10 && isValid(parsed) ? parsed : undefined;
 
   return (
-    <InputBase
+    <Input
       aria-label="날짜"
       placeholder="YYYY-MM-DD"
       format={formatDateDigits}
@@ -423,26 +416,22 @@ function TwoColumnExample() {
 function ClearableFormInputExample() {
   const [query, setQuery] = useState("데미안");
 
-  // onIconClick과 iconLabel은 짝이라, 버튼이 있을 때와 없을 때를 나눠 그린다
-  return query ? (
+  return (
     <FormInput
       id="recipe-clearable"
       label="검색어"
       value={query}
       onChange={(e) => setQuery(e.target.value)}
-      icon={XIcon}
-      iconPosition="right"
-      onIconClick={() => setQuery("")}
-      iconLabel="검색어 지우기"
-    />
-  ) : (
-    <FormInput
-      id="recipe-clearable"
-      label="검색어"
-      value={query}
-      onChange={(e) => setQuery(e.target.value)}
-      icon={SearchIcon}
-      iconPosition="right"
+      leftSlot={<SearchIcon className="size-4" aria-hidden="true" />}
+      rightSlot={
+        query && (
+          <InputIconButton
+            icon={XIcon}
+            label="검색어 지우기"
+            onClick={() => setQuery("")}
+          />
+        )
+      }
     />
   );
 }
@@ -482,7 +471,7 @@ export const RECIPE_PAGES: RecipePage[] = [
     group: "조합 예시",
     name: "Input으로",
     summary:
-      "가장 아래 층. 라벨·에러·옆 버튼을 직접 배치해야 할 때 씁니다. 연결(id, aria-*)도 직접 합니다.",
+      "라벨·에러·옆 버튼을 직접 배치해야 할 때 씁니다. 연결(id, aria-*)도 직접 합니다.",
     recipes: [
       {
         title: "라벨과 에러를 직접 연결",
@@ -545,21 +534,21 @@ const errorId = id + "-error";
     ],
   },
   {
-    id: "recipes-input-base",
+    id: "recipes-input-slots",
     group: "조합 예시",
-    name: "InputBase로",
+    name: "Input의 자리와 포맷",
     summary:
       "입력 안쪽 좌우에 무언가를 넣거나, 숫자 포맷이 필요할 때 씁니다. 슬롯에는 아이콘·버튼·글자·팝오버 트리거 무엇이든 들어갑니다.",
     recipes: [
       {
         title: "검색창",
-        uses: "InputBase + 장식 아이콘 + InputIconButton",
+        uses: "Input + 장식 아이콘 + InputIconButton",
         description:
           "값이 있을 때만 지우기 버튼을 보이고, 누른 뒤 포커스를 입력칸으로 되돌립니다. 포커스 복귀는 호출부가 ref로 직접 합니다.",
         Example: SearchExample,
         code: `const inputRef = useRef<HTMLInputElement>(null);
 
-<InputBase
+<Input
   ref={inputRef}
   aria-label="책 검색"
   value={query}
@@ -581,11 +570,11 @@ const errorId = id + "-error";
       },
       {
         title: "조회 중 표시",
-        uses: "InputBase + 스피너",
+        uses: "Input + 스피너",
         description:
           "슬롯은 상태에 따라 바꿔 끼울 수 있습니다. 입력에는 aria-busy를, 스피너에는 이름을 줍니다.",
         Example: LoadingSearchExample,
-        code: `<InputBase
+        code: `<Input
   aria-label="책 검색"
   aria-busy={searching}
   leftSlot={<SearchIcon className="size-4" aria-hidden="true" />}
@@ -602,11 +591,11 @@ const errorId = id + "-error";
       },
       {
         title: "비밀번호 토글",
-        uses: "InputBase + 장식 아이콘 + InputIconButton",
+        uses: "Input + 장식 아이콘 + InputIconButton",
         description:
-          "PasswordInput이 하는 일을 InputBase로 직접 쓴 모습입니다. 왼쪽 자물쇠와 오른쪽 토글을 함께 둘 수 있습니다.",
+          "PasswordInput이 하는 일을 직접 쓴 모습입니다. 왼쪽 자물쇠와 오른쪽 토글을 함께 둘 수 있습니다.",
         Example: PasswordToggleExample,
-        code: `<InputBase
+        code: `<Input
   aria-label="비밀번호"
   type={visible ? "text" : "password"}
   leftSlot={<LockIcon className="size-4" aria-hidden="true" />}
@@ -621,11 +610,11 @@ const errorId = id + "-error";
       },
       {
         title: "단위 접미사",
-        uses: "InputBase + 글자 슬롯",
+        uses: "Input + 글자 슬롯",
         description:
           "슬롯에 아이콘이 아닌 글자를 넣습니다. 숫자는 오른쪽 정렬 + tabular-nums로 단위에 붙여 읽히게 합니다.",
         Example: UnitSuffixExample,
-        code: `<InputBase
+        code: `<Input
   aria-label="읽은 쪽수"
   inputMode="numeric"
   className="w-40"
@@ -637,11 +626,11 @@ const errorId = id + "-error";
       },
       {
         title: "글자 수 카운터",
-        uses: "InputBase + 글자 슬롯",
+        uses: "Input + 글자 슬롯",
         description:
           "남은 글자 수를 입력 안에 둡니다. 바뀔 때 스크린리더가 읽도록 aria-live를 겁니다.",
         Example: CounterExample,
-        code: `<InputBase
+        code: `<Input
   aria-label="서평 제목"
   maxLength={30}
   value={title}
@@ -655,12 +644,12 @@ const errorId = id + "-error";
       },
       {
         title: "입력하고 추가",
-        uses: "form + InputBase + InputIconButton(type=submit)",
+        uses: "form + Input + InputIconButton(type=submit)",
         description:
           "버튼을 submit으로 두면 Enter와 버튼 클릭이 같은 경로를 탑니다. 비어 있으면 버튼을 비활성화합니다.",
         Example: TagAddExample,
         code: `<form onSubmit={handleSubmit}>
-  <InputBase
+  <Input
     aria-label="태그 추가"
     value={draft}
     onChange={(e) => setDraft(e.target.value)}
@@ -677,30 +666,28 @@ const errorId = id + "-error";
       },
       {
         title: "포매터 + 라벨 + 에러",
-        uses: "Label + InputBase(format) + FieldError",
+        uses: "FormInput(format)",
         description:
-          "FormInput이 아직 format을 받지 않으므로, 포맷이 필요한 필드는 지금은 이렇게 직접 조합합니다. 쓰다 만 채로 떠나면 에러가 뜹니다.",
+          "format에 넣은 함수가 치는 동안 모양을 잡습니다. FormInput도 format을 그대로 받으므로 라벨과 에러를 직접 잇지 않아도 됩니다. 쓰다 만 채로 떠나면 에러가 뜹니다.",
         Example: FormattedFieldExample,
-        code: `<Label htmlFor={id}>다 읽은 날</Label>
-<InputBase
-  id={id}
+        code: `<FormInput
+  id="finished-date"
+  label="다 읽은 날"
   placeholder="YYYY-MM-DD"
   format={formatDateDigits}
   value={value}
   onChange={(e) => setValue(e.target.value)}   // 포맷된 값이 온다
   onBlur={() => setTouched(true)}
-  aria-invalid={!!error}
-  aria-describedby={error ? errorId : undefined}
-/>
-{error && <FieldError id={errorId}>{error}</FieldError>}`,
+  error={error}
+/>`,
       },
       {
         title: "달력 + 포매터 + 지우기",
-        uses: "InputBase(format) + Popover + Calendar + InputIconButton × 2",
+        uses: "Input(format) + Popover + Calendar + InputIconButton × 2",
         description:
           "InputDatepicker와 같은 구성을 슬롯으로 다시 만든 모습입니다. 타이핑과 달력이 같은 문자열 값을 공유합니다.",
         Example: MiniDatepickerExample,
-        code: `<InputBase
+        code: `<Input
   aria-label="날짜"
   format={formatDateDigits}
   value={text}
@@ -763,26 +750,23 @@ const errorId = id + "-error";
 </div>`,
       },
       {
-        title: "아이콘으로 지우기",
-        uses: "FormInput + icon + onIconClick",
+        title: "아이콘과 지우기 버튼",
+        uses: "FormInput + leftSlot + rightSlot",
         description:
-          "지금의 FormInput은 아이콘이 한쪽에 하나뿐이고, onIconClick과 iconLabel이 짝이라 버튼이 있을 때와 없을 때를 나눠 그려야 합니다. 양쪽 아이콘이 필요하면 InputBase로 내려갑니다.",
+          "Input의 자리를 FormInput에서도 그대로 씁니다. 값이 있을 때만 지우기 버튼을 넘깁니다.",
         Example: ClearableFormInputExample,
-        code: `query ? (
-  <FormInput
-    id="q" label="검색어" value={query} onChange={...}
-    icon={XIcon}
-    iconPosition="right"
-    onIconClick={() => setQuery("")}
-    iconLabel="검색어 지우기"
-  />
-) : (
-  <FormInput
-    id="q" label="검색어" value={query} onChange={...}
-    icon={SearchIcon}
-    iconPosition="right"
-  />
-)`,
+        code: `<FormInput
+  id="q"
+  label="검색어"
+  value={query}
+  onChange={...}
+  leftSlot={<SearchIcon className="size-4" aria-hidden="true" />}
+  rightSlot={
+    query && (
+      <InputIconButton icon={XIcon} label="검색어 지우기" onClick={() => setQuery("")} />
+    )
+  }
+/>`,
       },
       {
         title: "묶어서 잠그기",
