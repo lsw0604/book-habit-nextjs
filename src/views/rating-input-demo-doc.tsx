@@ -13,7 +13,12 @@ function RatingStory({ name, initial }: { name: string; initial: number }) {
 
   return (
     <Story name={name} value={String(value)}>
-      <RatingInput aria-label={name} value={value} onChange={setValue} />
+      <RatingInput
+        aria-label={name}
+        prompt="이 책은 어땠나요?"
+        value={value}
+        onChange={setValue}
+      />
     </Story>
   );
 }
@@ -26,6 +31,7 @@ function RatingInputStories() {
       <Story name="저장하는 동안">
         <RatingInput
           aria-label="저장하는 동안"
+          prompt="이 책은 어땠나요?"
           value={3}
           disabled
           onChange={() => {}}
@@ -60,6 +66,12 @@ export const RATING_INPUT_DOC: ComponentDoc = {
       type: "number",
       defaultValue: "필수",
       description: "0~5. 0은 아직 매기지 않음입니다.",
+    },
+    {
+      name: "prompt",
+      type: "string",
+      defaultValue: "필수",
+      description: "매기기 전에 별 옆에서 묻는 말. 매기면 별의 뜻이 옵니다.",
     },
     {
       name: "onChange",

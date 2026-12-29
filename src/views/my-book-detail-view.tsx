@@ -10,6 +10,7 @@ import {
 } from "@/entities/book";
 import { useFetchBookNote } from "@/entities/book-note";
 import {
+  MY_BOOK_STATUS,
   MyBookStatusBadge,
   useFetchMyBookDetail,
   type MyBookDetail,
@@ -132,20 +133,32 @@ function Breadcrumb({ title }: { title: string }) {
   );
 }
 
+/**
+ * 다 읽은 책은 진행률을 빼고 그 자리를 별점이 쓴다. 기록 없이 완독으로 바꾼 책은 현재 쪽이
+ * 0이라, 진행률을 보이면 다 읽고도 0%로 나온다.
+ */
 function MyBookProgress({ myBook }: { myBook: MyBookDetail }) {
+  const isRead = myBook.status === MY_BOOK_STATUS.READ;
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] leading-normal text-foreground-variant tabular-nums">
         <MyBookStatusBadge status={myBook.status} />
         {myBook.readCount > 1 ? <span>{myBook.readCount}회 완독</span> : null}
-        <span>
-          {myBook.pageProgressLabel}
-          {myBook.progress !== null ? ` · ${myBook.progress}%` : ""}
-        </span>
+        {isRead ? (
+          myBook.totalPage ? (
+            <span>{myBook.totalPage}쪽</span>
+          ) : null
+        ) : (
+          <span>
+            {myBook.pageProgressLabel}
+            {myBook.progress !== null ? ` · ${myBook.progress}%` : ""}
+          </span>
+        )}
       </div>
 
       {/* 총 쪽수를 모르면 바를 뺀다. 빈 바는 "0% 읽음"으로 읽힌다. */}
-      {myBook.progress !== null ? (
+      {!isRead && myBook.progress !== null ? (
         <Progress
           value={myBook.progress}
           label={`${myBook.book.title} 읽기 진행률`}

@@ -23,6 +23,8 @@ interface RatingInputProps {
   "aria-label": string;
   /** 0~5. 0은 "아직 매기지 않음"이다. */
   value: number;
+  /** 매기기 전에 별 옆에서 묻는 말. 매기면 그 자리에 별의 뜻이 온다. */
+  prompt: string;
   /** 값이 달라질 때만 부른다. 지우면 0이다. */
   onChange: (value: number) => void;
   /** 저장하는 동안 막는다. 포커스를 잃지 않게 `disabled` 속성은 쓰지 않는다. */
@@ -39,6 +41,7 @@ interface RatingInputProps {
 export function RatingInput({
   "aria-label": ariaLabel,
   value,
+  prompt,
   onChange,
   disabled = false,
   className,
@@ -91,7 +94,7 @@ export function RatingInput({
         aria-label={ariaLabel}
         aria-disabled={disabled}
         // 첫 별이 위아래 글과 같은 줄에서 시작하게, 버튼 안쪽 여백만큼 당긴다.
-        className="-ml-1.5 flex pointer-coarse:-ml-2.5"
+        className="-ml-1.25 flex pointer-coarse:-ml-2.25"
         onPointerLeave={() => setPreview(null)}
       >
         {STARS.map((star) => (
@@ -103,7 +106,7 @@ export function RatingInput({
             aria-disabled={disabled}
             aria-label={`별 ${star}개, ${RATING_LABELS[star]}`}
             tabIndex={star === (value || 1) ? 0 : -1}
-            className="flex size-8 items-center justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed pointer-coarse:size-11"
+            className="flex size-9 items-center justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed pointer-coarse:size-11"
             onClick={() => select(star)}
             onKeyDown={(event) => handleKeyDown(event, star)}
             onPointerEnter={(event) => {
@@ -114,7 +117,7 @@ export function RatingInput({
               aria-hidden
               strokeWidth={1.5}
               className={cn(
-                "size-5 transition-colors duration-120 motion-reduce:transition-none pointer-coarse:size-6",
+                "size-6.5 transition-colors duration-120 motion-reduce:transition-none",
                 star <= shown
                   ? "fill-foreground text-foreground"
                   : "fill-transparent text-input",
@@ -127,9 +130,9 @@ export function RatingInput({
       <span
         aria-hidden
         // "지우기"가 생겨도 아래 내용이 밀리지 않게 그 버튼만큼 높이를 잡아 둔다.
-        className="flex min-h-8 items-center text-[0.8125rem] leading-normal text-foreground-variant pointer-coarse:min-h-11"
+        className="flex min-h-9 items-center text-[0.9375rem] leading-normal font-semibold text-foreground pointer-coarse:min-h-11"
       >
-        {RATING_LABELS[shown] ?? "별점을 매겨보세요"}
+        {RATING_LABELS[shown] ?? prompt}
       </span>
 
       {value > 0 ? (
@@ -138,7 +141,8 @@ export function RatingInput({
           size="sm"
           aria-label="별점 지우기"
           aria-disabled={disabled}
-          className="px-2 text-muted-foreground"
+          // 별과 붙어 있으면 잘못 누르기 쉬워 오른쪽 끝에 둔다.
+          className="-mr-2 ml-auto px-2 text-muted-foreground"
           onClick={() => {
             if (disabled) return;
             // 지우면 이 버튼이 사라진다. 포커스가 문서 처음으로 튀지 않게 먼저 옮긴다.

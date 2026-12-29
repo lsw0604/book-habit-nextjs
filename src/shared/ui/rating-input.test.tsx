@@ -8,7 +8,14 @@ const star = (count: number) =>
 
 it("누른 별의 개수를 알리고, 이미 고른 별은 다시 알리지 않는다", () => {
   const onChange = vi.fn();
-  render(<RatingInput aria-label="내 별점" value={3} onChange={onChange} />);
+  render(
+    <RatingInput
+      aria-label="내 별점"
+      prompt="어땠나요?"
+      value={3}
+      onChange={onChange}
+    />,
+  );
 
   expect(star(3).getAttribute("aria-checked")).toBe("true");
   fireEvent.click(star(3));
@@ -19,7 +26,14 @@ it("누른 별의 개수를 알리고, 이미 고른 별은 다시 알리지 않
 
 it("화살표로는 미리 보기만 하고, 누를 때 정한다", () => {
   const onChange = vi.fn();
-  render(<RatingInput aria-label="내 별점" value={0} onChange={onChange} />);
+  render(
+    <RatingInput
+      aria-label="내 별점"
+      prompt="어땠나요?"
+      value={0}
+      onChange={onChange}
+    />,
+  );
 
   star(1).focus();
   fireEvent.keyDown(star(1), { key: "ArrowRight" });
@@ -35,7 +49,14 @@ it("화살표로는 미리 보기만 하고, 누를 때 정한다", () => {
 });
 
 it("양 끝에서는 반대쪽으로 넘어가지 않는다", () => {
-  render(<RatingInput aria-label="내 별점" value={5} onChange={() => {}} />);
+  render(
+    <RatingInput
+      aria-label="내 별점"
+      prompt="어땠나요?"
+      value={5}
+      onChange={() => {}}
+    />,
+  );
 
   star(5).focus();
   fireEvent.keyDown(star(5), { key: "ArrowRight" });
@@ -46,14 +67,40 @@ it("양 끝에서는 반대쪽으로 넘어가지 않는다", () => {
   expect(document.activeElement).toBe(star(1));
 });
 
+it("매기기 전에는 물어보고, 매기면 그 자리에 뜻을 보인다", () => {
+  const props = {
+    "aria-label": "내 별점",
+    prompt: "이 책은 어땠나요?",
+    onChange: () => {},
+  };
+  const { rerender } = render(<RatingInput {...props} value={0} />);
+  expect(screen.getByText("이 책은 어땠나요?")).toBeTruthy();
+
+  rerender(<RatingInput {...props} value={4} />);
+  expect(screen.queryByText("이 책은 어땠나요?")).toBeNull();
+  expect(screen.getByText("좋았어요")).toBeTruthy();
+});
+
 it("매긴 별점만 지울 수 있고, 지우면 포커스가 별로 돌아온다", () => {
   const onChange = vi.fn();
   const { rerender } = render(
-    <RatingInput aria-label="내 별점" value={0} onChange={onChange} />,
+    <RatingInput
+      aria-label="내 별점"
+      prompt="어땠나요?"
+      value={0}
+      onChange={onChange}
+    />,
   );
   expect(screen.queryByRole("button", { name: "별점 지우기" })).toBeNull();
 
-  rerender(<RatingInput aria-label="내 별점" value={4} onChange={onChange} />);
+  rerender(
+    <RatingInput
+      aria-label="내 별점"
+      prompt="어땠나요?"
+      value={4}
+      onChange={onChange}
+    />,
+  );
   fireEvent.click(screen.getByRole("button", { name: "별점 지우기" }));
 
   expect(onChange.mock.calls).toEqual([[0]]);
@@ -63,7 +110,13 @@ it("매긴 별점만 지울 수 있고, 지우면 포커스가 별로 돌아온�
 it("막힌 동안에는 고르거나 지울 수 없지만 포커스는 잃지 않는다", () => {
   const onChange = vi.fn();
   render(
-    <RatingInput aria-label="내 별점" value={4} disabled onChange={onChange} />,
+    <RatingInput
+      aria-label="내 별점"
+      prompt="어땠나요?"
+      value={4}
+      disabled
+      onChange={onChange}
+    />,
   );
 
   star(2).focus();

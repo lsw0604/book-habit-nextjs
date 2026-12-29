@@ -1,4 +1,10 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { BookNoteDTO, BookNoteTemplateDTO } from "@/entities/book-note";
@@ -217,4 +223,36 @@ it("다 읽은 책은 책 제목 아래에서 별점을 고칠 수 있다", asyn
   );
   // 고르는 칸이 값도 보이므로 글자로 한 번 더 적지 않는다.
   expect(screen.queryByText(/4\.0/)).toBeNull();
+});
+
+it("다 읽은 책은 기록이 없어도 0%로 보이지 않고, 진행 바 없이 쪽수만 보인다", async () => {
+  renderDetail({
+    logs: [],
+    quotes: [],
+    note: null,
+    myBook: { status: "READ", currentPage: 0 },
+  });
+
+  const rating = await screen.findByRole("radiogroup", { name: "내 별점" });
+  const header = within(rating.closest("header")!);
+
+  expect(header.getByText("300쪽")).toBeTruthy();
+  expect(header.queryByText(/0%/)).toBeNull();
+  expect(header.queryByRole("progressbar")).toBeNull();
+});
+
+it("다시 읽는 책은 진행 바를 남기고, 매긴 별점은 그 아래에 보인다", async () => {
+  renderDetail({
+    logs: [LOG],
+    quotes: [],
+    note: null,
+    myBook: { status: "CURRENTLY_READING", rating: 4 },
+  });
+
+  const rating = await screen.findByRole("radiogroup", { name: "내 별점" });
+  const progress = screen.getByRole("progressbar");
+
+  expect(
+    progress.compareDocumentPosition(rating) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
 });

@@ -20,6 +20,7 @@ export function RateMyBook({ myBook }: { myBook: MyBookDetail }) {
     <div className="flex flex-col gap-1">
       <RatingInput
         aria-label="내 별점"
+        prompt="이 책은 어땠나요?"
         value={myBook.rating}
         disabled={isPending}
         onChange={(rating) => mutate({ id: myBook.id, payload: { rating } })}
