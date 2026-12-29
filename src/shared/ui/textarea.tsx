@@ -1,5 +1,6 @@
 "use client";
 
+import { cva, type VariantProps } from "class-variance-authority";
 import {
   useId,
   type ComponentProps,
@@ -9,25 +10,39 @@ import {
 
 import { cn, describeTextLimit, type TextLimit } from "@/shared/lib";
 
-import { textareaVariants, type TextareaVariantProps } from "./textarea";
+/** 글씨는 쓴 글이 상세에서 보이는 모습과 같다. Input(15px)보다 큰 것도 그래서다. */
+const textareaVariants = cva("", {
+  variants: {
+    variant: {
+      /** 메모, 노트처럼 내가 쓴 글 */
+      default: "text-base leading-[1.6]",
+      /** 책에서 옮겨 적은 문장 */
+      quote: "text-[1.0625rem] leading-[1.6] font-semibold",
+    },
+  },
+  defaultVariants: { variant: "default" },
+});
 
-interface TextareaBaseProps
-  extends
-    Omit<
-      ComponentProps<"textarea">,
-      // 브라우저의 `maxLength`는 붙여넣은 글을 말없이 자른다. `limit`을 쓴다.
-      "className" | "maxLength"
-    >,
-    TextareaVariantProps {
-  value: string;
-  /** 글자 수 상한. 넘겨도 자르지 않고 얼마나 줄일지 알린다. */
-  limit?: number;
-  /** 글 아래 왼쪽 자리. 이 칸에 무언가를 하는 버튼을 둔다. */
-  footerSlot?: ReactNode;
-  /** 바깥 껍데기용. textarea 자체는 `textareaClassName`을 쓴다 (`InputBase`와 같은 규칙) */
-  className?: string;
-  textareaClassName?: string;
-}
+type TextareaProps = Omit<
+  ComponentProps<"textarea">,
+  // 브라우저의 `maxLength`는 붙여넣은 글을 말없이 자른다. `limit`을 쓴다.
+  "className" | "maxLength" | "value"
+> &
+  VariantProps<typeof textareaVariants> & {
+    /** 글 아래 왼쪽 자리. 이 칸에 무언가를 하는 버튼을 둔다. */
+    footerSlot?: ReactNode;
+    /** 테두리가 있는 바깥 상자용. textarea 자체는 `textareaClassName`을 쓴다. */
+    className?: string;
+    textareaClassName?: string;
+  } & (
+    | {
+        /** 글자 수 상한. 넘겨도 자르지 않고 얼마나 줄일지 알린다. */
+        limit: number;
+        /** 글자를 세려면 지금 값을 알아야 한다. */
+        value: string;
+      }
+    | { limit?: undefined; value?: string }
+  );
 
 const LIMIT_CLASS_NAMES: Record<TextLimit["state"], string> = {
   ok: "text-muted-foreground",
@@ -43,12 +58,16 @@ const ANNOUNCEMENTS: Record<TextLimit["state"], string> = {
 };
 
 /**
- * 글과 버튼, 남은 글자 수를 한 테두리에 담는 긴 글 입력(DESIGN.md Textarea의 컴포저).
+ * 긴 글 입력. 글자 수(`limit`)와 안쪽 버튼(`footerSlot`)은 줄 때만 한 테두리 안에 나온다.
  *
- * 안쪽 어디에 포커스가 가든 바깥 테두리가 켜진다. 라벨과 오류 문구는 포함하지 않는다 —
- * 그건 `FormTextarea`의 몫이다.
+ * - 테두리와 상태 규칙은 `Input`과 같고, 안쪽 어디에 포커스가 가든 바깥 테두리가 켜진다.
+ * - 세 줄에서 시작해 내용만큼 늘다가 열 줄에서 멈추고 안에서 스크롤한다. 줄 수(`lh`)로
+ *   잡아 글씨가 달라도 줄 수가 같다. 내용만큼 늘지 않는 브라우저에서는 손잡이로 늘린다.
+ * - 라벨과 오류 문구는 포함하지 않는다. 그건 `FormTextarea`의 몫이다.
+ *
+ * `shadcn add textarea`로 다시 설치하면 덮어써진다.
  */
-function TextareaBase({
+function Textarea({
   value,
   limit,
   footerSlot,
@@ -59,10 +78,10 @@ function TextareaBase({
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   ...props
-}: TextareaBaseProps) {
+}: TextareaProps) {
   const limitId = useId();
   const textLimit =
-    limit === undefined ? null : describeTextLimit(value, limit);
+    limit === undefined ? null : describeTextLimit(value ?? "", limit);
   const hasFooterSlot = footerSlot != null && footerSlot !== false;
 
   /** 테두리 안은 모두 쓰는 자리로 보인다. 아래 빈 곳을 눌러도 이어 쓸 수 있게 한다. */
@@ -75,7 +94,7 @@ function TextareaBase({
 
   return (
     <div
-      data-slot="textarea-base"
+      data-slot="textarea"
       className={cn(
         "flex w-full flex-col gap-2 rounded-md border border-input bg-background px-3 py-2.5 transition-colors",
         "focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20",
@@ -85,10 +104,11 @@ function TextareaBase({
       )}
     >
       <textarea
-        data-slot="textarea-base-control"
+        data-slot="textarea-control"
         className={cn(
+          "field-sizing-content max-h-[10lh] min-h-[3lh] w-full min-w-0 resize-none bg-transparent outline-none not-supports-[field-sizing:content]:resize-y",
+          "placeholder:font-normal placeholder:text-placeholder disabled:cursor-not-allowed",
           textareaVariants({ variant }),
-          "max-h-[10lh] min-h-[3lh] bg-transparent",
           textareaClassName,
         )}
         value={value}
@@ -103,7 +123,7 @@ function TextareaBase({
 
       {textLimit || hasFooterSlot ? (
         <div
-          data-slot="textarea-base-footer"
+          data-slot="textarea-footer"
           className={cn(
             "flex min-h-5 flex-wrap items-center justify-between gap-x-4 gap-y-1",
             disabled ? "cursor-not-allowed" : "cursor-text",
@@ -138,4 +158,4 @@ function TextareaBase({
   );
 }
 
-export { TextareaBase };
+export { Textarea };

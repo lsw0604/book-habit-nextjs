@@ -3,7 +3,7 @@
 import { ImportIcon } from "lucide-react";
 import { useState } from "react";
 
-import { Button, FormTextarea, Textarea, TextareaBase } from "@/shared/ui";
+import { Button, FormTextarea, Textarea } from "@/shared/ui";
 
 import { Story, type ComponentDoc } from "./demo-storybook";
 
@@ -13,39 +13,13 @@ const QUOTE = "육신이 흐느적흐느적하도록 피로했을 때만 정신�
 const NOTE =
   "주인공은 아무것도 하지 않는 것처럼 보이지만, 문장은 쉬지 않고 움직인다.";
 
-function TextareaStories() {
-  return (
-    <>
-      <Story name="기본">
-        <Textarea aria-label="기본 긴 글" placeholder="무엇이 남았나요?" />
-      </Story>
-      <Story name="내가 쓴 글 (default)">
-        <Textarea aria-label="내가 쓴 글" defaultValue={NOTE} />
-      </Story>
-      <Story name="옮겨 적은 문장 (quote)">
-        <Textarea
-          variant="quote"
-          aria-label="옮겨 적은 문장"
-          defaultValue={QUOTE}
-        />
-      </Story>
-      <Story name="에러 (aria-invalid)">
-        <Textarea aria-label="에러 긴 글" aria-invalid />
-      </Story>
-      <Story name="비활성">
-        <Textarea aria-label="비활성 긴 글" disabled defaultValue={NOTE} />
-      </Story>
-    </>
-  );
-}
-
 /** 상한을 짧게 잡아 몇 자만 더 쓰면 다음 상태가 보이게 한다. */
 function LimitStory({ name, initial }: { name: string; initial: string }) {
   const [value, setValue] = useState(initial);
 
   return (
     <Story name={name}>
-      <TextareaBase
+      <Textarea
         aria-label={name}
         limit={40}
         value={value}
@@ -60,7 +34,7 @@ function FooterSlotStory() {
 
   return (
     <Story name="안쪽 버튼 (footerSlot)">
-      <TextareaBase
+      <Textarea
         aria-label="안쪽 버튼이 있는 긴 글"
         limit={500}
         value={value}
@@ -82,10 +56,32 @@ function FooterSlotStory() {
   );
 }
 
-function TextareaBaseStories() {
+function TextareaStories() {
   return (
     <>
-      <LimitStory name="여유 있음" initial="날자. 날자. 날자." />
+      <Story name="기본">
+        <Textarea aria-label="기본 긴 글" placeholder="무엇이 남았나요?" />
+      </Story>
+      <Story name="옮겨 적은 문장 (quote)">
+        <Textarea
+          variant="quote"
+          aria-label="옮겨 적은 문장"
+          defaultValue={QUOTE}
+        />
+      </Story>
+      <Story name="에러 (aria-invalid)">
+        <Textarea aria-label="에러 긴 글" aria-invalid />
+      </Story>
+      <Story name="비활성">
+        <Textarea
+          aria-label="비활성 긴 글"
+          disabled
+          readOnly
+          limit={500}
+          value={NOTE}
+        />
+      </Story>
+      <LimitStory name="글자 수 (limit)" initial="날자. 날자. 날자." />
       <LimitStory
         name="얼마 안 남음 (90%부터)"
         initial="육신이 흐느적흐느적하도록 피로했을 때만 정신이 은화처럼 맑소. 정말로"
@@ -95,15 +91,6 @@ function TextareaBaseStories() {
         initial={`박제가 되어버린 천재를 아시오? ${QUOTE}`}
       />
       <FooterSlotStory />
-      <Story name="비활성">
-        <TextareaBase
-          aria-label="비활성 긴 글과 글자 수"
-          limit={500}
-          value={NOTE}
-          disabled
-          readOnly
-        />
-      </Story>
     </>
   );
 }
@@ -139,66 +126,37 @@ function FormTextareaStories() {
   );
 }
 
-const VARIANT_PROP = {
-  name: "variant",
-  type: '"default" | "quote"',
-  defaultValue: '"default"',
-  description:
-    "글씨 모양. 내가 쓴 글은 default, 책에서 옮긴 문장은 quote입니다. 상세에서 보이는 글씨와 같습니다.",
-};
-
 export const TEXTAREA_DOCS: ComponentDoc[] = [
   {
     id: "textarea",
     group: "Inputs",
     name: "Textarea",
-    path: "shared/ui/textarea/textarea.tsx",
+    path: "shared/ui/textarea.tsx",
     summary:
-      "상태 없는 긴 글 입력 프리미티브. 세 줄에서 시작해 열 줄까지 내용만큼 늘어나고, 그 뒤로는 안에서 스크롤합니다.",
+      "긴 글 입력. 세 줄에서 시작해 열 줄까지 내용만큼 늘어납니다. 글자 수와 안쪽 버튼은 줄 때만 한 테두리 안에 나옵니다.",
     Stories: TextareaStories,
     a11y: [
       "라벨을 포함하지 않습니다. 호출부가 <label htmlFor>로 연결하거나 aria-label을 줘야 합니다.",
-      "에러는 aria-invalid로 켭니다. 문구는 따로 그려야 합니다.",
+      "에러는 aria-invalid로 켭니다. 글자 수가 넘치면 저절로 켜집니다. 문구는 따로 그려야 합니다.",
+      "글자 수는 aria-describedby로 칸과 이어집니다. 호출부가 준 설명도 함께 남습니다.",
+      "글자마다 읽지 않고, 한도에 가까워지거나 넘는 순간에만 한 번 읽어 줍니다.",
+      "아래 빈 곳을 누르면 글로 포커스가 갑니다.",
       "글씨가 16px 이상이라 iOS Safari가 화면을 확대하지 않습니다.",
     ],
     props: [
-      VARIANT_PROP,
       {
-        name: "...props",
-        type: 'ComponentProps<"textarea">',
-        defaultValue: "—",
-        description: "네이티브 textarea 속성을 그대로 받습니다.",
-      },
-    ],
-    screens: [],
-  },
-  {
-    id: "textarea-base",
-    group: "Inputs",
-    name: "TextareaBase",
-    path: "shared/ui/textarea/textarea-base.tsx",
-    summary:
-      "글과 버튼, 남은 글자 수를 한 테두리에 담습니다. 넘치게 붙여넣어도 자르지 않고 얼마나 줄일지 알립니다.",
-    Stories: TextareaBaseStories,
-    a11y: [
-      "글자 수는 aria-describedby로 칸과 이어집니다. 호출부가 준 설명도 함께 남습니다.",
-      "글자마다 읽지 않고, 한도에 가까워지거나 넘는 순간에만 한 번 읽어 줍니다.",
-      "넘치면 aria-invalid가 켜집니다.",
-      "아래 빈 곳을 누르면 글로 포커스가 갑니다.",
-    ],
-    props: [
-      {
-        name: "value",
-        type: "string",
-        defaultValue: "필수",
-        description: "글자 수를 세려고 제어 방식으로만 씁니다.",
+        name: "variant",
+        type: '"default" | "quote"',
+        defaultValue: '"default"',
+        description:
+          "글씨 모양. 내가 쓴 글은 default, 책에서 옮긴 문장은 quote입니다. 상세에서 보이는 글씨와 같습니다.",
       },
       {
         name: "limit",
         type: "number",
         defaultValue: "—",
         description:
-          "글자 수 상한. 앞뒤 공백은 저장할 때 떼어 내므로 세지 않습니다. 없으면 글자 수를 보이지 않습니다.",
+          "글자 수 상한. 주면 value도 필수입니다. 앞뒤 공백은 저장할 때 떼어 내므로 세지 않습니다.",
       },
       {
         name: "footerSlot",
@@ -206,12 +164,17 @@ export const TEXTAREA_DOCS: ComponentDoc[] = [
         defaultValue: "—",
         description: "글 아래 왼쪽 자리. 이 칸에 무언가를 하는 버튼을 둡니다.",
       },
-      VARIANT_PROP,
       {
         name: "className / textareaClassName",
         type: "string",
         defaultValue: "—",
-        description: "바깥 껍데기 / textarea 자체에 붙습니다.",
+        description: "테두리가 있는 바깥 상자 / textarea 자체에 붙습니다.",
+      },
+      {
+        name: "...props",
+        type: 'ComponentProps<"textarea">',
+        defaultValue: "—",
+        description: "나머지 속성은 textarea에 그대로 전달됩니다.",
       },
     ],
     propsNote:
@@ -223,7 +186,7 @@ export const TEXTAREA_DOCS: ComponentDoc[] = [
     group: "Inputs",
     name: "FormTextarea",
     path: "shared/ui/form-textarea.tsx",
-    summary: "TextareaBase에 라벨, 설명, 오류 문구를 붙인 폼용 입력입니다.",
+    summary: "Textarea에 라벨, 설명, 오류 문구를 붙인 폼용 입력입니다.",
     Stories: FormTextareaStories,
     a11y: [
       "설명과 오류가 aria-describedby로 칸과 이어집니다.",
@@ -256,7 +219,7 @@ export const TEXTAREA_DOCS: ComponentDoc[] = [
       },
       {
         name: "...props",
-        type: "TextareaBase의 props",
+        type: "Textarea의 props",
         defaultValue: "—",
         description: "limit, footerSlot, variant 등을 그대로 넘깁니다.",
       },
