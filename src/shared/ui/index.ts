@@ -22,6 +22,7 @@ export * from "./password-input";
 export * from "./popover";
 export * from "./progress";
 export * from "./query-state";
+export * from "./rating-input";
 export * from "./radio-group";
 export * from "./select";
 export * from "./section";
