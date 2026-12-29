@@ -11,6 +11,8 @@ interface TimeInputProps extends Omit<
 > {
   onRightFocus?: () => void;
   onLeftFocus?: () => void;
+  /** 두 자리를 다 친 뒤 부른다. 없으면 오른쪽 칸으로 간다 */
+  onFilled?: () => void;
   setValue: (value: string) => void;
   stepTime: (value: number) => void;
   value: string;
@@ -28,6 +30,7 @@ function TimeInput({
   setValue,
   onRightFocus,
   onLeftFocus,
+  onFilled,
   stepTime,
   max,
   disabled,
@@ -79,7 +82,7 @@ function TimeInput({
 
       setValue(newValue);
       if (isSecondDigit) {
-        onRightFocus?.();
+        (onFilled ?? onRightFocus)?.();
       }
       toggleSecondDigit();
     }

@@ -23,6 +23,11 @@ interface InputTimepickerProps {
   disabled?: boolean;
   /** 초 단위까지 입력받을지. 대부분의 화면은 분 단위면 충분하다 */
   showSeconds?: boolean;
+  /**
+   * 마지막 칸(분, `showSeconds`면 초)까지 다 치면 부른다. 다음 칸으로 옮기는 일은 호출부가 한다.
+   * 없으면 마지막 칸을 다 친 뒤 시 칸으로 돌아간다.
+   */
+  onComplete?: () => void;
   /** 폼 라이브러리가 넘긴 ref는 첫 칸(시)에 연결한다 */
   ref?: Ref<HTMLInputElement>;
 }
@@ -36,6 +41,7 @@ function InputTimepicker({
   error,
   disabled,
   showSeconds = false,
+  onComplete,
   ref,
 }: InputTimepickerProps) {
   const hourRef = useRef<HTMLInputElement>(null);
@@ -115,6 +121,7 @@ function InputTimepicker({
               (showSeconds ? secondRef : hourRef).current?.focus()
             }
             onLeftFocus={() => hourRef.current?.focus()}
+            onFilled={showSeconds ? undefined : onComplete}
             max={59}
             aria-label="분"
             {...errorProps}
@@ -131,6 +138,7 @@ function InputTimepicker({
                 stepTime={(step) => stepTime(step, "seconds")}
                 onRightFocus={() => hourRef.current?.focus()}
                 onLeftFocus={() => minuteRef.current?.focus()}
+                onFilled={onComplete}
                 max={59}
                 aria-label="초"
                 {...errorProps}
