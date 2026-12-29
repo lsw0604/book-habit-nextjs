@@ -14,6 +14,7 @@ import {
   Skeleton,
 } from "@/shared/ui";
 import { MyBookReadingLogs } from "@/widgets/my-book-reading-logs";
+import { MyBookTags } from "@/widgets/my-book-tags";
 
 interface MyBookDetailViewProps {
   myBookId: number;
@@ -25,7 +26,7 @@ interface MyBookDetailViewProps {
  * **책 부분은 검색 상세와 완전히 같다** — 같은 `BookOverview`를 쓴다. 같은 책을
  * 두 경로로 보는 것뿐인데 표지 크기나 서지 표 위치가 다르면 다른 데이터처럼
  * 읽히기 때문이다. 이 화면에만 있는 것은 헤더 슬롯의 상태·평점·진행률과,
- * 그 아래 붙는 독서 기록 섹션뿐이다.
+ * 그 아래 붙는 태그·독서 기록 섹션뿐이다.
  */
 export function MyBookDetailView({ myBookId }: MyBookDetailViewProps) {
   const {
@@ -94,6 +95,10 @@ function MyBookDetailContent({ myBook }: { myBook: MyBookDetail }) {
        * 이 화면에만 있는 것들. 책 블록 뒤에 덧붙는 형태라 검색 상세와 위에서부터
        * 같은 순서로 겹쳐 보인다.
        */}
+      <Section title="태그">
+        <MyBookTags myBookId={myBook.id} />
+      </Section>
+
       <Section title="독서 기록">
         <MyBookRecordTable myBook={myBook} />
         <MyBookReadingLogs myBook={myBook} />
@@ -133,6 +138,8 @@ function MyBookDetailSkeleton() {
         <Skeleton className="h-4 w-full" />
       </BookOverviewSkeleton>
 
+      <Skeleton className="h-7 w-16" />
+      <Skeleton className="h-11.5 w-full" />
       <Skeleton className="h-7 w-24" />
       <Skeleton className="h-32 w-full rounded-xl" />
       <Skeleton className="h-7 w-20" />

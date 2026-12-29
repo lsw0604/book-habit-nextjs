@@ -19,6 +19,8 @@ import { getMyBookDeletionLoss } from "../lib";
 interface DeleteMyBookDialogProps {
   /** 확인 대상. `null`이면 창이 닫힌 상태다. */
   myBook: MyBookDetail | null;
+  /** 붙인 태그 수. 아직 모르면 `undefined`다. */
+  tagCount: number | undefined;
   onConfirm: () => void;
   onCancel: () => void;
   isPending?: boolean;
@@ -39,12 +41,13 @@ interface DeleteMyBookDialogProps {
  */
 export function DeleteMyBookDialog({
   myBook,
+  tagCount,
   onConfirm,
   onCancel,
   isPending,
   error,
 }: DeleteMyBookDialogProps) {
-  const loss = myBook ? getMyBookDeletionLoss(myBook) : null;
+  const loss = myBook ? getMyBookDeletionLoss(myBook, tagCount) : null;
 
   return (
     <AlertDialog

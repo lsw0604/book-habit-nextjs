@@ -7,11 +7,9 @@ import { useFetchMyBooks, type MyBookSummary } from "@/entities/my-book";
 import {
   MyBookTagList,
   selectMyBookTagList,
-  useFetchMyBookTags,
   type MyBookTagDTO,
 } from "@/entities/my-book-tag";
 import { useCachedSession } from "@/entities/user";
-import { ManageMyBookTag } from "@/features/manage-my-book-tag";
 import {
   Button,
   EmptyState,
@@ -21,6 +19,7 @@ import {
   Skeleton,
   Switch,
 } from "@/shared/ui";
+import { MyBookTags } from "@/widgets/my-book-tags";
 
 /**
  * `entities/my-book-tag`의 UI를 눈으로 확인하는 쇼케이스 화면.
@@ -147,29 +146,13 @@ function FirstBookTags() {
 }
 
 function BookTags({ book }: { book: Pick<MyBookSummary, "id" | "title"> }) {
-  const {
-    data: tags,
-    error,
-    isPending,
-    refetch,
-  } = useFetchMyBookTags(book.id);
-
   return (
-    <QueryState
-      isPending={isPending}
-      isError={!tags}
-      error={error}
-      onRetry={refetch}
-      errorTitle="태그를 불러오지 못했어요"
-      skeleton={<ManageTagsSkeleton />}
-    >
-      <div className="flex flex-col gap-4">
-        <h3 className="text-xl leading-[1.35] font-semibold text-title">
-          {book.title}
-        </h3>
-        <ManageMyBookTag myBookId={book.id} tags={tags ?? []} />
-      </div>
-    </QueryState>
+    <div className="flex flex-col gap-4">
+      <h3 className="text-xl leading-[1.35] font-semibold text-title">
+        {book.title}
+      </h3>
+      <MyBookTags myBookId={book.id} />
+    </div>
   );
 }
 
@@ -177,7 +160,7 @@ function ManageTagsSkeleton() {
   return (
     <div
       aria-busy
-      aria-label="태그를 불러오는 중"
+      aria-label="서재를 불러오는 중"
       className="flex flex-col gap-4"
     >
       <Skeleton className="h-7 w-48" />
@@ -221,7 +204,7 @@ export function MyBookTagDemoView() {
 
       <Section
         title="2. 태그 추가·제거 (실제 API)"
-        description="내 서재의 첫 책을 불러와 ManageMyBookTag로 태그를 붙이고 뗍니다. 더미가 아니라 실제 데이터가 바뀝니다."
+        description="내 서재의 첫 책을 불러와 서재 상세와 같은 MyBookTags로 태그를 붙이고 뗍니다. 더미가 아니라 실제 데이터가 바뀝니다."
       >
         <div className="max-w-xl">
           <ManageTagsDemo />
