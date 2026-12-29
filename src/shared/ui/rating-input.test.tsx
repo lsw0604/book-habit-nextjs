@@ -143,4 +143,23 @@ it("바깥에서 포커스를 주면 고른 별로, 매기기 전이면 첫 별�
   rerender(<RatingInput {...props} value={4} />);
   act(() => ref.current?.focus());
   expect(document.activeElement).toBe(star(4));
+
+  act(() => ref.current?.focus(2));
+  expect(document.activeElement).toBe(star(2));
+});
+
+it("마우스 아래에 별이 생긴 것만으로는 미리 보이지 않고, 움직이면 보인다", () => {
+  render(
+    <RatingInput
+      aria-label="내 별점"
+      prompt="어땠나요?"
+      value={0}
+      onChange={() => {}}
+    />,
+  );
+  fireEvent.pointerEnter(star(2), { pointerType: "mouse" });
+  expect(screen.getByText("어땠나요?")).toBeTruthy();
+
+  fireEvent.pointerMove(star(2), { pointerType: "mouse" });
+  expect(screen.getByText("아쉬웠어요")).toBeTruthy();
 });

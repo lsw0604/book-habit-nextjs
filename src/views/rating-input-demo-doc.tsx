@@ -89,8 +89,9 @@ export const RATING_INPUT_DOC: ComponentDoc = {
       name: "ref",
       type: "Ref<RatingInputHandle>",
       defaultValue: "—",
-      description: "focus()로 고른 별에 포커스를 줍니다.",
+      description:
+        "focus()로 고른 별에, focus(3)으로 세 번째 별에 포커스를 줍니다.",
     },
   ],
-  screens: ["서재 상세 (다 읽은 책)"],
+  screens: ['서재 상세 (다 읽은 책, 다시 읽는 책, "다 읽었어요"를 누른 책)'],
 };

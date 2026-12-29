@@ -27,7 +27,8 @@ const MAX = STARS.length;
 
 /** `focus()`는 Tab이 멈추는 별, 즉 고른 별로 간다. 아직 매기지 않았으면 첫 별이다. */
 export interface RatingInputHandle {
-  focus: () => void;
+  /** `star`를 주면 그 별로 간다. */
+  focus: (star?: number) => void;
 }
 
 interface RatingInputProps {
@@ -70,7 +71,9 @@ export function RatingInput({
       ?.querySelectorAll<HTMLButtonElement>("[role=radio]")
       [star - 1]?.focus();
 
-  useImperativeHandle(ref, () => ({ focus: () => focusStar(value || 1) }));
+  useImperativeHandle(ref, () => ({
+    focus: (star = value || 1) => focusStar(star),
+  }));
 
   const select = (next: number) => {
     // 저장에 실패해 되돌아왔을 때 미리 보기가 남아 있으면 저장된 것처럼 보인다.
@@ -124,7 +127,8 @@ export function RatingInput({
             className="flex size-9 items-center justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed pointer-coarse:size-11"
             onClick={() => select(star)}
             onKeyDown={(event) => handleKeyDown(event, star)}
-            onPointerEnter={(event) => {
+            // enter로 받으면, 버튼을 눌러 별을 열 때 마우스 아래에 생긴 별이 채워진 채 열린다.
+            onPointerMove={(event) => {
               if (event.pointerType === "mouse" && !disabled) setPreview(star);
             }}
           >
