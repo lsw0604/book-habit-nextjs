@@ -52,4 +52,6 @@ export interface ActivityCalendarProps<T> {
   readonly className?: string;
   readonly onDateClick?: (date: Date) => void;
   readonly onTodayClick?: () => void;
+  /** 이전·다음·오늘을 누를 때마다 그 달의 1일을 알린다. 보이는 달의 데이터만 불러올 때 쓴다. */
+  readonly onMonthChange?: (monthStart: Date) => void;
 }

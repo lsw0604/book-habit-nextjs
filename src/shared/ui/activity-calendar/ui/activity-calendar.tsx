@@ -23,10 +23,12 @@ export function ActivityCalendar<T>({
   className,
   onDateClick,
   onTodayClick,
+  onMonthChange,
 }: ActivityCalendarProps<T>) {
   const { calendarState, today, navigateMonth, navigateToToday } =
     useActivityCalendar({
       initialDate,
+      onMonthChange,
     });
 
   const handleTodayClick = () => {
