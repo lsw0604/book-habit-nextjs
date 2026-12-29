@@ -77,7 +77,7 @@ export function SearchBookList() {
         title="검색에 실패했어요"
         description={error.userMessage}
       >
-        <Button variant="ghost" size="sm" onClick={() => refetch()}>
+        <Button variant="secondary" size="sm" onClick={() => refetch()}>
           <RotateCcwIcon />
           다시 시도
         </Button>
@@ -134,7 +134,7 @@ export function SearchBookList() {
                     thumbnail: book.thumbnail,
                   })
                 }
-                className="block rounded-lg transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                className="block rounded-md transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
               >
                 <BookCard
                   book={book}
@@ -201,7 +201,7 @@ function UnavailableBadge({
   const isSerial = identifierType === "ISSN";
 
   return (
-    <Badge variant="outline">
+    <Badge>
       {isSerial ? "잡지" : "정보 없음"}
       <span className="sr-only">
         {isSerial

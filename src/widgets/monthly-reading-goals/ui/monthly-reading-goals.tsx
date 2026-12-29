@@ -101,7 +101,7 @@ export function MonthlyReadingGoals({ today }: MonthlyReadingGoalsProps) {
             <Button
               variant="ghost"
               size="sm"
-              className="-ml-4 min-h-11 self-start"
+              className="-ml-3 self-start"
               onClick={() => setEditor({ isOpen: true })}
             >
               <PlusIcon />
@@ -178,10 +178,10 @@ function GoalRow({
     <li className="flex items-center gap-2 py-3">
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h3 className="text-sm leading-normal font-medium text-foreground">
+          <h3 className="text-sm leading-normal font-semibold text-foreground">
             {label}
           </h3>
-          <p className="font-mono text-sm leading-normal text-muted-foreground">
+          <p className="tabular-nums text-sm leading-normal text-muted-foreground">
             {progress
               ? `${formatReadingGoalValue(goal.metric, progress.current)} / ${goal.targetLabel}`
               : `목표 ${goal.targetLabel}`}

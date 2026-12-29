@@ -90,7 +90,7 @@ export function ReadingLogTimeline({
               >
                 {formatDate(dateKey, "long")}
               </h3>
-              <span className="font-mono text-xs text-muted-foreground">
+              <span className="tabular-nums text-xs text-muted-foreground">
                 {formatMinutes(totalMinutes)}
               </span>
             </div>
@@ -130,12 +130,12 @@ function ReadingLogTimelineItem({
       <div className="flex flex-col items-center">
         <span
           aria-hidden
-          className="mt-1.5 size-2.5 shrink-0 rounded-full bg-primary"
+          className="mt-1.5 size-2 shrink-0 rounded-full bg-input"
         />
         {!isLast && <span aria-hidden className="w-px flex-1 bg-border" />}
       </div>
 
-      <div className="flex min-w-0 flex-1 gap-3 pb-6">
+      <div className={cn("flex min-w-0 flex-1 gap-3", !isLast && "pb-6")}>
         {showBook ? (
           <div className="relative aspect-5/7 w-10 shrink-0 self-start">
             <Thumbnail
@@ -148,18 +148,18 @@ function ReadingLogTimelineItem({
 
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           {showBook ? (
-            <h4 className="line-clamp-1 text-sm leading-normal font-medium text-title">
+            <h4 className="line-clamp-1 text-sm leading-normal font-semibold text-title">
               {log.title}
             </h4>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-[1.4] font-medium text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-[1.4] text-muted-foreground">
             <span className="inline-flex items-center gap-1">
               <ClockIcon size={16} strokeWidth={2} aria-hidden />
               {log.timeRangeLabel}
             </span>
-            <span className="font-mono">{log.durationLabel}</span>
-            <span className="font-mono">{log.pagesRead}쪽 읽음</span>
+            <span className="tabular-nums">{log.durationLabel}</span>
+            <span className="tabular-nums">{log.pagesRead}쪽 읽음</span>
           </div>
 
           {log.memo ? (

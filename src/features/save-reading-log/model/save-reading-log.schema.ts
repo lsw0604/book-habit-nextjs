@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { toDateKey } from "@/shared/lib";
 
-const MEMO_MAX_LENGTH = 500;
+export const MEMO_MAX_LENGTH = 500;
 
 /** 인풋은 문자열을 들고 있다가 제출할 때 숫자가 된다. */
 const pageField = (label: string) =>

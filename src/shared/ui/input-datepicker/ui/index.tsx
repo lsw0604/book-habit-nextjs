@@ -104,7 +104,7 @@ function InputDatepicker({
           id={inputId}
           disabled={disabled}
           placeholder="YYYY-MM-DD"
-          className="w-full min-w-0 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+          className="w-full min-w-0 bg-transparent outline-none placeholder:text-placeholder disabled:cursor-not-allowed"
           value={dateStr}
           onChange={handleInputChange}
           onBlur={(e) => {
@@ -122,7 +122,10 @@ function InputDatepicker({
           aria-describedby={showErrorMessage ? errorId : undefined}
         />
         {hasError ? (
-          <AlertCircleIcon size={16} className="shrink-0 text-destructive" />
+          <AlertCircleIcon
+            size={16}
+            className="shrink-0 text-destructive-text"
+          />
         ) : (
           value && (
             <Button

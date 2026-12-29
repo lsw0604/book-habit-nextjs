@@ -149,7 +149,7 @@ function Section({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.01em] text-title md:text-2xl">
+        <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.02em] text-title md:text-2xl">
           {title}
         </h2>
         <p className="text-sm leading-normal text-muted-foreground">
@@ -173,7 +173,7 @@ function useDarkThemePreview(enabled: boolean) {
 
 /**
  * 수정·삭제 버튼 자리만 보여주는 더미 슬롯. 데모는 더미 데이터라 서버에 요청하지 않고
- * 아래에 로그만 남긴다. 실제 버튼은 `widgets/my-book-reading-logs`가 채운다.
+ * 아래에 로그만 남긴다. 실제 버튼은 `widgets/my-book-pages`가 채운다.
  */
 function renderDummyActions(
   log: ReadingLogSummary,
@@ -193,7 +193,7 @@ function renderDummyActions(
         variant="ghost"
         size="icon-sm"
         aria-label="독서 기록 삭제"
-        className="text-destructive hover:text-destructive"
+        className="text-destructive-text hover:text-destructive-text"
         onClick={() => onAction(`"${log.title}" 기록 삭제 — id=${log.id}`)}
       >
         <Trash2Icon />
@@ -211,12 +211,12 @@ export function ReadingLogDemoView() {
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-4 py-10 md:px-6">
       <header className="flex flex-col gap-4">
-        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.01em] text-title md:text-[2rem]">
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] text-title md:text-[2rem]">
           ReadingLog Timeline
         </h1>
         <p className="text-base leading-[1.6] text-foreground">
           독서 기록을 날짜별로 묶어 세로 타임라인으로 보여주는{" "}
-          <code className="font-mono text-sm">ReadingLogTimeline</code>을
+          <code className="tabular-nums text-sm">ReadingLogTimeline</code>을
           확인합니다. 점·선은 그 날 안에서만 이어지고, 기록이 없는 날은 아예
           나타나지 않습니다.
         </p>
@@ -243,13 +243,13 @@ export function ReadingLogDemoView() {
       >
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => setFocusDate(new Date(2026, 7, 7))}>
+            <Button variant="secondary" size="sm" onClick={() => setFocusDate(new Date(2026, 7, 7))}>
               8월 7일로 이동
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setFocusDate(new Date(2026, 7, 6))}>
+            <Button variant="secondary" size="sm" onClick={() => setFocusDate(new Date(2026, 7, 6))}>
               8월 6일로 이동
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setFocusDate(new Date(2026, 7, 1))}>
+            <Button variant="secondary" size="sm" onClick={() => setFocusDate(new Date(2026, 7, 1))}>
               8월 1일로 이동 (기록 없음)
             </Button>
           </div>
@@ -273,14 +273,14 @@ export function ReadingLogDemoView() {
 
       <Section
         title="액션 슬롯 (renderActions, dummy)"
-        description="수정·삭제 버튼이 들어갈 자리(renderActions)만 미리 보는 목업입니다. 실제로 지워지거나 수정되지 않고, 눌렀다는 로그만 아래에 남습니다. 동작하는 화면은 서재 상세(widgets/my-book-reading-logs)에 있습니다."
+        description="수정·삭제 버튼이 들어갈 자리(renderActions)만 미리 보는 목업입니다. 실제로 지워지거나 수정되지 않고, 눌렀다는 로그만 아래에 남습니다. 동작하는 화면은 서재 상세(widgets/my-book-pages)에 있습니다."
       >
         <div className="flex max-w-xl flex-col gap-3">
           <ReadingLogTimeline
             logs={DUMMY_READING_LOGS.slice(0, 2)}
             renderActions={(log) => renderDummyActions(log, setActionLog)}
           />
-          <p className="font-mono text-sm text-muted-foreground">
+          <p className="tabular-nums text-sm text-muted-foreground">
             {actionLog ?? "버튼을 눌러보세요."}
           </p>
         </div>

@@ -108,7 +108,7 @@ export function UpdateReadingGoalForm({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             onClick={onCancel}
             disabled={isSaving}
           >

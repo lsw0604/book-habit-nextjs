@@ -32,9 +32,6 @@ export interface ReadingLogListParamsDTO {
   limit?: number;
 }
 
-/** 이어서 불러올 때의 조회 조건. 페이지 번호는 훅이 관리한다. */
-export type ReadingLogPagesParamsDTO = Omit<ReadingLogListParamsDTO, "page">;
-
 /** 페이지를 나누지 않고 한꺼번에 모을 때의 조회 조건. */
 export type ReadingLogRangeParamsDTO = Omit<
   ReadingLogListParamsDTO,

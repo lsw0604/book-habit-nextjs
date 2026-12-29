@@ -1,19 +1,31 @@
 "use client";
 
-import { BookOverview, BookOverviewSkeleton } from "@/entities/book";
+import Link from "next/link";
+
+import {
+  BookInfoSection,
+  BookInfoSectionSkeleton,
+  BookOverview,
+  BookOverviewSkeleton,
+} from "@/entities/book";
+import { useFetchBookNote } from "@/entities/book-note";
 import {
   MyBookStatusBadge,
   useFetchMyBookDetail,
   type MyBookDetail,
 } from "@/entities/my-book";
+import { useFetchQuotes } from "@/entities/quote";
+import { useFetchReadingLogsInRange } from "@/entities/reading-log";
 import {
   DescriptionList,
+  DetailLayout,
   Progress,
   QueryState,
   Section,
   Skeleton,
 } from "@/shared/ui";
-import { MyBookReadingLogs } from "@/widgets/my-book-reading-logs";
+import { MyBookNote } from "@/widgets/my-book-note";
+import { MyBookPages } from "@/widgets/my-book-pages";
 import { MyBookTags } from "@/widgets/my-book-tags";
 
 interface MyBookDetailViewProps {
@@ -21,26 +33,23 @@ interface MyBookDetailViewProps {
 }
 
 /**
- * 서재 항목 상세.
- *
- * **책 부분은 검색 상세와 완전히 같다** — 같은 `BookOverview`를 쓴다. 같은 책을
- * 두 경로로 보는 것뿐인데 표지 크기나 서지 표 위치가 다르면 다른 데이터처럼
- * 읽히기 때문이다. 이 화면에만 있는 것은 헤더 슬롯의 상태·평점·진행률과,
- * 그 아래 붙는 태그·독서 기록 섹션뿐이다.
+ * 서재 항목 상세. 쌓인 글을 다시 읽는 화면이라 본문에는 노트와 기록·인용구를, 레일에는
+ * 그걸 돕는 정보를 둔다.
+ * 책 머리와 책 정보는 검색 상세와 같은 부품이다.
  */
 export function MyBookDetailView({ myBookId }: MyBookDetailViewProps) {
   const {
     data: myBook,
     error,
     isPending,
-    isError,
     refetch,
   } = useFetchMyBookDetail(myBookId);
 
   return (
     <QueryState
       isPending={isPending}
-      isError={isError || !myBook}
+      // 다시 불러오기만 실패하면 보던 화면을 남긴다. 오류로 바꾸면 쓰던 노트가 사라진다.
+      isError={!myBook}
       error={error}
       onRetry={refetch}
       errorTitle="서재 정보를 불러오지 못했어요"
@@ -51,66 +60,107 @@ export function MyBookDetailView({ myBookId }: MyBookDetailViewProps) {
   );
 }
 
+/**
+ * 쌓인 글이 하나도 없는지. 받는 중이거나 실패했으면 아직 모르므로 `false`다. 아래 구역들과
+ * 같은 조회라 요청이 늘지 않는다.
+ */
+const useHasNoWriting = (myBookId: number): boolean => {
+  const { data: note } = useFetchBookNote(myBookId);
+  const { data: logs } = useFetchReadingLogsInRange({ myBookId });
+  const { data: quotes } = useFetchQuotes(myBookId);
+
+  return note === null && logs?.length === 0 && quotes?.length === 0;
+};
+
 function MyBookDetailContent({ myBook }: { myBook: MyBookDetail }) {
+  const hasNoWriting = useHasNoWriting(myBook.id);
+  // 진행률과 서지 표의 쪽수가 어긋나지 않게, 직접 입력한 쪽수를 우선한 값을 넘긴다.
+  const book = { ...myBook.book, totalPage: myBook.totalPage };
+
+  // 읽을 글이 없으면 노트보다 기록 안내를 먼저 보인다. `key`로 자리만 바꿔야 그 사이에 쓰던
+  // 노트가 지워지지 않는다.
+  const note = <MyBookNote key="note" myBookId={myBook.id} />;
+  const pages = <MyBookPages key="pages" myBook={myBook} />;
+
   return (
-    <article className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
-      {/* 진행률과 서지 표의 쪽수가 어긋나지 않게, 직접 입력한 쪽수를 우선한 값을 넘긴다. */}
-      <BookOverview book={{ ...myBook.book, totalPage: myBook.totalPage }}>
-        {/*
-         * 검색 상세가 서재 담기 CTA를 두는 자리에 내 독서 상태가 온다. 저자·
-         * 출판사를 제목 아래 한 줄로 또 쓰지 않는다 — 바로 아래 서지 표에 있고,
-         * 검색 상세에는 없던 줄이라 두 화면이 어긋나는 원인이었다.
-         */}
-        <div className="flex flex-wrap items-center gap-2">
-          <MyBookStatusBadge status={myBook.status} />
-          {myBook.rating > 0 ? (
-            <span className="font-mono text-sm text-muted-foreground">
-              ★ {myBook.rating.toFixed(1)}
-              <span className="sr-only"> 점 (5점 만점)</span>
-            </span>
-          ) : null}
-          {myBook.readCount > 1 ? (
-            <span className="text-sm text-muted-foreground">
-              {myBook.readCount}회 완독
-            </span>
-          ) : null}
+    <article>
+      <DetailLayout
+        rail={
+          <>
+            <Section title="읽기 정보" className="gap-2">
+              <MyBookRecordTable myBook={myBook} />
+            </Section>
+            <Section title="태그">
+              <MyBookTags myBookId={myBook.id} />
+            </Section>
+            <BookInfoSection book={book} />
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <Breadcrumb title={book.title} />
+          <BookOverview book={book}>
+            <MyBookProgress myBook={myBook} />
+          </BookOverview>
         </div>
 
-        {/* 총 페이지를 모르면 바를 빼고 현재 쪽수만 남긴다(DESIGN.md ④ Progress). */}
-        <div className="flex flex-col gap-1">
-          {myBook.progress !== null ? (
-            <Progress
-              value={myBook.progress}
-              label={`${myBook.book.title} 읽기 진행률`}
-            />
-          ) : null}
-          <p className="font-mono text-xs text-muted-foreground">
-            {myBook.pageProgressLabel}
-            {myBook.progress !== null ? ` · ${myBook.progress}%` : ""}
-          </p>
-        </div>
-      </BookOverview>
-
-      {/*
-       * 이 화면에만 있는 것들. 책 블록 뒤에 덧붙는 형태라 검색 상세와 위에서부터
-       * 같은 순서로 겹쳐 보인다.
-       */}
-      <Section title="태그">
-        <MyBookTags myBookId={myBook.id} />
-      </Section>
-
-      <Section title="독서 기록">
-        <MyBookRecordTable myBook={myBook} />
-        <MyBookReadingLogs myBook={myBook} />
-      </Section>
+        {hasNoWriting ? [pages, note] : [note, pages]}
+      </DetailLayout>
     </article>
   );
 }
 
-/**
- * 독서 기록 요약. 값이 없는 항목은 줄을 만들지 않는다 — "완료일: 정보 없음"은
- * 아직 다 읽지 않았다는 뜻이라 굳이 자리를 차지할 이유가 없다.
- */
+function Breadcrumb({ title }: { title: string }) {
+  return (
+    <nav
+      aria-label="현재 위치"
+      className="flex min-w-0 gap-1.5 text-[0.8125rem] leading-normal text-muted-foreground"
+    >
+      <Link
+        href="/library"
+        className="shrink-0 rounded-xs outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        서재
+      </Link>
+      <span aria-hidden>/</span>
+      <span aria-current="page" className="truncate text-foreground-variant">
+        {title}
+      </span>
+    </nav>
+  );
+}
+
+function MyBookProgress({ myBook }: { myBook: MyBookDetail }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] leading-normal text-foreground-variant tabular-nums">
+        <MyBookStatusBadge status={myBook.status} />
+        {myBook.rating > 0 ? (
+          <span>
+            ★ {myBook.rating.toFixed(1)}
+            <span className="sr-only"> 점 (5점 만점)</span>
+          </span>
+        ) : null}
+        {myBook.readCount > 1 ? <span>{myBook.readCount}회 완독</span> : null}
+        <span>
+          {myBook.pageProgressLabel}
+          {myBook.progress !== null ? ` · ${myBook.progress}%` : ""}
+        </span>
+      </div>
+
+      {/* 총 쪽수를 모르면 바를 뺀다. 빈 바는 "0% 읽음"으로 읽힌다. */}
+      {myBook.progress !== null ? (
+        <Progress
+          value={myBook.progress}
+          label={`${myBook.book.title} 읽기 진행률`}
+          className="h-1.5"
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** 값이 없는 항목은 줄을 만들지 않는다. */
 function MyBookRecordTable({ myBook }: { myBook: MyBookDetail }) {
   const items = [
     myBook.startedAt ? { label: "시작일", value: myBook.startedAt } : null,
@@ -124,26 +174,26 @@ function MyBookRecordTable({ myBook }: { myBook: MyBookDetail }) {
   return <DescriptionList items={items} />;
 }
 
-/** 실물과 같은 태그·같은 여백을 쓴다(DESIGN.md ⑦). */
 function MyBookDetailSkeleton() {
   return (
-    <div
-      aria-busy
-      aria-label="서재 정보를 불러오는 중"
-      className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6"
-    >
-      <BookOverviewSkeleton>
-        {/* 상태·평점 줄 + 진행률 */}
-        <Skeleton className="h-6 w-32 rounded-full" />
-        <Skeleton className="h-4 w-full" />
-      </BookOverviewSkeleton>
-
-      <Skeleton className="h-7 w-16" />
-      <Skeleton className="h-11.5 w-full" />
-      <Skeleton className="h-7 w-24" />
-      <Skeleton className="h-32 w-full rounded-xl" />
-      <Skeleton className="h-7 w-20" />
-      <Skeleton className="h-36 w-full rounded-xl" />
+    <div aria-busy aria-label="서재 정보를 불러오는 중">
+      <DetailLayout
+        rail={
+          <>
+            <Skeleton className="h-36 w-full" />
+            <BookInfoSectionSkeleton />
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-5 w-48" />
+          <BookOverviewSkeleton>
+            <Skeleton className="h-7 w-full" />
+          </BookOverviewSkeleton>
+        </div>
+        <Skeleton className="h-40 w-full" />
+        <Skeleton className="h-24 w-full" />
+      </DetailLayout>
     </div>
   );
 }

@@ -137,13 +137,16 @@ function ReadingSummary({ today }: ReadingActivityProps) {
   if (stats.length === 0) return null;
 
   return (
-    <dl className="flex flex-wrap gap-x-6 gap-y-4">
+    <dl className="flex divide-x divide-border">
       {stats.map(({ label, value }) => (
-        <div key={label} className="flex flex-col gap-1">
-          <dt className="text-sm leading-normal text-muted-foreground">
+        <div
+          key={label}
+          className="flex flex-col gap-1 px-4 first:pl-0 last:pr-0 md:px-6"
+        >
+          <dt className="text-[0.8125rem] leading-normal text-muted-foreground">
             {label}
           </dt>
-          <dd className="font-mono text-2xl leading-[1.2] font-bold text-title md:text-[1.75rem]">
+          <dd className="text-xl leading-[1.2] font-bold text-title tabular-nums md:text-[1.75rem]">
             {value}
           </dd>
         </div>

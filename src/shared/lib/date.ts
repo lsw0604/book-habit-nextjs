@@ -13,6 +13,7 @@ const DATE_FORMATS = {
   long: "yyyy년 MM월 dd일 eeee",
   datetime: "yyyy-MM-dd HH:mm",
   monthDay: "MM월 dd일",
+  monthDayWeekday: "MM월 dd일 eeee",
   time: "HH:mm",
   datetimeWithSeconds: "yyyy-MM-dd HH:mm:ss",
   yearMonth: "yyyy년 MM월",

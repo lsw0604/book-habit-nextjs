@@ -14,7 +14,7 @@ export default function MyBookNotFound() {
     >
       <Link
         href="/library"
-        className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+        className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}
       >
         서재로 돌아가기
       </Link>

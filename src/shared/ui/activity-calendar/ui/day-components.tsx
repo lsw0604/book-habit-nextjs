@@ -5,26 +5,25 @@ import { cn } from "@/shared/lib";
 import type { ActivityDayProps } from "../types";
 
 /**
- * 셀 좌측 상단의 날짜 숫자.
+ * 셀 왼쪽 위의 날짜 숫자. 셀마다 내용이 달라도 날짜는 같은 자리에 있어야 한 달을 훑을
+ * 수 있다. 커스텀 `DayComponent`에서도 이걸 쓴다.
  *
- * 위치를 여기 한 곳에 모아두는 이유는, 셀마다 콘텐츠가 달라도 날짜만은 같은
- * 자리에 있어야 한 달을 훑어볼 수 있기 때문이다. 커스텀 `DayComponent`를
- * 만들 때도 이걸 쓰면 기본 셀들과 정렬이 맞는다.
- *
- * 색은 지정하지 않고 부모에서 상속받는다. 잔디처럼 배경이 진해지는 셀은
- * 부모가 `text-primary-foreground`로 뒤집기 때문이다.
+ * 오늘은 숫자 뒤의 로즈 원으로만 나타낸다. 그 밖의 색은 부모에게서 물려받는다.
  */
 export function ActivityDayNumber({
   dayNumber,
+  isToday = false,
   className,
 }: {
   readonly dayNumber: number;
+  readonly isToday?: boolean;
   readonly className?: string;
 }) {
   return (
     <span
       className={cn(
-        "absolute top-1 left-1 text-xs leading-[1.4] font-medium",
+        "absolute top-0.5 left-0.5 grid size-5.5 place-content-center rounded-full text-xs leading-none tabular-nums",
+        isToday && "bg-primary font-semibold text-primary-foreground",
         className,
       )}
     >
@@ -33,55 +32,42 @@ export function ActivityDayNumber({
   );
 }
 
-/**
- * `DayComponent`를 넘기지 않았을 때 쓰이는 기본 셀. 날짜 숫자만 보여준다.
- *
- * DESIGN.md에 요일 색 규정이 없어 주말은 `text-muted-foreground`로 물러나게
- * 했다. 한국 달력 관행(일=빨강)을 쓰려면 상태색을 장식에 쓰는 것이라
- * ⑦의 예외 조항이 필요하다.
- */
+const isWeekend = (date: Date) => {
+  const day = getDay(date);
+  return day === 0 || day === 6;
+};
+
+/** `DayComponent`를 넘기지 않았을 때 쓰는 기본 셀. 날짜 숫자만 보인다. */
 export function ActivityDay<T>({
   date,
   dayNumber,
   isToday,
   isSelected,
 }: ActivityDayProps<T>) {
-  const dayOfWeek = getDay(date);
-  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-
   return (
     <div
       className={cn(
-        "relative aspect-square rounded-lg transition-colors",
-        isSelected && "bg-primary text-primary-foreground",
-        !isSelected && isToday && "bg-muted text-foreground",
-        !isSelected && !isToday && isWeekend && "text-muted-foreground",
-        !isSelected && !isToday && !isWeekend && "text-foreground",
+        "relative aspect-square rounded-sm transition-colors",
+        isSelected && "bg-muted",
+        isWeekend(date) ? "text-muted-foreground" : "text-foreground",
       )}
     >
-      <ActivityDayNumber dayNumber={dayNumber} />
+      <ActivityDayNumber dayNumber={dayNumber} isToday={isToday} />
     </div>
   );
 }
 
 /**
- * 잔디 — 하루의 기록 개수(`data.length`)를 5단계 음영으로 보여준다.
- *
- * 색은 `primary` 계열의 불투명도 램프를 쓴다. Success/Warning/Danger는 상태
- * 표시 전용이고 장식·강조에 쓰지 않는 것이 DESIGN.md ⑦의 규정이라, 강조는
- * primary로 가져간다. 색만으로 정보를 전달하지 않도록 개수는 셀 버튼의
- * `aria-label`에 함께 실린다(`ActivityCalendarDay` 참고).
+ * 잔디. 하루의 기록 개수(`data.length`)를 다섯 단계로 칠한다. 색만으로 알리지 않도록
+ * 개수는 셀의 `aria-label`에도 싣는다(`ActivityCalendarDay`).
  */
 const HEATMAP_LEVELS = [
-  "bg-muted",
-  "bg-primary/25",
-  "bg-primary/50",
-  "bg-primary/75",
-  "bg-primary",
+  "bg-muted text-foreground",
+  "bg-heat-1 text-foreground",
+  "bg-heat-2 text-foreground",
+  "bg-heat-3 text-heat-3-foreground",
+  "bg-heat-4 text-primary-foreground",
 ] as const;
-
-/** 이 단계부터 배경이 충분히 진해져 반전 텍스트가 필요하다. */
-const INVERTED_TEXT_FROM = 3;
 
 export function ActivityHeatmapDay<T>({
   data,
@@ -89,18 +75,15 @@ export function ActivityHeatmapDay<T>({
   isToday,
   isSelected,
 }: ActivityDayProps<T>) {
-  const count = data?.length ?? 0;
-  const level = Math.min(count, HEATMAP_LEVELS.length - 1);
+  const level = Math.min(data?.length ?? 0, HEATMAP_LEVELS.length - 1);
 
   return (
     <div
       className={cn(
-        "relative aspect-square rounded-lg transition-colors",
+        "relative aspect-square rounded-sm transition-colors",
         HEATMAP_LEVELS[level],
-        level >= INVERTED_TEXT_FROM
-          ? "text-primary-foreground"
-          : "text-foreground",
-        isToday && !isSelected && "ring-1 ring-primary",
+        // 칠한 칸 위에서는 로즈 원이 묻힌다. 오늘은 잉크색 링으로 나타낸다.
+        isToday && "ring-[1.5px] ring-foreground",
         isSelected && "ring-2 ring-ring",
       )}
     >
@@ -110,39 +93,29 @@ export function ActivityHeatmapDay<T>({
 }
 
 /**
- * 점 — 하루의 기록 개수를 점 개수로 보여준다.
- *
- * 잔디(`ActivityHeatmapDay`)와 같은 정보를 다른 방식으로 인코딩한다. 셀을
- * 칠하지 않으므로 지면이 흰색 그대로 남고, 날짜 숫자도 반전 없이 읽힌다.
- * 대신 사람이 한눈에 셀 수 있는 개수에 한계가 있어(대략 4개) 3개에서
- * 자른다 — 정확한 개수는 셀의 `aria-label`에 실린다.
- *
- * 선택 표시가 채우기가 아니라 링인 이유: 셀을 `bg-primary`로 채우면 같은
- * 색인 점이 사라진다.
+ * 점. 하루의 기록 개수를 점 개수로 보인다. 한눈에 셀 수 있게 세 개까지만 그리고,
+ * 정확한 개수는 셀의 `aria-label`에 싣는다.
  */
 const MAX_DOTS = 3;
 
 export function ActivityDotDay<T>({
+  date,
   data,
   dayNumber,
   isToday,
   isSelected,
 }: ActivityDayProps<T>) {
-  const count = data?.length ?? 0;
-  const dotCount = Math.min(count, MAX_DOTS);
+  const dotCount = Math.min(data?.length ?? 0, MAX_DOTS);
 
   return (
     <div
       className={cn(
-        "relative aspect-square rounded-lg transition-colors",
-        isToday && !isSelected && "bg-muted",
-        isSelected && "ring-2 ring-ring",
+        "relative aspect-square rounded-sm transition-colors",
+        isSelected && "bg-muted",
+        isWeekend(date) ? "text-muted-foreground" : "text-foreground",
       )}
     >
-      <ActivityDayNumber
-        dayNumber={dayNumber}
-        className={isToday ? "text-foreground" : "text-muted-foreground"}
-      />
+      <ActivityDayNumber dayNumber={dayNumber} isToday={isToday} />
       <div className="absolute inset-x-0 bottom-2 flex items-center justify-center gap-1">
         {Array.from({ length: dotCount }, (_, index) => (
           <span

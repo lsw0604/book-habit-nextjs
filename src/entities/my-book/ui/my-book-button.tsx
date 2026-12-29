@@ -15,6 +15,7 @@ export interface MyBookButtonProps {
   "aria-label"?: string;
 }
 
+/** 회색 트랙(`rounded-md bg-muted p-[3px]`) 안에 나란히 놓는 상태 버튼. */
 export function MyBookButton({
   onClick,
   icon: Icon,
@@ -29,29 +30,20 @@ export function MyBookButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      /*
-       * 세 버튼이 사실상 토글 그룹이다. 채워짐(`bg-primary`)은 시각 정보라
-       * 스크린리더에는 `aria-pressed`로 같은 사실을 따로 실어야 한다.
-       */
+      // 고른 칸은 색과 그림자로만 보이므로 스크린리더에는 따로 알린다.
       aria-pressed={isActive}
       aria-label={ariaLabel}
       className={cn(
-        "flex flex-col items-center justify-center py-3 rounded-xl border transition-all active:scale-[0.97]",
-        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-disabled disabled:text-muted-foreground disabled:border-transparent",
-        /*
-         * 활성 상태의 hover는 `hover:bg-primary-hover`(버튼 기본값)를 쓰지 않는다.
-         * 이미 `bg-primary`로 꽉 찬 칸이 짙은 남색(`--primary-hover`)까지 가면
-         * 대비 변화가 너무 커서 깜빡이듯 튄다. DESIGN.md가 active(눌림)처럼
-         * 전용 토큰이 없는 자리에 허용하는 대안(opacity 85%)을 그대로 쓴다.
-         */
+        "flex h-9 items-center justify-center gap-1.5 rounded-sm text-[0.8125rem] font-semibold transition-colors duration-120 outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11",
+        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-disabled-foreground",
         isActive
-          ? "bg-primary text-primary-foreground border-primary font-bold hover:bg-primary/85"
-          : "bg-card text-foreground border-border hover:bg-accent",
+          ? "bg-raised text-foreground shadow-raised"
+          : "text-foreground-variant hover:bg-secondary-hover hover:text-foreground",
         className,
       )}
     >
-      <Icon size={22} className="mb-1.5" />
-      <span className="text-xs font-bold">{label}</span>
+      <Icon size={16} aria-hidden />
+      {label}
     </button>
   );
 }

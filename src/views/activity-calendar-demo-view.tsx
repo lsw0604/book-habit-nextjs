@@ -129,7 +129,7 @@ function BookCoverDay({
       />
 
       {extra > 0 && (
-        <span className="absolute right-1 bottom-1 rounded-[4px] bg-background/85 px-1 text-[10px] leading-[1.4] font-medium text-foreground">
+        <span className="absolute right-1 bottom-1 rounded-[4px] bg-background/85 px-1 text-[10px] leading-[1.4] font-semibold text-foreground">
           +{extra}
         </span>
       )}
@@ -148,9 +148,7 @@ function HeatmapLegend() {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs leading-[1.4] font-medium text-muted-foreground">
-        적음
-      </span>
+      <span className="text-xs leading-[1.4] text-muted-foreground">적음</span>
       {steps.map((step) => (
         <div key={step.label} className="flex items-center gap-1">
           <span
@@ -159,14 +157,12 @@ function HeatmapLegend() {
               step.className,
             )}
           />
-          <span className="text-xs leading-[1.4] font-medium text-muted-foreground">
+          <span className="text-xs leading-[1.4] text-muted-foreground">
             {step.label}
           </span>
         </div>
       ))}
-      <span className="text-xs leading-[1.4] font-medium text-muted-foreground">
-        많음
-      </span>
+      <span className="text-xs leading-[1.4] text-muted-foreground">많음</span>
     </div>
   );
 }
@@ -183,7 +179,7 @@ function Section({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.01em] text-title md:text-2xl">
+        <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.02em] text-title md:text-2xl">
           {title}
         </h2>
         <p className="text-sm leading-normal text-muted-foreground">
@@ -198,7 +194,7 @@ function Section({
 /**
  * 다크 테마 토글.
  *
- * 앱에는 아직 테마 토글이 없어 다크 대비를 확인할 방법이 없다. DESIGN.md ④의
+ * 앱에는 아직 테마 토글이 없어 다크 대비를 확인할 방법이 없다. DESIGN.md의
  * 파생 규칙은 두 테마를 모두 확인한 뒤 커밋하라고 요구하므로, 이 화면에서만
  * `documentElement`에 `.dark`를 직접 붙였다 뗀다.
  */
@@ -221,14 +217,15 @@ export function ActivityCalendarDemoView() {
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-4 py-10 md:px-6">
       <header className="flex flex-col gap-4">
-        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.01em] text-title md:text-[2rem]">
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] text-title md:text-[2rem]">
           ActivityCalendar
         </h1>
         <p className="text-base leading-[1.6] text-foreground">
-          날짜 셀 안쪽을 <code className="font-mono text-sm">DayComponent</code>
-          로 통째로 갈아끼우는 월 단위 캘린더입니다. 아래 세 가지는 모두 같은
+          날짜 셀 안쪽을{" "}
+          <code className="tabular-nums text-sm">DayComponent</code>로 통째로
+          갈아끼우는 월 단위 캘린더입니다. 아래 세 가지는 모두 같은
           컴포넌트이고, 넘긴{" "}
-          <code className="font-mono text-sm">DayComponent</code>만 다릅니다.
+          <code className="tabular-nums text-sm">DayComponent</code>만 다릅니다.
         </p>
         <div className="flex items-center gap-2">
           <Switch id="dark-toggle" checked={dark} onCheckedChange={setDark} />
@@ -260,7 +257,7 @@ export function ActivityCalendarDemoView() {
           />
           <p className="text-sm leading-normal text-muted-foreground">
             선택한 날:{" "}
-            <span className="font-mono text-foreground">
+            <span className="tabular-nums text-foreground">
               {selectedDate
                 ? `${selectedDate.getFullYear()}년 ${selectedDate.getMonth() + 1}월 ${selectedDate.getDate()}일`
                 : "없음"}

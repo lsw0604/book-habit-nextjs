@@ -150,7 +150,7 @@ function CurrentlyReadingContent({
     >
       <Link
         href="/search"
-        className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+        className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}
       >
         <SearchIcon />책 검색하러 가기
       </Link>
@@ -176,7 +176,7 @@ function CurrentBook({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <h3 className="line-clamp-2 text-xl leading-[1.35] font-semibold text-title">
+        <h3 className="line-clamp-2 text-xl leading-[1.4] font-semibold text-title">
           <Link
             href={`/library/${book.id}`}
             className="rounded-[4px] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
@@ -185,11 +185,11 @@ function CurrentBook({
           </Link>
         </h3>
 
-        {/* 총 쪽수를 모르면 바를 빼고 현재 쪽수만 남긴다(DESIGN.md ④ Progress). */}
+        {/* 총 쪽수를 모르면 바를 빼고 현재 쪽수만 남긴다(DESIGN.md Progress). */}
         {book.progress !== null ? (
           <Progress value={book.progress} label={`${book.title} 읽기 진행률`} />
         ) : null}
-        <p className="font-mono text-xs text-muted-foreground">
+        <p className="tabular-nums text-xs text-muted-foreground">
           {book.totalPage !== null
             ? `${book.currentPage} / ${book.totalPage}쪽 · ${book.progress}%`
             : `${book.currentPage}쪽`}
@@ -222,12 +222,12 @@ function CandidateRow({
       </div>
       <Link
         href={`/library/${book.id}`}
-        className="line-clamp-2 min-w-0 flex-1 text-sm leading-normal font-medium text-title hover:underline"
+        className="line-clamp-2 min-w-0 flex-1 text-sm leading-normal font-semibold text-title hover:underline"
       >
         {book.title}
       </Link>
       <Button
-        variant="outline"
+        variant="secondary"
         size="sm"
         aria-label={`${book.title} 기록 추가`}
         onClick={onStartLog}

@@ -76,7 +76,7 @@ export function FormInput({
               aria-label={iconLabel}
               disabled={disabled}
               className={cn(
-                "absolute inset-y-0 flex w-11 items-center justify-center rounded-lg",
+                "absolute inset-y-0 flex w-11 items-center justify-center rounded-md",
                 "text-muted-foreground transition-colors hover:text-foreground",
                 "disabled:pointer-events-none disabled:cursor-not-allowed",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",

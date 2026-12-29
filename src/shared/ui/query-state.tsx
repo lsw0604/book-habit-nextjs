@@ -14,7 +14,7 @@ interface QueryStateProps {
   onRetry: () => void;
   /** "책 정보를 불러오지 못했어요"처럼 화면마다 다른 대상 명사만 바뀐다. */
   errorTitle: string;
-  /** 실물과 같은 태그·여백을 쓴 스켈레톤(DESIGN.md ⑦). 화면마다 모양이 달라 호출부가 만든다. */
+  /** 실물과 같은 태그·여백을 쓴 스켈레톤(DESIGN.md). 화면마다 모양이 달라 호출부가 만든다. */
   skeleton: ReactNode;
   children: ReactNode;
 }
@@ -47,7 +47,7 @@ export function QueryState({
         title={errorTitle}
         description={error?.userMessage ?? "잠시 후 다시 시도해 주세요."}
       >
-        <Button variant="ghost" size="sm" onClick={onRetry}>
+        <Button variant="secondary" size="sm" onClick={onRetry}>
           <RotateCcwIcon />
           다시 시도
         </Button>

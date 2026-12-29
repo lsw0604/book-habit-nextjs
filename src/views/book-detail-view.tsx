@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  BookInfoSection,
+  BookInfoSectionSkeleton,
   BookOverview,
   BookOverviewSkeleton,
   useFetchBookDetail,
@@ -42,39 +44,27 @@ export function BookDetailView({ isbn }: BookDetailViewProps) {
  */
 function BookDetailContent({ book }: { book: BookDetail }) {
   return (
-    /*
-     * 읽기 폭을 max-w-3xl로 제한한다. lg 이상에서 detail 패널이 넓어지면
-     * 책 소개 본문이 한 줄에 100자 넘게 흘러 읽기 어려워진다(⑤ 컨테이너 규칙).
-     */
-    <article className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
+    <article className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-4 py-6 md:px-12 md:py-10">
       <BookOverview book={book}>
-        {/*
-         * 이 책이 내 서재에 있는지. 서지 정보보다 위에 두는 이유는 여기가 이
-         * 화면의 액션 자리이기 때문이다 — 담을지 말지가 먼저고, 서지 정보는
-         * 그 판단을 돕는 근거다. 서재 상세는 같은 자리에 상태·진행률이 온다.
-         */}
-        {/*
-         * 경로의 `isbn`이 아니라 응답의 `book.isbn`을 넘긴다. 경로는 ISBN-10·하이픈이
-         * 섞여 들어올 수 있지만, 서재 등록 여부는 BE가 정규화한 ISBN-13으로 대조한다.
-         */}
+        {/* 경로에는 ISBN-10이나 하이픈이 섞일 수 있어, 응답의 정규화된 값을 넘긴다. */}
         <MyBookShelfStatus isbn={book.isbn} />
       </BookOverview>
+      <BookInfoSection book={book} />
     </article>
   );
 }
 
-/** 실물과 같은 태그·같은 여백을 쓴다(DESIGN.md ⑦). 줄 높이가 튀면 스켈레톤이 오히려 지연으로 느껴진다. */
 function BookDetailSkeleton() {
   return (
     <div
       aria-busy
       aria-label="책 정보를 불러오는 중"
-      className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6"
+      className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-4 py-6 md:px-12 md:py-10"
     >
       <BookOverviewSkeleton>
-        {/* MyBookShelfStatus 자리 — 안내 한 줄 + 3버튼 그리드 */}
-        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-18 w-full" />
       </BookOverviewSkeleton>
+      <BookInfoSectionSkeleton />
     </div>
   );
 }

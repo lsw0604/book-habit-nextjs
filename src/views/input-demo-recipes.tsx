@@ -98,7 +98,7 @@ function InputWithButtonExample() {
           aria-invalid={!!error}
           aria-describedby={error ? errorId : undefined}
         />
-        <Button variant="outline" onClick={() => setChecked(true)}>
+        <Button variant="secondary" onClick={() => setChecked(true)}>
           중복 확인
         </Button>
       </div>
@@ -114,7 +114,7 @@ function RangeExample() {
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm leading-none font-medium">
+      <legend className="mb-2 text-sm leading-none font-semibold">
         읽은 범위
       </legend>
       <div className="flex items-center gap-2">
@@ -243,7 +243,7 @@ function UnitSuffixExample() {
       aria-label="읽은 쪽수"
       inputMode="numeric"
       className="w-40"
-      inputClassName="text-right font-mono"
+      inputClassName="text-right tabular-nums"
       value={page}
       onChange={(e) => setPage(e.target.value.replace(/\D/g, ""))}
       rightSlot={<span className="text-sm">/ 320쪽</span>}
@@ -263,7 +263,7 @@ function CounterExample() {
       value={title}
       onChange={(e) => setTitle(e.target.value)}
       rightSlot={
-        <span className="font-mono text-xs" aria-live="polite">
+        <span className="tabular-nums text-xs" aria-live="polite">
           {title.length}/{TITLE_MAX}
         </span>
       }
@@ -465,7 +465,7 @@ function DisabledGroupExample() {
         disabled={locked}
       />
       <Button
-        variant="outline"
+        variant="secondary"
         size="sm"
         className="self-start"
         onClick={() => setLocked((prev) => !prev)}
@@ -512,7 +512,7 @@ const errorId = id + "-error";
         code: `<Label htmlFor={id}>이메일</Label>
 <div className="flex gap-2">
   <Input id={id} type="email" aria-invalid={!!error} aria-describedby={...} />
-  <Button variant="outline" onClick={check}>중복 확인</Button>
+  <Button variant="secondary" onClick={check}>중복 확인</Button>
 </div>
 {error && <FieldError id={errorId}>{error}</FieldError>}`,
       },
@@ -623,13 +623,13 @@ const errorId = id + "-error";
         title: "단위 접미사",
         uses: "InputBase + 글자 슬롯",
         description:
-          "슬롯에 아이콘이 아닌 글자를 넣습니다. 숫자는 오른쪽 정렬 + font-mono로 단위에 붙여 읽히게 합니다.",
+          "슬롯에 아이콘이 아닌 글자를 넣습니다. 숫자는 오른쪽 정렬 + tabular-nums로 단위에 붙여 읽히게 합니다.",
         Example: UnitSuffixExample,
         code: `<InputBase
   aria-label="읽은 쪽수"
   inputMode="numeric"
   className="w-40"
-  inputClassName="text-right font-mono"
+  inputClassName="text-right tabular-nums"
   value={page}
   onChange={(e) => setPage(e.target.value.replace(/\\D/g, ""))}
   rightSlot={<span className="text-sm">/ 320쪽</span>}
@@ -647,7 +647,7 @@ const errorId = id + "-error";
   value={title}
   onChange={(e) => setTitle(e.target.value)}
   rightSlot={
-    <span className="font-mono text-xs" aria-live="polite">
+    <span className="tabular-nums text-xs" aria-live="polite">
       {title.length}/30
     </span>
   }
@@ -792,7 +792,7 @@ const errorId = id + "-error";
         Example: DisabledGroupExample,
         code: `<FormInput id="title" label="제목" defaultValue="데미안" disabled={locked} />
 <FormInput id="isbn" label="ISBN" defaultValue="9788937460449" disabled={locked} />
-<Button variant="outline" size="sm" onClick={() => setLocked((prev) => !prev)}>
+<Button variant="secondary" size="sm" onClick={() => setLocked((prev) => !prev)}>
   {locked ? "수정하기" : "잠그기"}
 </Button>`,
       },

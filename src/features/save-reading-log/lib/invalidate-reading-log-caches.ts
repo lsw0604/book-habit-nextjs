@@ -15,7 +15,6 @@ export const invalidateReadingLogCaches = (
 ): void => {
   const queryKeys = [
     readingLogQueryKeys.list._def,
-    readingLogQueryKeys.infiniteList._def,
     myBookQueryKeys.detail(myBookId).queryKey,
     myBookQueryKeys.byIsbn._def,
     myBookQueryKeys.list._def,

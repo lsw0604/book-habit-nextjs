@@ -35,10 +35,3 @@ export interface ReadingLogDetail {
   durationLabel: string;
   memo: string | null;
 }
-
-/** 이어서 불러온 독서 기록 전체. */
-export interface ReadingLogPages {
-  items: ReadingLogSummary[];
-  /** 아직 불러오지 않은 것까지 포함한 개수. */
-  totalCount: number;
-}

@@ -525,7 +525,7 @@ function ClearableExample() {
           ))}
         </SelectContent>
       </Select>
-      <p className="font-mono text-xs leading-[1.4] text-muted-foreground">
+      <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
         값: {JSON.stringify(genre)}
       </p>
     </div>
@@ -953,7 +953,7 @@ function MultipleExample() {
           ))}
         </SelectContent>
       </Select>
-      <p className="font-mono text-xs leading-[1.4] text-muted-foreground">
+      <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
         값: {JSON.stringify(genres)}
       </p>
     </div>
@@ -1080,7 +1080,7 @@ function SearchableSelectExample() {
                   role="option"
                   aria-selected={author === value}
                   className={cn(
-                    "flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-md px-3 text-base",
+                    "flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-sm px-3 text-base",
                     // 다크에서는 --accent와 목록 지면이 같은 색이라 다른 톤을 얹는다
                     index === activeIndex && "bg-accent dark:bg-input/30",
                   )}
@@ -1103,7 +1103,7 @@ function SearchableSelectExample() {
           )}
         </PopoverContent>
       </Popover>
-      <p className="font-mono text-xs leading-[1.4] text-muted-foreground">
+      <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
         값: {JSON.stringify(value)}
       </p>
     </div>
@@ -1130,9 +1130,9 @@ function NativeSelectExample() {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           className={cn(
-            "w-full appearance-none rounded-lg border border-input bg-transparent py-2.5 pr-10 pl-3 text-base transition-colors outline-none",
+            "w-full appearance-none rounded-md border border-input bg-transparent py-2.5 pr-10 pl-3 text-base transition-colors outline-none",
             "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20",
-            "disabled:cursor-not-allowed disabled:bg-disabled disabled:text-muted-foreground",
+            "disabled:cursor-not-allowed disabled:bg-disabled disabled:text-disabled-foreground",
             "dark:bg-input/30 dark:disabled:bg-disabled",
           )}
         >
@@ -1147,7 +1147,7 @@ function NativeSelectExample() {
           aria-hidden="true"
         />
       </div>
-      <p className="font-mono text-xs leading-[1.4] text-muted-foreground">
+      <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
         값: {JSON.stringify(value)}
       </p>
     </div>
@@ -1180,7 +1180,7 @@ function SegmentedExample() {
       <div
         role="radiogroup"
         aria-label="독서 상태"
-        className="inline-flex self-start rounded-lg border border-input p-0.5"
+        className="inline-flex self-start rounded-md border border-input p-0.5"
         onKeyDown={(e) => {
           if (e.key === "ArrowRight" || e.key === "ArrowDown") {
             e.preventDefault();
@@ -1205,9 +1205,9 @@ function SegmentedExample() {
               tabIndex={selected ? 0 : -1}
               onClick={() => setValue(option.value)}
               className={cn(
-                "flex min-h-10 items-center rounded-md px-4 text-base transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex min-h-10 items-center rounded-sm px-4 text-base transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 selected
-                  ? "bg-secondary font-medium text-secondary-foreground"
+                  ? "bg-secondary font-semibold text-secondary-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -1216,7 +1216,7 @@ function SegmentedExample() {
           );
         })}
       </div>
-      <p className="font-mono text-xs leading-[1.4] text-muted-foreground">
+      <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
         값: {JSON.stringify(value)}
       </p>
     </div>
@@ -1343,7 +1343,7 @@ const PATTERN_PAGES: RecipePage[] = [
     id={id}
     value={value}
     onChange={(e) => setValue(e.target.value)}
-    className="w-full appearance-none rounded-lg border border-input bg-transparent py-2.5 pr-10 pl-3 text-base …"
+    className="w-full appearance-none rounded-md border border-input bg-transparent py-2.5 pr-10 pl-3 text-base …"
   >
     {STATUS_OPTIONS.map((option) => (
       <option key={option.value} value={option.value}>{option.label}</option>
@@ -1359,7 +1359,7 @@ const PATTERN_PAGES: RecipePage[] = [
         description:
           "선택지가 2~4개면 숨기지 않고 펼쳐 둡니다. 한 번에 바뀌고, 열어 보지 않아도 무엇이 있는지 보입니다. 라디오 그룹으로 읽히고 좌우 화살표로 옮깁니다.",
         Example: SegmentedExample,
-        code: `<div role="radiogroup" aria-label="독서 상태" className="inline-flex rounded-lg border border-input p-0.5" onKeyDown={handleArrows}>
+        code: `<div role="radiogroup" aria-label="독서 상태" className="inline-flex rounded-md border border-input p-0.5" onKeyDown={handleArrows}>
   {STATUS_OPTIONS.map((option) => {
     const selected = option.value === value;
     return (
@@ -1371,8 +1371,8 @@ const PATTERN_PAGES: RecipePage[] = [
         tabIndex={selected ? 0 : -1}
         onClick={() => setValue(option.value)}
         className={cn(
-          "flex min-h-10 items-center rounded-md px-4",
-          selected ? "bg-secondary font-medium text-secondary-foreground" : "text-muted-foreground",
+          "flex min-h-10 items-center rounded-sm px-4",
+          selected ? "bg-secondary font-semibold text-secondary-foreground" : "text-muted-foreground",
         )}
       >
         {option.label}

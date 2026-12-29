@@ -6,6 +6,9 @@ import type { ActivityDayProps } from "../types";
 
 import { ActivityDay } from "./day-components";
 
+/** 주마다 위에 구분선을 긋는다. 카드가 없어 이 선이 주를 나눈다. */
+const CELL_CLASS_NAME = "border-t border-border p-0.5";
+
 interface DayShellProps<T> extends ActivityDayProps<T> {
   readonly DayComponent?: ComponentType<ActivityDayProps<T>>;
   /**
@@ -42,7 +45,11 @@ export function ActivityCalendarDay<T>({
 
   if (!onDateClick) {
     return (
-      <div role="img" aria-label={isToday ? `${label} (오늘)` : label}>
+      <div
+        role="img"
+        aria-label={isToday ? `${label} (오늘)` : label}
+        className={CELL_CLASS_NAME}
+      >
         <DayComponent {...dayProps} />
       </div>
     );
@@ -56,8 +63,8 @@ export function ActivityCalendarDay<T>({
       aria-current={isToday ? "date" : undefined}
       aria-pressed={selectionEnabled ? isSelected : undefined}
       className={cn(
-        "rounded-lg outline-none",
-        "focus-visible:ring-3 focus-visible:ring-ring/20",
+        CELL_CLASS_NAME,
+        "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
       )}
     >
       <DayComponent {...dayProps} />

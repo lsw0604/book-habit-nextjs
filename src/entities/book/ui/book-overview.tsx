@@ -3,8 +3,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib";
-import { buttonVariants, Skeleton } from "@/shared/ui";
+import { buttonVariants, Section, Skeleton } from "@/shared/ui";
 
+import { formatNamesShort, formatPubDate } from "../lib/book.formatter";
 import {
   BookDetailHeader,
   BookDetailHeaderSkeleton,
@@ -31,17 +32,10 @@ export interface BookOverviewInfo extends BookInfo {
    */
   url: string | null;
 }
+
 /**
- * 상세 화면의 **책 부분 전체**: 표지·제목 → 화면별 슬롯 → 서지 표 → 출처 링크.
- *
- * 검색 상세와 서재 상세가 이 컴포넌트 하나를 공유한다. 같은 책을 두 경로로
- * 보는 것뿐인데 표지 크기나 표 위치가 다르면 다른 데이터처럼 읽힌다. 전에는
- * 두 화면이 `BookDetailHeader`와 `BookInfoTable`을 각자 조립해서, 조립 방식이
- * 조용히 갈라졌다(표지 크기 2종, 서지 표 위치 2종, 원본 링크는 한쪽만) — 그래서
- * 조립까지 여기로 끌어올렸다.
- *
- * 화면마다 다른 것은 `children`으로 들어오는 **부가 정보뿐**이다. 검색 상세는
- * 서재 담기 CTA, 서재 상세는 상태·평점·진행률이 그 자리에 온다.
+ * 상세 화면 머리. 검색 상세와 서재 상세가 함께 쓴다 — 같은 책을 두 경로로 볼 뿐인데
+ * 배치가 다르면 다른 책처럼 읽힌다. 화면마다 다른 것은 `children`뿐이다.
  */
 export function BookOverview({
   book,
@@ -50,47 +44,61 @@ export function BookOverview({
   book: BookOverviewInfo;
   children?: ReactNode;
 }) {
+  const meta = [
+    formatNamesShort(book.authors) ?? "저자 미상",
+    book.publisher,
+    formatPubDate(book.pubDate),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
-    <>
-      <BookDetailHeader title={book.title} coverImage={book.coverImage}>
-        {children}
-
-        <BookInfoTable book={book} />
-
-        {book.url ? (
-          <Link
-            href={book.url}
-            target="_blank"
-            rel="noreferrer noopener"
-            /*
-             * size가 주는 좌우 padding을 지운다. link variant는 텍스트가 곧
-             * 경계라, padding이 남으면 위 정보 블록보다 들여쓰인 것처럼 보인다.
-             */
-            className={cn(
-              buttonVariants({ variant: "link", size: "sm" }),
-              "self-start px-0",
-            )}
-          >
-            정보 제공: YES24
-            <ExternalLinkIcon />
-            <span className="sr-only">(새 창에서 열림)</span>
-          </Link>
-        ) : null}
-      </BookDetailHeader>
-    </>
+    <BookDetailHeader
+      title={book.title}
+      coverImage={book.coverImage}
+      meta={meta}
+    >
+      {children}
+    </BookDetailHeader>
   );
 }
 
-/** 실물과 같은 태그·같은 여백을 쓴다(DESIGN.md ⑦). `children`은 슬롯 자리를 메운다. */
-export function BookOverviewSkeleton({ children }: { children?: ReactNode }) {
+/** 서지 표와 출처 링크. 쪽수가 보이는 화면에는 출처가 꼭 있어야 해서 둘을 묶는다. */
+export function BookInfoSection({ book }: { book: BookOverviewInfo }) {
   return (
-    <>
-      <BookDetailHeaderSkeleton>
-        {children}
-        {/* 서지 표 5행 + 출처 링크 */}
-        <Skeleton className="h-40 w-full rounded-xl" />
-        <Skeleton className="h-5 w-28" />
-      </BookDetailHeaderSkeleton>
-    </>
+    <Section title="책 정보" className="gap-2">
+      <BookInfoTable book={book} />
+
+      {book.url ? (
+        <Link
+          href={book.url}
+          target="_blank"
+          rel="noreferrer noopener"
+          // 글자가 곧 경계라 좌우 여백이 남으면 위 표보다 들여쓰인 것처럼 보인다.
+          className={cn(
+            buttonVariants({ variant: "link", size: "sm" }),
+            "self-start px-0",
+          )}
+        >
+          정보 제공: YES24
+          <ExternalLinkIcon />
+          <span className="sr-only">(새 창에서 열림)</span>
+        </Link>
+      ) : null}
+    </Section>
+  );
+}
+
+/** `children`은 슬롯 자리를 메운다. */
+export function BookOverviewSkeleton({ children }: { children?: ReactNode }) {
+  return <BookDetailHeaderSkeleton>{children}</BookDetailHeaderSkeleton>;
+}
+
+export function BookInfoSectionSkeleton() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Skeleton className="h-6 w-20" />
+      <Skeleton className="h-48 w-full" />
+    </div>
   );
 }

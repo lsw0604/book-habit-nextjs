@@ -12,10 +12,9 @@ import {
   FieldError,
   FieldGroup,
   FormInput,
+  FormTextarea,
   InputDatepicker,
   InputTimepicker,
-  Label,
-  Textarea,
   useDialogCloseLock,
 } from "@/shared/ui";
 
@@ -29,7 +28,11 @@ import {
   toCreateReadingLogRequest,
   toUpdateReadingLogRequest,
 } from "../lib";
-import type { SaveReadingLogFormInput, SaveReadingLogFormValues } from "../model";
+import {
+  MEMO_MAX_LENGTH,
+  type SaveReadingLogFormInput,
+  type SaveReadingLogFormValues,
+} from "../model";
 
 interface SaveReadingLogFormProps {
   myBook: { id: number; currentPage: number; totalPage: number | null };
@@ -196,22 +199,13 @@ export function SaveReadingLogForm({
           name="memo"
           control={control}
           render={({ field }) => (
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="reading-log-memo">메모</Label>
-              <Textarea
-                id="reading-log-memo"
-                aria-invalid={!!errors.memo}
-                aria-describedby={
-                  errors.memo ? "reading-log-memo-error" : undefined
-                }
-                {...field}
-              />
-              {errors.memo && (
-                <FieldError id="reading-log-memo-error">
-                  {errors.memo.message}
-                </FieldError>
-              )}
-            </div>
+            <FormTextarea
+              id="reading-log-memo"
+              label="메모"
+              limit={MEMO_MAX_LENGTH}
+              error={errors.memo?.message}
+              {...field}
+            />
           )}
         />
 
@@ -224,7 +218,7 @@ export function SaveReadingLogForm({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             onClick={onCancel}
             disabled={isSaving}
           >

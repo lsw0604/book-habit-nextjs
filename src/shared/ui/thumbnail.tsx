@@ -20,7 +20,7 @@ interface ThumbnailProps
  * 감춘다. `docs/portability.md`가 `next/image` 사용처를 어댑터로 모으라고 한 것도
  * 같은 자리다 — Vite로 옮길 때 고칠 파일이 이 하나로 줄어든다.
  *
- * radius는 DESIGN.md ④의 책 표지 썸네일 규격(`rounded-[4px]`)을 기본값으로 둔다.
+ * radius는 DESIGN.md의 책 표지 썸네일 규격(`rounded-[4px]`)을 기본값으로 둔다.
  */
 export function Thumbnail({
   src,

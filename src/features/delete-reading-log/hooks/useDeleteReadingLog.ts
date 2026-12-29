@@ -28,7 +28,6 @@ export const useDeleteReadingLog = () => {
       // 서버가 남은 기록을 기준으로 책의 진행 쪽수를 다시 계산하므로 서재도 함께 낡는다.
       const staleKeys = [
         readingLogQueryKeys.list._def,
-        readingLogQueryKeys.infiniteList._def,
         myBookQueryKeys.detail(myBookId).queryKey,
         myBookQueryKeys.byIsbn._def,
         myBookQueryKeys.list._def,

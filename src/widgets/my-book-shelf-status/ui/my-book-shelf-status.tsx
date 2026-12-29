@@ -9,13 +9,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 
+import { useFetchBookNote } from "@/entities/book-note";
 import { useFetchMyBookByIsbn, type MyBookDetail } from "@/entities/my-book";
 import { useFetchMyBookTags } from "@/entities/my-book-tag";
+import { useFetchQuotes } from "@/entities/quote";
 import { useCachedSession } from "@/entities/user";
 import { AddMyBookActions } from "@/features/add-my-book";
 import {
   DeleteMyBookDialog,
   getMyBookDeletionLoss,
+  type MyBookExtras,
   useDeleteMyBook,
 } from "@/features/delete-my-book";
 import { UpdateMyBookActions } from "@/features/update-my-book";
@@ -77,7 +80,7 @@ function ShelfNotice({
       <span
         className={cn(
           "text-sm leading-normal",
-          muted ? "text-muted-foreground" : "font-medium text-foreground",
+          muted ? "text-muted-foreground" : "font-semibold text-foreground",
         )}
       >
         {children}
@@ -102,7 +105,7 @@ function SignedOutNotice() {
       </p>
       <Link
         href={`/login?redirectTo=${encodeURIComponent(pathname)}`}
-        className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+        className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}
       >
         로그인
       </Link>
@@ -117,9 +120,17 @@ function ShelfStatusForMember({ isbn }: MyBookShelfStatusProps) {
     isError,
     refetch,
   } = useFetchMyBookByIsbn(isbn);
-  // 뺄 때 함께 사라질 태그 수를 알리려고 미리 받아 둔다. 서재에 없으면 NaN이라 조회하지 않는다.
-  const { data: tags } = useFetchMyBookTags(myBook?.id ?? NaN);
-  const tagCount = tags?.length;
+  // 뺄 때 함께 사라질 것을 알리려고 미리 받아 둔다. 서재에 없으면 NaN이라 조회하지 않는다.
+  const myBookId = myBook?.id ?? NaN;
+  const { data: tags } = useFetchMyBookTags(myBookId);
+  const { data: quotes } = useFetchQuotes(myBookId);
+  const { data: note } = useFetchBookNote(myBookId);
+  const extras: MyBookExtras = {
+    tagCount: tags?.length,
+    quoteCount: quotes?.length,
+    // `null`은 아직 안 쓴 것이고 `undefined`는 아직 모르는 것이다.
+    hasNote: note === undefined ? undefined : note !== null,
+  };
 
   const [pendingDelete, setPendingDelete] = useState<MyBookDetail | null>(null);
   const {
@@ -146,7 +157,7 @@ function ShelfStatusForMember({ isbn }: MyBookShelfStatusProps) {
   };
 
   const requestDelete = (target: MyBookDetail) => {
-    if (getMyBookDeletionLoss(target, tagCount) === null) {
+    if (getMyBookDeletionLoss(target, extras) === null) {
       remove(target);
       return;
     }
@@ -197,7 +208,7 @@ function ShelfStatusForMember({ isbn }: MyBookShelfStatusProps) {
         notice={
           /*
            * 상태 배지를 두지 않는다. 바로 아래 3버튼 그리드에서 현재 상태가
-           * 채워진 칸 + 라벨로 이미 드러나고, 배지("완독")와 버튼("읽었어요")은
+           * 떠오른 칸과 라벨로 이미 드러나고, 배지("완독")와 버튼("읽었어요")은
            * 어휘까지 달라 나란히 두면 같은 상태를 두 단어로 말하게 된다.
            */
           <ShelfNotice icon={BookmarkCheckIcon}>내 서재에 있어요</ShelfNotice>
@@ -229,7 +240,7 @@ function ShelfStatusForMember({ isbn }: MyBookShelfStatusProps) {
 
       <DeleteMyBookDialog
         myBook={pendingDelete}
-        tagCount={tagCount}
+        extras={extras}
         isPending={isDeleting}
         error={deleteError}
         onCancel={cancelDelete}
@@ -239,7 +250,6 @@ function ShelfStatusForMember({ isbn }: MyBookShelfStatusProps) {
   );
 }
 
-/** 실물과 같은 태그·같은 여백을 쓴다(DESIGN.md ⑦). h-17(68px)은 MyBookButton의 실제 높이다. */
 function ShelfStatusSkeleton() {
   return (
     <div
@@ -248,11 +258,7 @@ function ShelfStatusSkeleton() {
       className="flex flex-col gap-2"
     >
       <Skeleton className="h-5 w-40" />
-      <div className="grid w-full grid-cols-3 gap-2">
-        <Skeleton className="h-17 rounded-xl" />
-        <Skeleton className="h-17 rounded-xl" />
-        <Skeleton className="h-17 rounded-xl" />
-      </div>
+      <Skeleton className="h-10.5 w-full pointer-coarse:h-12.5" />
     </div>
   );
 }

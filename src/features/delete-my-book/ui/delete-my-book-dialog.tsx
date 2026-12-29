@@ -14,13 +14,13 @@ import {
   FieldError,
 } from "@/shared/ui";
 
-import { getMyBookDeletionLoss } from "../lib";
+import { getMyBookDeletionLoss, type MyBookExtras } from "../lib";
 
 interface DeleteMyBookDialogProps {
   /** 확인 대상. `null`이면 창이 닫힌 상태다. */
   myBook: MyBookDetail | null;
-  /** 붙인 태그 수. 아직 모르면 `undefined`다. */
-  tagCount: number | undefined;
+  /** 함께 사라질 태그·인용구·노트. */
+  extras: MyBookExtras;
   onConfirm: () => void;
   onCancel: () => void;
   isPending?: boolean;
@@ -41,13 +41,13 @@ interface DeleteMyBookDialogProps {
  */
 export function DeleteMyBookDialog({
   myBook,
-  tagCount,
+  extras,
   onConfirm,
   onCancel,
   isPending,
   error,
 }: DeleteMyBookDialogProps) {
-  const loss = myBook ? getMyBookDeletionLoss(myBook, tagCount) : null;
+  const loss = myBook ? getMyBookDeletionLoss(myBook, extras) : null;
 
   return (
     <AlertDialog

@@ -23,7 +23,7 @@ export function ActivityCalendarHeader({
 }: ActivityCalendarHeaderProps) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.01em] text-title md:text-2xl">
+      <h2 className="text-base leading-normal font-semibold text-title tabular-nums">
         {year}년 {month}월
       </h2>
       <div className="flex items-center gap-1">
@@ -33,7 +33,7 @@ export function ActivityCalendarHeader({
           onClick={onPrevMonth}
           aria-label="이전 달"
         >
-          <ChevronLeftIcon className="size-5" />
+          <ChevronLeftIcon className="size-4" />
         </Button>
         <Button variant="ghost" size="sm" onClick={onTodayClick}>
           오늘
@@ -44,7 +44,7 @@ export function ActivityCalendarHeader({
           onClick={onNextMonth}
           aria-label="다음 달"
         >
-          <ChevronRightIcon className="size-5" />
+          <ChevronRightIcon className="size-4" />
         </Button>
       </div>
     </div>

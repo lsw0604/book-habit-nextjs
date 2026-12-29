@@ -45,18 +45,22 @@ export function ActivityCalendarGrid<T>({
     DAYS_PER_WEEK;
 
   return (
-    <div className="mt-4 grid grid-cols-7 gap-1">
+    <div className="mt-2 grid grid-cols-7">
       {WEEKDAYS.map((label) => (
         <div
           key={label}
-          className="pb-1 text-center text-xs leading-[1.4] font-medium text-muted-foreground"
+          className="ml-1 w-5.5 pb-1 text-center text-xs leading-[1.4] text-muted-foreground"
         >
           {label}
         </div>
       ))}
 
       {Array.from({ length: firstDayOffset }, (_, index) => (
-        <div key={`leading-${index}`} aria-hidden="true" />
+        <div
+          key={`leading-${index}`}
+          aria-hidden="true"
+          className="border-t border-border"
+        />
       ))}
 
       {daysInMonth.map((date) => {
@@ -78,7 +82,11 @@ export function ActivityCalendarGrid<T>({
       })}
 
       {Array.from({ length: trailingCount }, (_, index) => (
-        <div key={`trailing-${index}`} aria-hidden="true" />
+        <div
+          key={`trailing-${index}`}
+          aria-hidden="true"
+          className="border-t border-border"
+        />
       ))}
     </div>
   );

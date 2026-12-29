@@ -193,7 +193,7 @@ export function CreateReadingGoalForm({
         {onCancel ? (
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             disabled={isSaving}
             onClick={onCancel}
           >
