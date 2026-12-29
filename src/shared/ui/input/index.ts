@@ -1,2 +1,2 @@
 export * from "./input";
-export * from "./input-base";
+export * from "./input-icon-button";

@@ -318,8 +318,9 @@ grep -rhoE "\b(p|px|py|pt|pb|gap|mt|mb|space-[xy])-(\[[^]]+\]|[0-9.]+)" src --in
   - 값: `InputDatepicker`는 `Date | undefined`, 시안의 `DateField`는 `string | null`.
   - `className`이 붙는 곳: 조합 컴포넌트는 wrapper, 기본 부품은 자기 자신.
 - **기본 부품은 자리를 열고, 자주 쓰는 모양은 얇은 조합으로.** 입력에서 이 방향을 잡았다
-  (`InputBase`의 슬롯 → `FormInput`의 아이콘 props → `PasswordInput`의 상태).
-  셀렉트도 같은 구조다(`Select` 묶음 → `FormSelect`). 새 컴포넌트도 이 세 층으로 생각할 것.
+  (`Input`의 자리 → `FormInput`의 라벨과 에러 → `PasswordInput`의 상태).
+  셀렉트도 같은 구조다(`Select` 묶음 → `FormSelect`). 새 컴포넌트도 이렇게 생각할 것.
+  단 **실제 화면이 쓰지 않는 층은 만들지 않는다.** `InputBase`가 데모에만 남아 `Input`에 합쳤다.
 - **반복되는 껍데기를 한 곳으로.** "라벨 + 컨트롤 + 에러 + id 연결"이 `FormInput`, `FormSelect`,
   `InputDatepicker`, `InputTimepicker` 네 곳에 각자 구현돼 있다. 안내 문구·카운터·필수 표시를
   더하려면 네 곳을 다 고쳐야 한다. 데모의 `FieldShell`이 뽑아낸 모습의 시안이다.
@@ -328,8 +329,6 @@ grep -rhoE "\b(p|px|py|pt|pb|gap|mt|mb|space-[xy])-(\[[^]]+\]|[0-9.]+)" src --in
   적혀 있어야 조합 컴포넌트에 props를 계속 덧붙이지 않는다.
 - **`shadcn add`가 덮어쓴다.** 수정한 파일마다 상단 주석에 "다시 적용할 항목"이 있다.
   새로 수정할 때도 그 주석을 갱신할 것. `input.tsx`는 폴더로 옮겼으므로 재설치하면 원래 자리에 새 파일이 생긴다.
-- **미완성인 것.** `FormInput`은 아직 `InputBase` 위로 옮기지 않았다. `format`을 못 받고,
-  아이콘이 한쪽에 하나뿐이다.
 
 **확인 방법**
 

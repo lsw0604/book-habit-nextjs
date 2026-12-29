@@ -17,7 +17,7 @@ import {
   FieldError,
   FormInput,
   FormSelect,
-  InputBase,
+  Input,
   Label,
   Popover,
   PopoverContent,
@@ -1043,7 +1043,7 @@ function SearchableSelectExample() {
           align="start"
           className="flex w-(--anchor-width) flex-col gap-1 p-1"
         >
-          <InputBase
+          <Input
             role="combobox"
             aria-label="저자 검색"
             aria-expanded
@@ -1299,7 +1299,7 @@ const PATTERN_PAGES: RecipePage[] = [
     recipes: [
       {
         title: "검색할 수 있는 셀렉트",
-        uses: "Popover + InputBase + 직접 만든 목록",
+        uses: "Popover + Input + 직접 만든 목록",
         standalone: true,
         description:
           "선택지가 많을 때. Select는 친 글자로 시작하는 항목으로 건너뛸 뿐 목록을 걸러내지 못합니다. 열면 검색 입력에 포커스가 가고, 화살표와 Enter로 고릅니다.",
@@ -1310,7 +1310,7 @@ const PATTERN_PAGES: RecipePage[] = [
     <ChevronDownIcon className="size-4" aria-hidden="true" />
   </PopoverTrigger>
   <PopoverContent align="start" className="flex w-(--anchor-width) flex-col gap-1 p-1">
-    <InputBase
+    <Input
       role="combobox"
       aria-controls={listId}
       aria-activedescendant={listId + "-" + activeIndex}

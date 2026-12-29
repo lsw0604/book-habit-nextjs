@@ -17,7 +17,6 @@ import {
   Calendar,
   FormInput,
   Input,
-  InputBase,
   InputDatepicker,
   InputIconButton,
   InputTimepicker,
@@ -46,29 +45,6 @@ const formatDateValue = (date: Date | undefined) =>
 const formatTimeValue = (date: Date | undefined, withSeconds = false) =>
   date ? format(date, withSeconds ? "HH:mm:ss" : "HH:mm") : "undefined";
 
-function InputStories() {
-  return (
-    <>
-      <Story name="기본">
-        <Input aria-label="기본 입력" placeholder="내용을 입력하세요" />
-      </Story>
-      <Story name="값 있음">
-        <Input aria-label="값이 있는 입력" defaultValue="데미안" />
-      </Story>
-      <Story name="에러 (aria-invalid)">
-        <Input aria-label="에러 입력" aria-invalid defaultValue="잘못된 값" />
-      </Story>
-      <Story name="비활성">
-        <Input
-          aria-label="비활성 입력"
-          disabled
-          defaultValue="수정할 수 없음"
-        />
-      </Story>
-    </>
-  );
-}
-
 /**
  * 데모용 숫자 포매터. 포매터 규칙 두 가지를 그대로 따른다:
  * 넘치는 숫자는 잘라내고, 구분자는 뒤에 숫자가 있을 때만 넣는다.
@@ -87,7 +63,7 @@ const formatPhoneDigits = (digits: string) => {
   return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
 };
 
-function InputBaseStories() {
+function InputStories() {
   const [query, setQuery] = useState("데미안");
   const [both, setBoth] = useState("느린 우체국");
   const [date, setDate] = useState("");
@@ -96,21 +72,18 @@ function InputBaseStories() {
 
   return (
     <>
-      <Story name="슬롯 없음">
-        <InputBase
-          aria-label="슬롯 없는 입력"
-          placeholder="내용을 입력하세요"
-        />
+      <Story name="기본">
+        <Input aria-label="기본 입력" placeholder="내용을 입력하세요" />
       </Story>
       <Story name="왼쪽 장식 아이콘">
-        <InputBase
+        <Input
           aria-label="책 검색"
           placeholder="책 제목, 저자"
           leftSlot={<SearchIcon className="size-4" aria-hidden="true" />}
         />
       </Story>
       <Story name="오른쪽 버튼 (지우기)" value={JSON.stringify(query)}>
-        <InputBase
+        <Input
           aria-label="검색어"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -126,7 +99,7 @@ function InputBaseStories() {
         />
       </Story>
       <Story name="양쪽 동시 (돋보기 + 지우기)" value={JSON.stringify(both)}>
-        <InputBase
+        <Input
           aria-label="책 검색"
           value={both}
           onChange={(e) => setBoth(e.target.value)}
@@ -143,7 +116,7 @@ function InputBaseStories() {
         />
       </Story>
       <Story name="슬롯에 Popover 트리거" value={formatDateValue(picked)}>
-        <InputBase
+        <Input
           aria-label="고른 날짜"
           readOnly
           value={picked ? format(picked, "yyyy-MM-dd") : ""}
@@ -168,7 +141,7 @@ function InputBaseStories() {
         />
       </Story>
       <Story name="포매터: 날짜 (YYYY-MM-DD)" value={JSON.stringify(date)}>
-        <InputBase
+        <Input
           aria-label="날짜"
           placeholder="YYYY-MM-DD"
           format={formatDateDigits}
@@ -177,7 +150,7 @@ function InputBaseStories() {
         />
       </Story>
       <Story name="포매터: 전화번호 (값 있음)" value={JSON.stringify(phone)}>
-        <InputBase
+        <Input
           aria-label="전화번호"
           placeholder="010-0000-0000"
           format={formatPhoneDigits}
@@ -186,7 +159,7 @@ function InputBaseStories() {
         />
       </Story>
       <Story name="포매터: 비제어 (defaultValue)">
-        <InputBase
+        <Input
           aria-label="비제어 날짜"
           placeholder="YYYY-MM-DD"
           format={formatDateDigits}
@@ -194,7 +167,7 @@ function InputBaseStories() {
         />
       </Story>
       <Story name="에러 (aria-invalid)">
-        <InputBase
+        <Input
           aria-label="에러 입력"
           aria-invalid
           defaultValue="잘못된 값"
@@ -202,7 +175,7 @@ function InputBaseStories() {
         />
       </Story>
       <Story name="비활성">
-        <InputBase
+        <Input
           aria-label="비활성 입력"
           disabled
           defaultValue="수정할 수 없음"
@@ -229,7 +202,7 @@ function FormInputStories() {
           id="demo-form-icon-left"
           label="이메일"
           type="email"
-          icon={MailIcon}
+          leftSlot={<MailIcon className="size-4" aria-hidden="true" />}
           placeholder="book@example.com"
         />
       </Story>
@@ -237,19 +210,24 @@ function FormInputStories() {
         <FormInput
           id="demo-form-icon-right"
           label="검색어"
-          icon={SearchIcon}
-          iconPosition="right"
+          rightSlot={<SearchIcon className="size-4" aria-hidden="true" />}
           placeholder="책 제목"
         />
       </Story>
-      <Story name="클릭 가능한 아이콘 (지우기)" value={JSON.stringify(query)}>
+      <Story name="양쪽 (돋보기 + 지우기)" value={JSON.stringify(query)}>
         <FormInput
           id="demo-form-icon-click"
           label="검색어"
-          icon={XIcon}
-          iconPosition="right"
-          onIconClick={() => setQuery("")}
-          iconLabel="검색어 지우기"
+          leftSlot={<SearchIcon className="size-4" aria-hidden="true" />}
+          rightSlot={
+            query && (
+              <InputIconButton
+                icon={XIcon}
+                label="검색어 지우기"
+                onClick={() => setQuery("")}
+              />
+            )
+          }
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -259,7 +237,7 @@ function FormInputStories() {
           id="demo-form-error"
           label="이메일"
           type="email"
-          icon={MailIcon}
+          leftSlot={<MailIcon className="size-4" aria-hidden="true" />}
           defaultValue="book@"
           error="이메일 형식이 올바르지 않습니다."
         />
@@ -268,7 +246,7 @@ function FormInputStories() {
         <FormInput
           id="demo-form-disabled"
           label="이메일"
-          icon={MailIcon}
+          leftSlot={<MailIcon className="size-4" aria-hidden="true" />}
           defaultValue="book@example.com"
           disabled
         />
@@ -277,7 +255,7 @@ function FormInputStories() {
         <FormInput
           id="demo-form-no-label"
           aria-label="책 검색"
-          icon={SearchIcon}
+          leftSlot={<SearchIcon className="size-4" aria-hidden="true" />}
           placeholder="책 제목, 저자"
         />
       </Story>
@@ -462,49 +440,15 @@ const DOCS: ComponentDoc[] = [
     name: "Input",
     path: "shared/ui/input/input.tsx",
     summary:
-      "상태 없는 한 줄 입력 프리미티브. 라벨과 에러 문구가 필요하면 FormInput을 씁니다.",
+      "한 줄 입력. 양쪽 자리와 숫자 포맷은 줄 때만 켜집니다. 라벨과 에러 문구가 필요하면 FormInput을 씁니다.",
     Stories: InputStories,
-    a11y: [
-      "라벨을 포함하지 않습니다. 호출부가 <label htmlFor>로 연결하거나 aria-label을 줘야 합니다.",
-      "에러는 aria-invalid로 켭니다. 보더와 링이 destructive로 바뀌지만 문구는 따로 그려야 합니다.",
-      "focus·disabled·error가 모두 CSS 선택자로만 표현되어 서버 컴포넌트에서도 쓸 수 있습니다.",
-    ],
-    props: [
-      {
-        name: "...props",
-        type: 'ComponentProps<"input">',
-        defaultValue: "—",
-        description: "네이티브 input 속성을 그대로 받습니다.",
-      },
-      {
-        name: "aria-invalid",
-        type: "boolean",
-        defaultValue: "false",
-        description: "에러 스타일을 켭니다.",
-      },
-      {
-        name: "className",
-        type: "string",
-        defaultValue: "—",
-        description: "input 자체에 덧붙는 클래스.",
-      },
-    ],
-    screens: ["FormInput 내부"],
-  },
-  {
-    id: "input-base",
-    group: "Inputs",
-    name: "InputBase",
-    path: "shared/ui/input/input-base.tsx",
-    summary:
-      "좌우 슬롯과 숫자 포매터를 가진 기본 입력. 라벨과 에러 문구는 포함하지 않습니다.",
-    Stories: InputBaseStories,
     a11y: [
       "라벨을 포함하지 않습니다. 호출부가 <label htmlFor>로 연결하거나 aria-label을 줘야 합니다.",
       "슬롯의 버튼은 InputIconButton을 씁니다. label이 필수라 이름 없는 아이콘 버튼이 생기지 않습니다. 장식 아이콘에는 aria-hidden을 줍니다.",
       "에러는 안쪽 input의 aria-invalid로 켭니다. 껍데기가 그걸 보고 보더와 링을 바꿉니다.",
       "format을 주면 중간을 고쳐도 커서가 제자리에 남고, 구분자 위에서 지우면 이웃 숫자가 지워집니다. 한글 조합 중에는 포맷하지 않습니다.",
       "format을 주면 inputMode가 numeric이 되어 모바일에서 숫자 키패드가 뜹니다.",
+      "장식 아이콘을 눌러도 글로 포커스가 갑니다. 버튼은 제 일을 합니다.",
       "disabled는 input에만 걸립니다. 슬롯에 넣은 버튼은 호출부가 직접 disabled를 줘야 합니다.",
     ],
     props: [
@@ -532,7 +476,7 @@ const DOCS: ComponentDoc[] = [
         name: "className",
         type: "string",
         defaultValue: "—",
-        description: "바깥 껍데기에 붙습니다.",
+        description: "테두리가 있는 바깥 상자에 붙습니다.",
       },
       {
         name: "inputClassName",
@@ -569,13 +513,13 @@ const DOCS: ComponentDoc[] = [
     name: "FormInput",
     path: "shared/ui/form-input.tsx",
     summary:
-      "Label + Input + 에러 문구를 묶은 조합. 좌우 한쪽에 아이콘을 둘 수 있습니다.",
+      "Input에 라벨과 에러 문구를 묶은 조합. 양쪽 자리와 숫자 포맷도 그대로 씁니다.",
     Stories: FormInputStories,
     a11y: [
       "id로 라벨과 입력을 연결합니다. 라벨이 없으면 aria-label을 직접 줘야 합니다.",
       "error가 있으면 aria-invalid가 켜지고, 문구가 aria-describedby(`{id}-error`)로 이어집니다.",
       "에러 문구는 role=alert라 나타날 때 스크린리더가 읽습니다.",
-      "onIconClick을 주면 아이콘이 버튼이 되고 iconLabel이 타입으로 강제됩니다. 장식 아이콘은 aria-hidden입니다.",
+      "자리에 넣는 버튼은 InputIconButton을 쓰고, 장식 아이콘에는 aria-hidden을 줍니다.",
     ],
     props: [
       {
@@ -597,28 +541,10 @@ const DOCS: ComponentDoc[] = [
         description: "있으면 에러 상태가 되고 문구가 아래에 나옵니다.",
       },
       {
-        name: "icon",
-        type: "LucideIcon",
+        name: "leftSlot / rightSlot / format",
+        type: "Input과 같음",
         defaultValue: "—",
-        description: "16px 아이콘.",
-      },
-      {
-        name: "iconPosition",
-        type: '"left" | "right"',
-        defaultValue: '"left"',
-        description: "아이콘 위치.",
-      },
-      {
-        name: "onIconClick",
-        type: "() => void",
-        defaultValue: "—",
-        description: "주면 아이콘이 버튼으로 렌더링됩니다.",
-      },
-      {
-        name: "iconLabel",
-        type: "string",
-        defaultValue: "onIconClick과 함께 필수",
-        description: "아이콘 버튼의 접근성 이름.",
+        description: "Input에 그대로 넘깁니다.",
       },
       {
         name: "className",
@@ -643,7 +569,7 @@ const DOCS: ComponentDoc[] = [
     name: "PasswordInput",
     path: "shared/ui/password-input.tsx",
     summary:
-      "표시/숨김 토글이 붙은 비밀번호 입력. FormInput의 오른쪽 아이콘 자리를 씁니다.",
+      "표시/숨김 토글이 붙은 비밀번호 입력. FormInput의 오른쪽 자리를 씁니다.",
     Stories: PasswordInputStories,
     a11y: [
       '토글 버튼의 이름이 상태에 따라 "비밀번호 표시" / "비밀번호 숨기기"로 바뀝니다.',
@@ -670,7 +596,7 @@ const DOCS: ComponentDoc[] = [
       },
     ],
     propsNote:
-      "FormInput의 props 중 type · icon · iconPosition · onIconClick · iconLabel은 받지 않습니다(토글이 그 자리를 씁니다).",
+      "FormInput의 props 중 type과 rightSlot은 받지 않습니다(토글이 그 자리를 씁니다).",
     screens: ["로그인", "회원가입"],
   },
   {
