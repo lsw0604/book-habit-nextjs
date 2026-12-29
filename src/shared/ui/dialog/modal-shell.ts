@@ -1,9 +1,4 @@
-/**
- * `Dialog`와 `AlertDialog`가 함께 쓰는 껍데기(DESIGN.md AlertDialog).
- *
- * 둘은 닫히는 방식과 역할(`role`)만 다르고 생김새는 같다. 클래스를 각자 들고 있으면
- * 한쪽만 고쳤을 때 창마다 모양이 조용히 갈라진다.
- */
+/** `Dialog`와 `AlertDialog`가 함께 쓰는 껍데기. 왜 함께 쓰는지는 이 폴더의 CLAUDE.md. */
 
 export const modalOverlayClassName = [
   "fixed inset-0 isolate z-40 bg-backdrop",
