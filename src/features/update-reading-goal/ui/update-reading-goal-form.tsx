@@ -44,6 +44,8 @@ export function UpdateReadingGoalForm({
   const { mutateAsync: updateReadingGoal, isPending: isSaving } =
     useUpdateReadingGoal();
 
+  const unit = READING_GOAL_INPUT_UNIT[goal.metric];
+
   // 저장 중에 창이 닫히면 실패해도 안내를 볼 수 없다.
   useDialogCloseLock(isSaving);
 
@@ -91,8 +93,16 @@ export function UpdateReadingGoalForm({
           render={({ field }) => (
             <FormInput
               id="update-reading-goal-target"
-              label={`목표 (${READING_GOAL_INPUT_UNIT[goal.metric]})`}
+              label="목표"
+              // 단위는 칸 안에만 보인다. 낭독기에는 칸의 이름으로 알린다.
+              aria-label={`목표 (${unit})`}
               inputMode="numeric"
+              rightSlot={
+                <span className="text-sm" aria-hidden="true">
+                  {unit}
+                </span>
+              }
+              inputClassName="text-right tabular-nums"
               error={errors.targetValue?.message}
               {...field}
             />

@@ -34,7 +34,12 @@ describe("CreateReadingGoalForm", () => {
     const onSaved = renderForm();
 
     await chooseMetric("독서 시간");
-    expect(await screen.findByLabelText("목표 (시간)")).toBeTruthy();
+    // 보이는 라벨에는 단위가 없으므로, 칸의 이름으로 단위를 알린다.
+    expect(
+      await screen.findByRole("textbox", { name: "목표 (시간)" }),
+    ).toBeTruthy();
+    expect(screen.getByText("목표")).toBeTruthy();
+    expect(screen.getByText("시간")).toBeTruthy();
     enterTarget("10");
     fireEvent.click(submitButton());
 

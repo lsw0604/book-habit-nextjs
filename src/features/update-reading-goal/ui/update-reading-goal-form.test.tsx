@@ -34,7 +34,8 @@ describe("UpdateReadingGoalForm", () => {
     const onSaved = renderForm("MINUTES", 600);
 
     expect(
-      screen.getByLabelText<HTMLInputElement>("목표 (시간)").value,
+      screen.getByRole<HTMLInputElement>("textbox", { name: "목표 (시간)" })
+        .value,
     ).toBe("10");
     enterTarget("12");
     submit();
@@ -48,20 +49,23 @@ describe("UpdateReadingGoalForm", () => {
   it.each([
     ["BOOK_COUNT", "목표 (권)"],
     ["PAGE_COUNT", "목표 (쪽)"],
-  ] as const)("%s는 값을 바꾸지 않고 보여주고 보낸다", async (metric, label) => {
-    const patch = vi.spyOn(apiClient, "patch").mockResolvedValue({});
-    renderForm(metric, 600);
+  ] as const)(
+    "%s는 값을 바꾸지 않고 보여주고 보낸다",
+    async (metric, label) => {
+      const patch = vi.spyOn(apiClient, "patch").mockResolvedValue({});
+      renderForm(metric, 600);
 
-    expect(screen.getByLabelText<HTMLInputElement>(label).value).toBe("600");
-    enterTarget("601");
-    submit();
+      expect(screen.getByLabelText<HTMLInputElement>(label).value).toBe("600");
+      enterTarget("601");
+      submit();
 
-    await waitFor(() =>
-      expect(patch).toHaveBeenCalledWith("/api/reading-goal/3", {
-        targetValue: 601,
-      }),
-    );
-  });
+      await waitFor(() =>
+        expect(patch).toHaveBeenCalledWith("/api/reading-goal/3", {
+          targetValue: 601,
+        }),
+      );
+    },
+  );
 
   it("90분 목표를 그대로 저장하면 요청 없이 끝난다", async () => {
     const patch = vi.spyOn(apiClient, "patch").mockResolvedValue({});
@@ -117,7 +121,9 @@ describe("UpdateReadingGoalForm", () => {
         <DialogContent>
           <DialogTitle>목표 수정</DialogTitle>
           <UpdateReadingGoalForm
-            goal={{ id: 3, metric: "BOOK_COUNT", targetValue: 20 } as ReadingGoal}
+            goal={
+              { id: 3, metric: "BOOK_COUNT", targetValue: 20 } as ReadingGoal
+            }
             onSaved={vi.fn()}
             onCancel={vi.fn()}
           />
