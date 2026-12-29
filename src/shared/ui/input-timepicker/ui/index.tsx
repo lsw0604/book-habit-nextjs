@@ -72,9 +72,22 @@ function InputTimepicker({
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       {label && <Label htmlFor={hourId}>{label}</Label>}
-      <div className={cn(inputShellClassName, "justify-center tabular-nums")}>
-        <ClockIcon className="mr-2 text-muted-foreground" size={16} />
-        <div className="flex items-center">
+      <div
+        data-slot="input-timepicker"
+        className={cn(inputShellClassName, "tabular-nums")}
+      >
+        {/* 시각과 떨어진 빈 곳을 눌러도 쓸 수 있게, 아이콘부터 시각 앞까지를 시 칸의 라벨로 둔다. */}
+        <label
+          htmlFor={hourId}
+          className={cn(
+            "-my-2 -ml-3 flex-1 py-3 pl-3 text-muted-foreground",
+            !disabled && "cursor-text",
+          )}
+        >
+          <ClockIcon size={16} aria-hidden="true" />
+        </label>
+        {/* 칸마다 숫자 양옆에 여백이 있어, 그만큼 당겨 다른 입력칸의 글 끝과 맞춘다. */}
+        <div className="-mr-1.5 flex items-center">
           <TimeInput
             id={hourId}
             ref={hourRef}

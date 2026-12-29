@@ -601,7 +601,7 @@ radius는 요소 크기에 비례합니다. 카드가 없어서 큰 radius는 �
   `rightSlot`에 넣고, 버튼은 `InputIconButton`이다. `className`은 테두리가 있는 바깥 상자에 붙는다. 글자 정렬처럼 글에
   붙는 것은 `inputClassName`에 준다.
 - **복합 입력**(`InputDatepicker`·`InputTimepicker`)은 `Input`과 같은 `inputShellClassName`을 쓴다. 안쪽 아이콘 버튼은
-  `-my-1.5`로 줄 높이 안에 눕힌다.
+  `-my-1.5`로 줄 높이 안에 눕힌다. 시각 칸은 아이콘을 왼쪽 끝, 시각을 오른쪽 끝에 둔다.
 - **긴 글 입력**은 `Textarea`를 쓰고, 라벨과 오류가 필요하면 `FormTextarea`를 쓴다. 글자 수(`limit`)와 안쪽
   버튼(`footerSlot`)은 줄 때만 한 테두리 안에 나온다. 글씨는 클래스가 아니라 `variant`로 고른다. 브라우저의
   `maxLength`는 붙여넣은 글을 말없이 자르므로 쓰지 않고 `limit`을 준다.
