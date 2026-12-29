@@ -1,7 +1,14 @@
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
 import type { MyBookDetailDTO } from "@/entities/my-book";
+import type { MyBookTagDTO } from "@/entities/my-book-tag";
 import { userQueryKeys, type AccessDTO } from "@/entities/user";
 import { APIError, apiClient } from "@/shared/api";
 import { renderWithClient } from "@test/render-hook-with-client";
@@ -53,16 +60,46 @@ const toMyBook = (readingLog: number): MyBookDetailDTO => ({
   _count: { readingLog },
 });
 
+const toTag = (id: number, value: string): MyBookTagDTO => ({
+  id,
+  myBookId: 7,
+  tag: { id: id + 100, value },
+  createdAt: "2026-01-03T05:00:00.000Z",
+});
+
+const TAGS = [toTag(31, "심리학"), toTag(32, "철학")];
+
+interface RemovalSetup {
+  readingLog: number;
+  /** 태그 조회의 결과. 끝나지 않거나 실패하는 요청도 넣을 수 있다. */
+  tags?: () => Promise<MyBookTagDTO[]>;
+}
+
 /** 지금 상태를 다시 눌러 서재에서 빼기를 시작한다. */
-const startRemoving = async ({ readingLog }: { readingLog: number }) => {
-  vi.spyOn(apiClient, "get").mockResolvedValue(toMyBook(readingLog));
+const startRemoving = async ({
+  readingLog,
+  tags = async () => [],
+}: RemovalSetup) => {
+  const get = vi
+    .spyOn(apiClient, "get")
+    .mockImplementation((url) =>
+      url === "/api/my-book-tag"
+        ? (tags() as never)
+        : (Promise.resolve(toMyBook(readingLog)) as never),
+    );
   const { client } = renderWithClient(
     <MyBookShelfStatus isbn="9788996991342" />,
   );
   act(() => client.setQueryData(userQueryKeys.me.queryKey, SESSION));
-  fireEvent.click(
-    await screen.findByRole("button", { name: /다시 누르면 서재에서 빼기$/ }),
+  const button = await screen.findByRole("button", {
+    name: /다시 누르면 서재에서 빼기$/,
+  });
+  await waitFor(() =>
+    expect(get).toHaveBeenCalledWith("/api/my-book-tag", expect.anything()),
   );
+  // 받은 태그가 화면에 반영될 때까지 기다린다.
+  await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+  fireEvent.click(button);
 };
 
 const confirmButton = () =>
@@ -118,4 +155,25 @@ it("잃을 기록이 없어 바로 뺄 때도 실패하면 안내한다", async 
   expect(await screen.findByText(/서버에 연결할 수 없습니다/)).toBeTruthy();
   expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(screen.getByText("내 서재에 있어요")).toBeTruthy();
+});
+
+it("다른 기록이 없어도 붙인 태그가 있으면 몇 개가 사라지는지 확인한다", async () => {
+  const remove = vi.spyOn(apiClient, "delete").mockResolvedValue(undefined);
+  await startRemoving({ readingLog: 0, tags: async () => TAGS });
+
+  const dialog = await screen.findByRole("alertdialog");
+  expect(within(dialog).getByText(/^태그 2개도 함께 삭제됩니다/)).toBeTruthy();
+  expect(remove).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["아직 불러오는 중이면", () => new Promise<never>(() => {})],
+  ["불러오지 못했으면", () => Promise.reject(APIError.network())],
+])("태그를 %s 바로 빼지 않고 확인한다", async (_case, tags) => {
+  const remove = vi.spyOn(apiClient, "delete").mockResolvedValue(undefined);
+  await startRemoving({ readingLog: 0, tags });
+
+  const dialog = await screen.findByRole("alertdialog");
+  expect(within(dialog).getByText(/^붙인 태그도 함께 삭제됩니다/)).toBeTruthy();
+  expect(remove).not.toHaveBeenCalled();
 });
