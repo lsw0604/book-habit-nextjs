@@ -150,7 +150,7 @@ export interface BookPages {
 export const useBookPages: (myBookId: number) => BookPages;
 ```
 
-- [ ] **Step 1: 실패하는 테스트를 쓴다** — `renderHookWithClient`를 쓰고, `vi.spyOn(apiClient, "get").mockImplementation((url) => …)`로 `/api/reading-log`와 `/api/quote`의 응답을 나눈다. 응답 모양은 `src/widgets/my-book-reading-logs/ui/my-book-reading-logs.test.tsx`의 `toItem`·`toPage`와 `my-book-quotes.test.tsx`의 `toQuote`를 옮겨 온다
+- [x] **Step 1: 실패하는 테스트를 쓴다** — `renderHookWithClient`를 쓰고, `vi.spyOn(apiClient, "get").mockImplementation((url) => …)`로 `/api/reading-log`와 `/api/quote`의 응답을 나눈다. 응답 모양은 `src/widgets/my-book-reading-logs/ui/my-book-reading-logs.test.tsx`의 `toItem`·`toPage`와 `my-book-quotes.test.tsx`의 `toQuote`를 옮겨 온다
 
 | 테스트 이름 | 확인할 것 |
 |---|---|
@@ -160,8 +160,8 @@ export const useBookPages: (myBookId: number) => BookPages;
 | 다시 시도하는 동안에도 보이던 글이 남는다 | `retry()` 직후 `isPending`은 `false`, `isRetrying`은 `true`, 기록이 그대로 있음. 기록 조회는 다시 부르지 않음 |
 | 둘 다 실패하면 오류다 | `isError`가 `true`, `error`가 있음. `retry()`를 부르면 두 조회를 모두 다시 부름 |
 
-- [ ] **Step 2: 실패를 확인한다** — `npx vitest run src/widgets/my-book-pages/hooks`. Expected: FAIL, 모듈을 찾을 수 없음
-- [ ] **Step 3: 구현한다** — "받지 못했다"는 `isError`가 아니라 `data === undefined`로 본다(받아 둔 글이 있으면 재조회가 실패해도 계속 보여 준다). 처음 불러오는 중인지는 다음으로 가른다
+- [x] **Step 2: 실패를 확인한다** — `npx vitest run src/widgets/my-book-pages/hooks`. Expected: FAIL, 모듈을 찾을 수 없음
+- [x] **Step 3: 구현한다** — "받지 못했다"는 `isError`가 아니라 `data === undefined`로 본다(받아 둔 글이 있으면 재조회가 실패해도 계속 보여 준다). 처음 불러오는 중인지는 다음으로 가른다
 
 ```ts
 const isFirstLoad = (q: { isPending: boolean; errorUpdateCount: number }) =>
@@ -171,8 +171,8 @@ const isPending =
   isFirstLoad(logs) || isFirstLoad(quotes) || (logs.isPending && quotes.isPending);
 ```
 
-- [ ] **Step 4: 통과를 확인한다** — 같은 명령. Expected: 5 passed
-- [ ] **Step 5: 커밋** — `(widgets/my-book-pages): ✨ 기록과 인용구를 함께 불러오는 훅 추가`
+- [x] **Step 4: 통과를 확인한다** — 같은 명령. Expected: 5 passed
+- [x] **Step 5: 커밋** — `(widgets/my-book-pages): ✨ 기록과 인용구를 함께 불러오는 훅 추가`
 
 ---
 
