@@ -4,6 +4,11 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@/shared/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
+/**
+ * DESIGN.md의 Select에 맞춰 shadcn 기본값을 바꿨다. 어느 부품을 쓸지와 다시 설치할 때
+ * 되살릴 것은 같은 폴더의 `CLAUDE.md`에 있다.
+ */
+
 const Select = SelectPrimitive.Root
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
@@ -26,21 +31,45 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
   )
 }
 
-/** 상자는 Input과 같은 규격이다. `shadcn add select`로 다시 설치하면 덮어써진다. */
+const selectTriggerVariants = {
+  /** Input과 같은 42px 상자. 폼 안에서 쓴다. */
+  default: cn(
+    "rounded-md border border-input bg-background py-2 pr-2.5 pl-3 text-base leading-6 md:text-[0.9375rem]",
+    "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20",
+    "disabled:border-transparent disabled:bg-disabled disabled:text-disabled-foreground",
+    "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
+    "data-placeholder:text-placeholder"
+  ),
+  /** 목록 위의 정렬처럼 툴바에 놓는 32px ghost. 테두리 없이 마우스를 올리면 옅은 면이 깔린다. */
+  toolbar: cn(
+    "h-8 rounded-sm pr-2 pl-2.5 text-[0.8125rem] font-semibold text-foreground-variant pointer-coarse:h-11",
+    "hover:bg-accent data-popup-open:bg-accent",
+    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+    "disabled:text-disabled-foreground"
+  ),
+} as const
+
+/**
+ * `variant="default"`는 Input과 같은 규격이고, `toolbar`는 DESIGN.md Select의 툴바형이다.
+ * 열리면 펼침 화살표가 뒤집힌다. `shadcn add select`로 다시 설치하면 덮어써진다.
+ */
 function SelectTrigger({
   className,
   children,
+  variant = "default",
   ...props
-}: SelectPrimitive.Trigger.Props) {
+}: SelectPrimitive.Trigger.Props & {
+  variant?: keyof typeof selectTriggerVariants
+}) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
+      data-variant={variant}
       className={cn(
-        "flex w-fit min-w-0 items-center justify-between gap-1.5 rounded-md border border-input bg-background px-3 py-2 text-base leading-6 md:text-[0.9375rem] transition-colors outline-none select-none",
-        "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20",
-        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled disabled:text-disabled-foreground",
-        "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
-        "data-placeholder:text-placeholder *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5",
+        "group/select-trigger flex w-fit min-w-0 items-center justify-between gap-1.5 transition-colors outline-none select-none",
+        "disabled:pointer-events-none disabled:cursor-not-allowed",
+        "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5",
+        selectTriggerVariants[variant],
         className
       )}
       {...props}
@@ -48,7 +77,10 @@ function SelectTrigger({
       {children}
       <SelectPrimitive.Icon
         render={
-          <ChevronDownIcon size={16} className="pointer-events-none shrink-0 text-muted-foreground" />
+          <ChevronDownIcon
+            size={16}
+            className="pointer-events-none shrink-0 text-muted-foreground transition-transform duration-160 group-data-popup-open/select-trigger:rotate-180 motion-reduce:transition-none"
+          />
         }
       />
     </SelectPrimitive.Trigger>
@@ -111,23 +143,50 @@ function SelectLabel({
   )
 }
 
+/**
+ * 고른 항목은 600 + 오른쪽 로즈 체크다. base-ui는 `data-selected=""`를 붙이는데 shadcn의
+ * `data-selected:` 변형은 `="true"`만 잡으므로 `data-[selected]:`로 쓴다. 가리키는 항목의
+ * 글자색을 자식에까지 내려보내면 체크가 잉크색이 되므로 항목에만 준다.
+ *
+ * `description`은 목록에서만 라벨 아래 13px dim으로 보이고 트리거에는 나오지 않는다.
+ * 글자를 쳐서 건너뛰는 기준이 설명까지 섞이지 않게, 라벨이 문자열이면 `label`로 넘긴다.
+ */
 function SelectItem({
   className,
   children,
+  description,
+  label,
   ...props
-}: SelectPrimitive.Item.Props) {
+}: SelectPrimitive.Item.Props & { description?: React.ReactNode }) {
+  const itemText = (
+    <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
+      {children}
+    </SelectPrimitive.ItemText>
+  )
+
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
+      label={label ?? (description && typeof children === "string" ? children : undefined)}
       className={cn(
-        "relative flex min-h-10 w-full cursor-default items-center gap-1.5 rounded-md py-2 pr-8 pl-2.5 text-[0.9375rem] outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-selected:font-semibold dark:focus:bg-raised not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:text-disabled-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex min-h-10 w-full cursor-default items-center gap-1.5 rounded-md py-2 pr-8 pl-2.5 text-[0.9375rem] outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[selected]:font-semibold dark:focus:bg-raised data-disabled:pointer-events-none data-disabled:text-disabled-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
-        {children}
-      </SelectPrimitive.ItemText>
+      {description ? (
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          {itemText}
+          <span
+            data-slot="select-item-description"
+            className="text-[0.8125rem] leading-normal font-normal text-muted-foreground in-data-disabled:text-disabled-foreground"
+          >
+            {description}
+          </span>
+        </div>
+      ) : (
+        itemText
+      )}
       <SelectPrimitive.ItemIndicator
         render={
           <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />

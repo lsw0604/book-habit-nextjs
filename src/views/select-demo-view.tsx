@@ -54,6 +54,7 @@ import {
 interface Option<TValue extends string | number = string> {
   label: string;
   value: TValue;
+  description?: string;
 }
 
 const SORT_OPTIONS: Option[] = [
@@ -66,6 +67,24 @@ const STATUS_OPTIONS: Option[] = [
   { label: "읽고 싶음", value: "wish" },
   { label: "읽는 중", value: "reading" },
   { label: "다 읽음", value: "done" },
+];
+
+const STATUS_OPTIONS_WITH_DESCRIPTION: Option[] = [
+  {
+    label: "읽고 싶음",
+    value: "wish",
+    description: "서재에 담아 두고 아직 펼치지 않은 책",
+  },
+  {
+    label: "읽는 중",
+    value: "reading",
+    description: "독서 기록이 쌓이고 진행률이 보여요",
+  },
+  {
+    label: "다 읽음",
+    value: "done",
+    description: "별점을 매기고 다시 읽을 수 있어요",
+  },
 ];
 
 const GENRE_GROUPS = [
@@ -151,6 +170,7 @@ function SimpleSelect({
 function SelectStories() {
   const [genre, setGenre] = useState<string | null>("novel");
   const [status, setStatus] = useState<string | null>("reading");
+  const [described, setDescribed] = useState<string | null>(null);
 
   return (
     <>
@@ -187,6 +207,28 @@ function SelectStories() {
                   </SelectItem>
                 ))}
               </SelectGroup>
+            ))}
+          </SelectContent>
+        </Select>
+      </Story>
+      <Story name="설명이 붙은 항목" value={JSON.stringify(described)}>
+        <Select
+          value={described}
+          onValueChange={setDescribed}
+          items={STATUS_OPTIONS_WITH_DESCRIPTION}
+        >
+          <SelectTrigger aria-label="독서 상태" className="w-full">
+            <SelectValue placeholder="상태를 골라 주세요" />
+          </SelectTrigger>
+          <SelectContent>
+            {STATUS_OPTIONS_WITH_DESCRIPTION.map((option) => (
+              <SelectItem
+                key={option.value}
+                value={option.value}
+                description={option.description}
+              >
+                {option.label}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -254,6 +296,7 @@ function FormSelectStories() {
   const [sort, setSort] = useState("recent");
   const [status, setStatus] = useState("wish");
   const [year, setYear] = useState(2026);
+  const [described, setDescribed] = useState("reading");
 
   return (
     <>
@@ -273,6 +316,15 @@ function FormSelectStories() {
           value={year}
           onChange={(value) => value && setYear(value)}
           options={YEAR_OPTIONS}
+        />
+      </Story>
+      <Story name="설명이 붙은 선택지" value={JSON.stringify(described)}>
+        <FormSelect
+          id="demo-form-select-description"
+          label="독서 상태"
+          value={described}
+          onChange={(value) => value && setDescribed(value)}
+          options={STATUS_OPTIONS_WITH_DESCRIPTION}
         />
       </Story>
       <Story name="에러">
@@ -304,7 +356,7 @@ const DOCS: ComponentDoc[] = [
     id: "select",
     group: "Selects",
     name: "Select",
-    path: "shared/ui/select.tsx",
+    path: "shared/ui/select/select.tsx",
     summary:
       "목록에서 하나를 고르는 프리미티브 묶음. Select · SelectTrigger · SelectValue · SelectContent · SelectItem을 직접 조립합니다. 라벨과 에러 문구가 필요하면 FormSelect를 씁니다.",
     Stories: SelectStories,
@@ -314,7 +366,8 @@ const DOCS: ComponentDoc[] = [
       "에러는 SelectTrigger의 aria-invalid로 켭니다. 문구는 따로 그려야 합니다.",
       "Select에 items를 넘겨야 닫힌 상태에서 값 대신 라벨이 보입니다. 안 넘기면 value가 그대로 나옵니다.",
       "name을 주면 숨은 input이 생겨 네이티브 폼 제출에 값이 실립니다.",
-      "고른 항목은 색이 아니라 체크 아이콘으로 표시합니다.",
+      "고른 항목은 색을 칠하지 않고 굵은 글씨와 오른쪽 체크로 표시합니다. 가리키는 항목만 회색 면이 깔립니다.",
+      "목록이 열리면 트리거의 펼침 화살표가 위로 뒤집힙니다.",
     ],
     props: [
       {
@@ -348,6 +401,13 @@ const DOCS: ComponentDoc[] = [
         description: "전체를 막습니다.",
       },
       {
+        name: "SelectTrigger: variant",
+        type: '"default" | "toolbar"',
+        defaultValue: '"default"',
+        description:
+          "default는 Input과 같은 42px 상자, toolbar는 목록 위 정렬처럼 툴바에 놓는 테두리 없는 32px 트리거입니다.",
+      },
+      {
         name: "SelectTrigger: className",
         type: "string",
         defaultValue: "w-fit",
@@ -379,6 +439,13 @@ const DOCS: ComponentDoc[] = [
         description: "이 항목의 값.",
       },
       {
+        name: "SelectItem: description",
+        type: "ReactNode",
+        defaultValue: "—",
+        description:
+          "목록에서만 라벨 아래에 보이는 설명. 트리거에는 라벨만 나옵니다. 고른 항목도 설명은 굵게 하지 않습니다.",
+      },
+      {
         name: "SelectItem: disabled",
         type: "boolean",
         defaultValue: "false",
@@ -393,14 +460,14 @@ const DOCS: ComponentDoc[] = [
     id: "form-select",
     group: "Selects",
     name: "FormSelect",
-    path: "shared/ui/form-select.tsx",
+    path: "shared/ui/select/form-select.tsx",
     summary:
       "Label + Select + 에러 문구를 묶은 조합. options 배열만 넘기면 됩니다. FormInput의 셀렉트판이라 계약이 같습니다.",
     Stories: FormSelectStories,
     a11y: [
       "id로 라벨과 트리거를 연결합니다. label이 필수라 이름 없는 셀렉트가 생기지 않습니다.",
       "error가 있으면 aria-invalid가 켜지고, 문구가 aria-describedby(`{id}-error`)로 이어집니다.",
-      "트리거가 항상 w-full이라 FormInput과 나란히 놓아도 폭과 높이(46px)가 맞습니다.",
+      "트리거가 항상 w-full이라 FormInput과 나란히 놓아도 폭과 높이(42px)가 맞습니다.",
     ],
     props: [
       {
@@ -429,9 +496,10 @@ const DOCS: ComponentDoc[] = [
       },
       {
         name: "options",
-        type: "{ label: string; value: TValue }[]",
+        type: "{ label: string; value: TValue; description?: string }[]",
         defaultValue: "필수",
-        description: "선택지. 목록과 닫힌 상태의 라벨에 함께 쓰입니다.",
+        description:
+          "선택지. label은 목록과 닫힌 상태에 함께 쓰이고, description은 목록에서만 라벨 아래에 보입니다.",
       },
       {
         name: "error",
@@ -533,28 +601,23 @@ function ClearableExample() {
 }
 
 function InlineFilterExample() {
-  const id = useId();
-
   return (
     <div className="flex items-center justify-between gap-4">
-      <p className="text-sm leading-normal text-muted-foreground">책 24권</p>
-      <div className="flex items-center gap-2">
-        <Label htmlFor={id} className="text-muted-foreground">
-          정렬
-        </Label>
-        <Select defaultValue="recent" items={SORT_OPTIONS}>
-          <SelectTrigger id={id}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent align="end">
-            {SORT_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <p className="text-sm leading-normal text-muted-foreground tabular-nums">
+        책 24권
+      </p>
+      <Select defaultValue="recent" items={SORT_OPTIONS}>
+        <SelectTrigger variant="toolbar" aria-label="정렬">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent align="end" alignItemWithTrigger={false}>
+          {SORT_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }
@@ -748,19 +811,18 @@ const RECIPE_PAGES: RecipePage[] = [
       },
       {
         title: "목록 위의 정렬 셀렉트",
-        uses: "Label(옆) + Select(w-fit)",
+        uses: "SelectTrigger(variant=toolbar)",
         description:
-          "라벨을 옆에 두고 폭은 내용만큼만 씁니다. 화면 오른쪽 끝에 있으므로 목록은 오른쪽에 맞춰 엽니다.",
+          "툴바형 트리거는 테두리 없이 32px로 목록 위에 조용히 놓입니다. 보이는 라벨이 없으니 aria-label을 줍니다. 화면 오른쪽 끝에 있으므로 목록은 트리거 아래에서 오른쪽에 맞춰 엽니다.",
         Example: InlineFilterExample,
-        code: `<div className="flex items-center gap-2">
-  <Label htmlFor={id} className="text-muted-foreground">정렬</Label>
-  <Select defaultValue="recent" items={SORT_OPTIONS}>
-    <SelectTrigger id={id}>
-      <SelectValue />
-    </SelectTrigger>
-    <SelectContent align="end">{/* SelectItem … */}</SelectContent>
-  </Select>
-</div>`,
+        code: `<Select defaultValue="recent" items={SORT_OPTIONS}>
+  <SelectTrigger variant="toolbar" aria-label="정렬">
+    <SelectValue />
+  </SelectTrigger>
+  <SelectContent align="end" alignItemWithTrigger={false}>
+    {/* SelectItem … */}
+  </SelectContent>
+</Select>`,
       },
       {
         title: "아래로 펼치기",
@@ -814,7 +876,7 @@ const RECIPE_PAGES: RecipePage[] = [
         title: "FormInput과 한 줄",
         uses: "grid + FormInput + FormSelect",
         description:
-          "둘 다 라벨이 위, 높이가 46px이라 그대로 맞습니다. 셀렉트 칸에는 고정 폭을 줍니다.",
+          "둘 다 라벨이 위, 높이가 42px이라 그대로 맞습니다. 셀렉트 칸에는 고정 폭을 줍니다.",
         Example: WithFormInputExample,
         code: `<div className="grid grid-cols-[1fr_9rem] items-start gap-4">
   <FormInput id="title" label="제목" defaultValue="데미안" />
@@ -1031,17 +1093,20 @@ function SearchableSelectExample() {
             "w-full justify-between gap-2 text-left outline-none",
           )}
         >
-          <span className={cn("truncate", !value && "text-muted-foreground")}>
+          <span className={cn("truncate", !value && "text-placeholder")}>
             {value ?? "저자를 골라 주세요"}
           </span>
           <ChevronDownIcon
-            className="size-4 shrink-0 text-muted-foreground"
+            className={cn(
+              "size-4 shrink-0 text-muted-foreground transition-transform duration-160 motion-reduce:transition-none",
+              open && "rotate-180",
+            )}
             aria-hidden="true"
           />
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="flex w-(--anchor-width) flex-col gap-1 p-1"
+          className="flex w-(--anchor-width) flex-col gap-1.5 p-1.5"
         >
           <Input
             role="combobox"
@@ -1063,7 +1128,7 @@ function SearchableSelectExample() {
             leftSlot={<SearchIcon className="size-4" aria-hidden="true" />}
           />
           {matches.length === 0 ? (
-            <p className="px-3 py-2 text-sm leading-normal text-muted-foreground">
+            <p className="px-2.5 py-2 text-sm leading-normal text-muted-foreground">
               찾는 저자가 없어요.
             </p>
           ) : (
@@ -1079,10 +1144,12 @@ function SearchableSelectExample() {
                   id={`${listId}-${index}`}
                   role="option"
                   aria-selected={author === value}
+                  // SelectItem과 같은 규격: 40px, 고른 항목은 600 + 로즈 체크
                   className={cn(
-                    "flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-sm px-3 text-base",
-                    // 다크에서는 --accent와 목록 지면이 같은 색이라 다른 톤을 얹는다
-                    index === activeIndex && "bg-accent dark:bg-input/30",
+                    "flex min-h-10 cursor-default items-center justify-between gap-2 rounded-md px-2.5 text-[0.9375rem]",
+                    author === value && "font-semibold",
+                    // 다크에서는 --accent와 목록 지면이 같은 색이라 떠오른 칩 색을 얹는다
+                    index === activeIndex && "bg-accent dark:bg-raised",
                   )}
                   onMouseDown={(e) => {
                     e.preventDefault();
@@ -1130,10 +1197,10 @@ function NativeSelectExample() {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           className={cn(
-            "w-full appearance-none rounded-md border border-input bg-transparent py-2.5 pr-10 pl-3 text-base transition-colors outline-none",
+            // Input 껍데기(inputShellClassName)와 같은 42px
+            "w-full appearance-none rounded-md border border-input bg-background py-2 pr-10 pl-3 text-base leading-6 transition-colors outline-none md:text-[0.9375rem]",
             "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20",
-            "disabled:cursor-not-allowed disabled:bg-disabled disabled:text-disabled-foreground",
-            "dark:bg-input/30 dark:disabled:bg-disabled",
+            "disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled disabled:text-disabled-foreground",
           )}
         >
           {STATUS_OPTIONS.map((option) => (
@@ -1180,7 +1247,7 @@ function SegmentedExample() {
       <div
         role="radiogroup"
         aria-label="독서 상태"
-        className="inline-flex self-start rounded-md border border-input p-0.5"
+        className="inline-flex self-start rounded-md bg-muted p-[3px]"
         onKeyDown={(e) => {
           if (e.key === "ArrowRight" || e.key === "ArrowDown") {
             e.preventDefault();
@@ -1204,11 +1271,12 @@ function SegmentedExample() {
               aria-checked={selected}
               tabIndex={selected ? 0 : -1}
               onClick={() => setValue(option.value)}
+              // 회색 트랙 위에서 고른 칸만 흰 칩 + Raised로 떠오른다. 로즈는 쓰지 않는다.
               className={cn(
-                "flex min-h-10 items-center rounded-sm px-4 text-base transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex h-7 items-center rounded-sm px-3 text-[0.8125rem] font-semibold transition-colors duration-120 outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none pointer-coarse:h-10",
                 selected
-                  ? "bg-secondary font-semibold text-secondary-foreground"
-                  : "text-muted-foreground hover:text-foreground",
+                  ? "bg-raised text-foreground shadow-raised"
+                  : "text-foreground-variant hover:text-foreground",
               )}
             >
               {option.label}
@@ -1309,7 +1377,7 @@ const PATTERN_PAGES: RecipePage[] = [
     <span className="truncate">{value ?? "저자를 골라 주세요"}</span>
     <ChevronDownIcon className="size-4" aria-hidden="true" />
   </PopoverTrigger>
-  <PopoverContent align="start" className="flex w-(--anchor-width) flex-col gap-1 p-1">
+  <PopoverContent align="start" className="flex w-(--anchor-width) flex-col gap-1.5 p-1.5">
     <Input
       role="combobox"
       aria-controls={listId}
@@ -1335,7 +1403,7 @@ const PATTERN_PAGES: RecipePage[] = [
         uses: "select + Label",
         standalone: true,
         description:
-          "모바일에서 OS의 선택기를 쓰고 싶거나 JS 없이도 동작해야 할 때. 닫힌 모양만 Input 규정에 맞췄고, 펼친 목록은 OS가 그립니다.",
+          "모바일에서 OS의 선택기를 쓰고 싶거나 JS 없이도 동작해야 할 때. 닫힌 모양만 Input 규격(42px)에 맞췄고, 펼친 목록은 OS가 그립니다.",
         Example: NativeSelectExample,
         code: `<Label htmlFor={id}>독서 상태</Label>
 <div className="relative">
@@ -1343,7 +1411,7 @@ const PATTERN_PAGES: RecipePage[] = [
     id={id}
     value={value}
     onChange={(e) => setValue(e.target.value)}
-    className="w-full appearance-none rounded-md border border-input bg-transparent py-2.5 pr-10 pl-3 text-base …"
+    className="w-full appearance-none rounded-md border border-input bg-background py-2 pr-10 pl-3 text-base leading-6 …"
   >
     {STATUS_OPTIONS.map((option) => (
       <option key={option.value} value={option.value}>{option.label}</option>
@@ -1357,9 +1425,9 @@ const PATTERN_PAGES: RecipePage[] = [
         uses: "radiogroup + button",
         standalone: true,
         description:
-          "선택지가 2~4개면 숨기지 않고 펼쳐 둡니다. 한 번에 바뀌고, 열어 보지 않아도 무엇이 있는지 보입니다. 라디오 그룹으로 읽히고 좌우 화살표로 옮깁니다.",
+          "선택지가 2~4개이고 고르는 즉시 보이는 것이 바뀌면 숨기지 않고 펼쳐 둡니다. 회색 트랙 위에서 고른 칸만 흰 칩으로 떠오릅니다. 라디오 그룹으로 읽히고 좌우 화살표로 옮깁니다.",
         Example: SegmentedExample,
-        code: `<div role="radiogroup" aria-label="독서 상태" className="inline-flex rounded-md border border-input p-0.5" onKeyDown={handleArrows}>
+        code: `<div role="radiogroup" aria-label="독서 상태" className="inline-flex rounded-md bg-muted p-[3px]" onKeyDown={handleArrows}>
   {STATUS_OPTIONS.map((option) => {
     const selected = option.value === value;
     return (
@@ -1371,8 +1439,8 @@ const PATTERN_PAGES: RecipePage[] = [
         tabIndex={selected ? 0 : -1}
         onClick={() => setValue(option.value)}
         className={cn(
-          "flex min-h-10 items-center rounded-sm px-4",
-          selected ? "bg-secondary font-semibold text-secondary-foreground" : "text-muted-foreground",
+          "flex h-7 items-center rounded-sm px-3 text-[0.8125rem] font-semibold",
+          selected ? "bg-raised text-foreground shadow-raised" : "text-foreground-variant",
         )}
       >
         {option.label}
