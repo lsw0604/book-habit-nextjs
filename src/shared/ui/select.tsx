@@ -26,21 +26,45 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
   )
 }
 
-/** 상자는 Input과 같은 규격이다. `shadcn add select`로 다시 설치하면 덮어써진다. */
+const selectTriggerVariants = {
+  /** Input과 같은 42px 상자. 폼 안에서 쓴다. */
+  default: cn(
+    "rounded-md border border-input bg-background py-2 pr-2.5 pl-3 text-base leading-6 md:text-[0.9375rem]",
+    "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20",
+    "disabled:border-transparent disabled:bg-disabled disabled:text-disabled-foreground",
+    "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
+    "data-placeholder:text-placeholder"
+  ),
+  /** 목록 위의 정렬처럼 툴바에 놓는 32px ghost. 테두리 없이 마우스를 올리면 옅은 면이 깔린다. */
+  toolbar: cn(
+    "h-8 rounded-sm pr-2 pl-2.5 text-[0.8125rem] font-semibold text-foreground-variant pointer-coarse:h-11",
+    "hover:bg-accent data-popup-open:bg-accent",
+    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+    "disabled:text-disabled-foreground"
+  ),
+} as const
+
+/**
+ * `variant="default"`는 Input과 같은 규격이고, `toolbar`는 DESIGN.md Select의 툴바형이다.
+ * 열리면 펼침 화살표가 뒤집힌다. `shadcn add select`로 다시 설치하면 덮어써진다.
+ */
 function SelectTrigger({
   className,
   children,
+  variant = "default",
   ...props
-}: SelectPrimitive.Trigger.Props) {
+}: SelectPrimitive.Trigger.Props & {
+  variant?: keyof typeof selectTriggerVariants
+}) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
+      data-variant={variant}
       className={cn(
-        "flex w-fit min-w-0 items-center justify-between gap-1.5 rounded-md border border-input bg-background px-3 py-2 text-base leading-6 md:text-[0.9375rem] transition-colors outline-none select-none",
-        "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20",
-        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled disabled:text-disabled-foreground",
-        "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
-        "data-placeholder:text-placeholder *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5",
+        "group/select-trigger flex w-fit min-w-0 items-center justify-between gap-1.5 transition-colors outline-none select-none",
+        "disabled:pointer-events-none disabled:cursor-not-allowed",
+        "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5",
+        selectTriggerVariants[variant],
         className
       )}
       {...props}
@@ -48,7 +72,10 @@ function SelectTrigger({
       {children}
       <SelectPrimitive.Icon
         render={
-          <ChevronDownIcon size={16} className="pointer-events-none shrink-0 text-muted-foreground" />
+          <ChevronDownIcon
+            size={16}
+            className="pointer-events-none shrink-0 text-muted-foreground transition-transform duration-160 group-data-popup-open/select-trigger:rotate-180 motion-reduce:transition-none"
+          />
         }
       />
     </SelectPrimitive.Trigger>
@@ -111,6 +138,11 @@ function SelectLabel({
   )
 }
 
+/**
+ * 고른 항목은 600 + 오른쪽 로즈 체크다. base-ui는 `data-selected=""`를 붙이는데 shadcn의
+ * `data-selected:` 변형은 `="true"`만 잡으므로 `data-[selected]:`로 쓴다. 가리키는 항목의
+ * 글자색을 자식에까지 내려보내면 체크가 잉크색이 되므로 항목에만 준다.
+ */
 function SelectItem({
   className,
   children,
@@ -120,7 +152,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex min-h-10 w-full cursor-default items-center gap-1.5 rounded-md py-2 pr-8 pl-2.5 text-[0.9375rem] outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-selected:font-semibold dark:focus:bg-raised not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:text-disabled-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex min-h-10 w-full cursor-default items-center gap-1.5 rounded-md py-2 pr-8 pl-2.5 text-[0.9375rem] outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[selected]:font-semibold dark:focus:bg-raised data-disabled:pointer-events-none data-disabled:text-disabled-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
       )}
       {...props}
