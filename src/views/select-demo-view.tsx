@@ -356,7 +356,7 @@ const DOCS: ComponentDoc[] = [
     id: "select",
     group: "Selects",
     name: "Select",
-    path: "shared/ui/select.tsx",
+    path: "shared/ui/select/select.tsx",
     summary:
       "목록에서 하나를 고르는 프리미티브 묶음. Select · SelectTrigger · SelectValue · SelectContent · SelectItem을 직접 조립합니다. 라벨과 에러 문구가 필요하면 FormSelect를 씁니다.",
     Stories: SelectStories,
@@ -460,7 +460,7 @@ const DOCS: ComponentDoc[] = [
     id: "form-select",
     group: "Selects",
     name: "FormSelect",
-    path: "shared/ui/form-select.tsx",
+    path: "shared/ui/select/form-select.tsx",
     summary:
       "Label + Select + 에러 문구를 묶은 조합. options 배열만 넘기면 됩니다. FormInput의 셀렉트판이라 계약이 같습니다.",
     Stories: FormSelectStories,

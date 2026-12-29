@@ -5,23 +5,8 @@ import { cn } from "@/shared/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
 /**
- * DESIGN.md의 Select에 맞춰 shadcn 기본값을 바꿨다. 모양의 정본은 DESIGN.md, 수치는
- * `docs/design-components.yaml`이고, 쓰는 법은 `/demo/select`(`views/select-demo-view.tsx`)에 있다.
- *
- * 어느 것을 쓰나
- * - 라벨 + 에러가 붙는 보통 폼 칸 → `FormSelect`. options에 `description`까지 받는다.
- * - placeholder · 그룹 · 여러 개 고르기 · 값 표시 바꾸기 · 툴바형 → 이 파일의 부품을 직접 조립한다.
- * - 선택지를 걸러내는 검색 → 이 부품으로는 안 된다. 데모의 Popover 구현을 본다.
- * - 선택지가 2~4개이고 고르는 즉시 화면이 바뀜 → Select 말고 세그먼트(DESIGN.md).
- *
- * `shadcn add select`로 다시 설치하면 덮어써진다. 다시 적용할 것:
- * - 트리거의 `variant`(default 42px 상자 · toolbar 32px ghost)와, 열리면 뒤집히는 화살표.
- * - 고른 항목은 `data-[selected]:`로 잡는다. shadcn의 `data-selected:`는 `="true"`만 잡는데
- *   base-ui는 `data-selected=""`를 붙여서 600이 적용되지 않는다.
- * - 가리키는 항목의 글자색을 자식(`**:`)에까지 내리지 않는다. 체크가 로즈 대신 잉크색이 된다.
- * - `SelectItem`의 `description`과, 그때 글자로 건너뛰는 기준을 라벨로 한정하는 `label`.
- * - 목록은 테두리 없이 Overlay 그림자, 다크에서 가리키는 항목은 `bg-raised`
- *   (다크의 `--accent`는 목록 면과 색이 같다).
+ * DESIGN.md의 Select에 맞춰 shadcn 기본값을 바꿨다. 어느 부품을 쓸지와 다시 설치할 때
+ * 되살릴 것은 같은 폴더의 `CLAUDE.md`에 있다.
  */
 
 const Select = SelectPrimitive.Root

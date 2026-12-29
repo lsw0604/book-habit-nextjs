@@ -1,8 +1,8 @@
 "use client";
 
-import { cn } from "../lib";
-import { FieldError } from "./field";
-import { Label } from "./label";
+import { cn } from "../../lib";
+import { FieldError } from "../field";
+import { Label } from "../label";
 import {
   Select,
   SelectContent,
