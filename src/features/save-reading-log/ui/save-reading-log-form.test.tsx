@@ -172,6 +172,18 @@ describe("SaveReadingLogForm", () => {
   });
 });
 
+describe("쪽 미리보기", () => {
+  it("종료 쪽을 넣으면 읽은 쪽수와 끝난 지점을 보인다", async () => {
+    renderForm();
+
+    fireEvent.change(endPageInput(), { target: { value: "144" } });
+
+    expect(
+      await screen.findByText("24쪽 읽음 · 300쪽 중 48%까지"),
+    ).toBeTruthy();
+  });
+});
+
 // react-hook-form의 setFocus는 다음 틱에 포커스를 옮겨서 기다려야 한다.
 describe("다 친 칸에서 다음 칸으로", () => {
   const press = (input: HTMLElement, ...keys: string[]) => {

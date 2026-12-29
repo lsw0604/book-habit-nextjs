@@ -24,6 +24,7 @@ import {
   useUpdateReadingLog,
 } from "../hooks";
 import {
+  describeReadingPages,
   resolveReadingPeriod,
   toCreateReadingLogRequest,
   toUpdateReadingLogRequest,
@@ -173,45 +174,48 @@ export function SaveReadingLogForm({
           <ReadingPeriodPreview control={control} />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Controller
-            name="startPage"
-            control={control}
-            render={({ field }) => (
-              <FormInput
-                id="reading-log-start-page"
-                label="시작 쪽"
-                inputMode="numeric"
-                rightSlot={
-                  <span className="text-sm" aria-hidden="true">
-                    쪽
-                  </span>
-                }
-                inputClassName="text-right tabular-nums"
-                error={errors.startPage?.message}
-                {...field}
-              />
-            )}
-          />
-          <Controller
-            name="endPage"
-            control={control}
-            render={({ field }) => (
-              <FormInput
-                id="reading-log-end-page"
-                label="종료 쪽"
-                inputMode="numeric"
-                rightSlot={
-                  <span className="text-sm" aria-hidden="true">
-                    쪽
-                  </span>
-                }
-                inputClassName="text-right tabular-nums"
-                error={errors.endPage?.message}
-                {...field}
-              />
-            )}
-          />
+        <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-2 gap-4">
+            <Controller
+              name="startPage"
+              control={control}
+              render={({ field }) => (
+                <FormInput
+                  id="reading-log-start-page"
+                  label="시작 쪽"
+                  inputMode="numeric"
+                  rightSlot={
+                    <span className="text-sm" aria-hidden="true">
+                      쪽
+                    </span>
+                  }
+                  inputClassName="text-right tabular-nums"
+                  error={errors.startPage?.message}
+                  {...field}
+                />
+              )}
+            />
+            <Controller
+              name="endPage"
+              control={control}
+              render={({ field }) => (
+                <FormInput
+                  id="reading-log-end-page"
+                  label="종료 쪽"
+                  inputMode="numeric"
+                  rightSlot={
+                    <span className="text-sm" aria-hidden="true">
+                      쪽
+                    </span>
+                  }
+                  inputClassName="text-right tabular-nums"
+                  error={errors.endPage?.message}
+                  {...field}
+                />
+              )}
+            />
+          </div>
+          <ReadingPagesPreview control={control} totalPage={myBook.totalPage} />
         </div>
 
         <Controller
@@ -275,6 +279,33 @@ function ReadingPeriodPreview({ control }: { control: FormControl }) {
       {period
         ? `${period.endsNextDay ? "다음 날까지 " : ""}${formatMinutes(period.minutes)} 읽음`
         : null}
+    </p>
+  );
+}
+
+/** 쪽 칸 아래의 미리보기. 시각 칸 아래의 독서 시간처럼, 잘못 친 쪽을 저장하기 전에 알아채게 한다. */
+function ReadingPagesPreview({
+  control,
+  totalPage,
+}: {
+  control: FormControl;
+  totalPage: number | null;
+}) {
+  const [startPage, endPage] = useWatch({
+    control,
+    name: ["startPage", "endPage"],
+  });
+
+  return (
+    <p
+      aria-live="polite"
+      className="text-sm leading-normal text-muted-foreground tabular-nums empty:hidden"
+    >
+      {describeReadingPages({
+        startPage: startPage ?? "",
+        endPage: endPage ?? "",
+        totalPage,
+      })}
     </p>
   );
 }
