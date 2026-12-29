@@ -236,7 +236,7 @@ const openMenu = async (name: string) => {
 **Interfaces:**
 - Consumes: `MyBookPages`(작업 3), `MyBookNote`, `useFetchBookNote`, `useFetchQuotes`, `useFetchReadingLogsInRange`
 
-- [ ] **Step 1: 실패하는 테스트를 쓴다** — 조회 응답을 URL로 나누는 방식과 오늘을 고정하는 방식은 `src/views/home-view.test.tsx`를, 서재 상세 응답(`MyBookDetailDTO`)은 `src/widgets/my-book-shelf-status/ui/my-book-shelf-status.test.tsx`를 따른다
+- [x] **Step 1: 실패하는 테스트를 쓴다** — 조회 응답을 URL로 나누는 방식과 오늘을 고정하는 방식은 `src/views/home-view.test.tsx`를, 서재 상세 응답(`MyBookDetailDTO`)은 `src/widgets/my-book-shelf-status/ui/my-book-shelf-status.test.tsx`를 따른다
 
 | 테스트 이름 | 확인할 것 |
 |---|---|
@@ -244,19 +244,19 @@ const openMenu = async (name: string) => {
 | 처음 담은 책은 기록 안내가 먼저다 | `h2` 순서가 `기록과 인용구`, `독서 노트`로 시작하고 "기록 추가" 버튼은 하나 |
 | 노트를 쓰는 중에 순서가 바뀌어도 쓰던 글이 남는다 | 빈 책에서 "노트 쓰기"를 누르고 글을 적은 뒤, 기록 응답을 바꾸고 `client.invalidateQueries()`를 부른다. 순서가 바뀐 뒤에도 입력값이 그대로 |
 
-- [ ] **Step 2: 실패를 확인한다** — `npx vitest run src/views/my-book-detail-view.test.tsx`. Expected: FAIL, `기록과 인용구` 제목이 없음
-- [ ] **Step 3: 연결한다**
+- [x] **Step 2: 실패를 확인한다** — `npx vitest run src/views/my-book-detail-view.test.tsx`. Expected: FAIL, `기록과 인용구` 제목이 없음
+- [x] **Step 3: 연결한다**
   - 책 머리에서 `AddReadingLogButton`을 빼고 스켈레톤의 버튼 자리(`h-10 w-28`)도 뺀다
   - 세 조회를 모두 받았고 셋 다 비었을 때만 순서를 바꾼다. 받는 중이거나 실패했으면 노트가 위다
   - `src/widgets/my-book-note/ui/my-book-note.tsx`에서 "이미 쓴 노트를 볼 때는 독서 기록을 전부 불러오지 않게 한다"는 주석을 지운다. 이제 상세를 열면 늘 전부 불러오므로 틀린 말이 된다. 컴포넌트는 그대로 둔다
   - 두 구역을 `key`가 있는 배열로 그려 순서만 바꾼다. 조건문으로 나눠 그리면 다시 만들어져 쓰던 글이 사라진다
-- [ ] **Step 4: 옛 widget과 `QuoteList`를 지운다** — `grep -rnE "my-book-reading-logs|my-book-quotes|\bQuoteList\b" src`의 결과가 없어야 한다. `selectQuoteList`는 다른 함수이므로 남긴다. `ReadingLogTimeline`도 홈과 데모가 쓰므로 남긴다
-- [ ] **Step 5: 문서를 고친다** — `DESIGN.md`의 "이 저장소의 규칙":
+- [x] **Step 4: 옛 widget과 `QuoteList`를 지운다** — `grep -rnE "my-book-reading-logs|my-book-quotes|\bQuoteList\b" src`의 결과가 없어야 한다. `selectQuoteList`는 다른 함수이므로 남긴다. `ReadingLogTimeline`도 홈과 데모가 쓰므로 남긴다
+- [x] **Step 5: 문서를 고친다** — `DESIGN.md`의 "이 저장소의 규칙":
   - 인용구 17px/600/1.6, 기록 메모와 독서 노트 16px/1.6. 셋 다 자르지 않는다
   - 서재 상세의 로즈 버튼은 기록이 하나도 없을 때만 나온다
   - 글마다 붙는 수정·삭제는 `⋯` 하나로 묶고 늘 보이게 둔다
-- [ ] **Step 6: 확인한다** — `npm run check`. Expected: 구조·타입·린트·테스트 모두 통과
-- [ ] **Step 7: 커밋** — `(views/my-book-detail): 💄 서재 상세를 쌓인 글을 다시 읽는 배치로 변경`
+- [x] **Step 6: 확인한다** — `npm run check`. Expected: 구조·타입·린트·테스트 모두 통과
+- [x] **Step 7: 커밋** — `(views/my-book-detail): 💄 서재 상세를 쌓인 글을 다시 읽는 배치로 변경`
 
 ---
 

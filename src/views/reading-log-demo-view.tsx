@@ -173,7 +173,7 @@ function useDarkThemePreview(enabled: boolean) {
 
 /**
  * 수정·삭제 버튼 자리만 보여주는 더미 슬롯. 데모는 더미 데이터라 서버에 요청하지 않고
- * 아래에 로그만 남긴다. 실제 버튼은 `widgets/my-book-reading-logs`가 채운다.
+ * 아래에 로그만 남긴다. 실제 버튼은 `widgets/my-book-pages`가 채운다.
  */
 function renderDummyActions(
   log: ReadingLogSummary,
@@ -273,7 +273,7 @@ export function ReadingLogDemoView() {
 
       <Section
         title="액션 슬롯 (renderActions, dummy)"
-        description="수정·삭제 버튼이 들어갈 자리(renderActions)만 미리 보는 목업입니다. 실제로 지워지거나 수정되지 않고, 눌렀다는 로그만 아래에 남습니다. 동작하는 화면은 서재 상세(widgets/my-book-reading-logs)에 있습니다."
+        description="수정·삭제 버튼이 들어갈 자리(renderActions)만 미리 보는 목업입니다. 실제로 지워지거나 수정되지 않고, 눌렀다는 로그만 아래에 남습니다. 동작하는 화면은 서재 상세(widgets/my-book-pages)에 있습니다."
       >
         <div className="flex max-w-xl flex-col gap-3">
           <ReadingLogTimeline

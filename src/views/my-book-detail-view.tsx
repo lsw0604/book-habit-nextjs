@@ -8,11 +8,14 @@ import {
   BookOverview,
   BookOverviewSkeleton,
 } from "@/entities/book";
+import { useFetchBookNote } from "@/entities/book-note";
 import {
   MyBookStatusBadge,
   useFetchMyBookDetail,
   type MyBookDetail,
 } from "@/entities/my-book";
+import { useFetchQuotes } from "@/entities/quote";
+import { useFetchReadingLogsInRange } from "@/entities/reading-log";
 import {
   DescriptionList,
   DetailLayout,
@@ -22,11 +25,7 @@ import {
   Skeleton,
 } from "@/shared/ui";
 import { MyBookNote } from "@/widgets/my-book-note";
-import { MyBookQuotes } from "@/widgets/my-book-quotes";
-import {
-  AddReadingLogButton,
-  MyBookReadingLogs,
-} from "@/widgets/my-book-reading-logs";
+import { MyBookPages } from "@/widgets/my-book-pages";
 import { MyBookTags } from "@/widgets/my-book-tags";
 
 interface MyBookDetailViewProps {
@@ -34,7 +33,8 @@ interface MyBookDetailViewProps {
 }
 
 /**
- * 서재 항목 상세. 본문에는 내가 쌓는 것(기록·인용구·노트)을, 레일에는 그걸 돕는 정보를 둔다.
+ * 서재 항목 상세. 쌓인 글을 다시 읽는 화면이라 본문에는 노트와 기록·인용구를, 레일에는
+ * 그걸 돕는 정보를 둔다.
  * 책 머리와 책 정보는 검색 상세와 같은 부품이다.
  */
 export function MyBookDetailView({ myBookId }: MyBookDetailViewProps) {
@@ -60,9 +60,27 @@ export function MyBookDetailView({ myBookId }: MyBookDetailViewProps) {
   );
 }
 
+/**
+ * 쌓인 글이 하나도 없는지. 받는 중이거나 실패했으면 아직 모르므로 `false`다. 아래 구역들과
+ * 같은 조회라 요청이 늘지 않는다.
+ */
+const useHasNoWriting = (myBookId: number): boolean => {
+  const { data: note } = useFetchBookNote(myBookId);
+  const { data: logs } = useFetchReadingLogsInRange({ myBookId });
+  const { data: quotes } = useFetchQuotes(myBookId);
+
+  return note === null && logs?.length === 0 && quotes?.length === 0;
+};
+
 function MyBookDetailContent({ myBook }: { myBook: MyBookDetail }) {
+  const hasNoWriting = useHasNoWriting(myBook.id);
   // 진행률과 서지 표의 쪽수가 어긋나지 않게, 직접 입력한 쪽수를 우선한 값을 넘긴다.
   const book = { ...myBook.book, totalPage: myBook.totalPage };
+
+  // 읽을 글이 없으면 노트보다 기록 안내를 먼저 보인다. `key`로 자리만 바꿔야 그 사이에 쓰던
+  // 노트가 지워지지 않는다.
+  const note = <MyBookNote key="note" myBookId={myBook.id} />;
+  const pages = <MyBookPages key="pages" myBook={myBook} />;
 
   return (
     <article>
@@ -83,13 +101,10 @@ function MyBookDetailContent({ myBook }: { myBook: MyBookDetail }) {
           <Breadcrumb title={book.title} />
           <BookOverview book={book}>
             <MyBookProgress myBook={myBook} />
-            <AddReadingLogButton myBook={myBook} />
           </BookOverview>
         </div>
 
-        <MyBookReadingLogs myBook={myBook} />
-        <MyBookQuotes myBook={myBook} />
-        <MyBookNote myBookId={myBook.id} />
+        {hasNoWriting ? [pages, note] : [note, pages]}
       </DetailLayout>
     </article>
   );
@@ -174,7 +189,6 @@ function MyBookDetailSkeleton() {
           <Skeleton className="h-5 w-48" />
           <BookOverviewSkeleton>
             <Skeleton className="h-7 w-full" />
-            <Skeleton className="h-10 w-28" />
           </BookOverviewSkeleton>
         </div>
         <Skeleton className="h-40 w-full" />

@@ -75,11 +75,6 @@ export function MyBookNote({ myBookId }: MyBookNoteProps) {
   );
 }
 
-/*
- * 가져올 글은 쓰기 전과 쓰는 동안에만 필요하다. 아래 둘로 나눠, 이미 쓴 노트를 볼 때는
- * 독서 기록을 전부 불러오지 않게 한다.
- */
-
 function BookNoteEditor({
   myBookId,
   note,
