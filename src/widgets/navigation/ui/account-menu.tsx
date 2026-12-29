@@ -75,7 +75,7 @@ function MemberMenu({ user }: { user: User }) {
       </PopoverTrigger>
       <PopoverContent align="end" className="flex flex-col gap-2 p-2">
         <div className="flex flex-col gap-1 px-3 py-2">
-          <PopoverTitle className="text-base leading-[1.6] font-medium wrap-break-word text-foreground">
+          <PopoverTitle className="text-base leading-[1.6] font-semibold wrap-break-word text-foreground">
             {user.name ?? user.email}
           </PopoverTitle>
           {user.name !== null && (

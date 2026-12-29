@@ -9,10 +9,10 @@ interface ReadingGoalListProps {
 }
 
 /**
- * 독서 목표 목록. Card로 감싸지 않고 `divide-y`로 나열한다(DESIGN.md ④ — 리스트는 플랫 로우).
+ * 독서 목표 목록. Card로 감싸지 않고 `divide-y`로 나열한다(DESIGN.md — 리스트는 플랫 로우).
  *
  * 목표치만 보여주고 진행 바는 그리지 않는다 — BE가 달성량을 내려주지 않아서다
- * (`ReadingGoal` 주석 참고). 값이 없는 바를 0%로 그리면 거짓말이 된다(DESIGN.md ④ Progress).
+ * (`ReadingGoal` 주석 참고). 값이 없는 바를 0%로 그리면 거짓말이 된다(DESIGN.md Progress).
  * 없음·로딩·에러는 호출부(view)가 EmptyState/Skeleton으로 맡는다.
  */
 export function ReadingGoalList({ goals, renderActions }: ReadingGoalListProps) {
@@ -53,17 +53,17 @@ function ReadingGoalListItem({
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h4 className="text-sm leading-normal font-medium text-foreground">
+        <h4 className="text-sm leading-normal font-semibold text-foreground">
           {option?.label}
         </h4>
-        <p className="text-xs leading-[1.4] font-medium text-muted-foreground">
+        <p className="text-xs leading-[1.4] text-muted-foreground">
           {goal.month === null
             ? `${goal.periodLabel} 연간 목표`
             : `${goal.periodLabel} 목표`}
         </p>
       </div>
 
-      <span className="shrink-0 font-mono text-base leading-[1.2] font-bold text-title">
+      <span className="shrink-0 tabular-nums text-base leading-[1.2] font-bold text-title">
         {goal.targetLabel}
       </span>
 

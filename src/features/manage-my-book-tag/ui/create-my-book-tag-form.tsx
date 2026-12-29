@@ -121,7 +121,7 @@ export function CreateMyBookTagForm({
             />
           )}
         />
-        <Button type="submit" disabled={isPending}>
+        <Button type="submit" variant="secondary" disabled={isPending}>
           {isPending ? "추가 중…" : "추가"}
         </Button>
       </div>

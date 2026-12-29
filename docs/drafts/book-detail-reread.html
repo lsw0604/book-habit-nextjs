@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서재 상세 시안: 다시 읽기</title>
+<style>
+/* 색은 src/app/globals.css에서 그대로 옮겼다. */
+
+:root {
+  --background: #ffffff; 
+  --foreground: #241e18; 
+  --foreground-variant: #564e45; 
+  --title: #241e18; 
+  --muted-foreground: #736b63; 
+  --placeholder: #877f76; 
+
+  --card: #f8f5f1; 
+  --card-foreground: #241e18;
+  --popover: #ffffff; 
+  --popover-foreground: #241e18;
+
+  --primary: #ae3858;
+  --primary-foreground: #ffffff;
+  --primary-hover: #8d2e4a;
+  --primary-pressed: #6b2238;
+  --secondary: #f5f1ec; 
+  --secondary-foreground: #241e18;
+  --secondary-hover: #eae3db; 
+  --brand: #ff9494; 
+  --tertiary: #fff5e4; 
+  --disabled: #efeae4;
+  --disabled-foreground: #aba39b;
+
+  --muted: #f5f1ec; 
+  --accent: #f5f1ec; 
+  --accent-foreground: #241e18;
+  --raised: #ffffff; 
+
+  --destructive: #b84832; 
+  --destructive-foreground: #ffffff;
+  --destructive-text: #903e2e; 
+
+  --border: #efeae4; 
+  --input: #877f76; 
+  --ring: #c94c65; 
+  --switch-off: #877f76;
+
+  --backdrop: rgba(19, 16, 12, 0.4);
+
+  --heat-1: #ffe3e1;
+  --heat-2: #ffb8b7;
+  --heat-3: #e56d7a;
+  --heat-4: #ae3858;
+  --heat-3-foreground: #241e18; 
+
+  --shadow-raised: 0 1px 2px rgba(36, 30, 24, 0.1), 0 0 0 1px rgba(36, 30, 24, 0.04);
+  --shadow-overlay: 0 8px 24px rgba(36, 30, 24, 0.12),
+    0 0 0 1px rgba(36, 30, 24, 0.05);
+
+  --radius: 0.5rem;
+
+  --chart-1: #ae3858;
+  --chart-2: #ffb8b7;
+  --chart-3: #eae3db;
+  --chart-4: #564e45;
+  --chart-5: #736b63;
+
+  --sidebar: #f8f5f1; 
+  --sidebar-foreground: #564e45;
+  --sidebar-primary: #ae3858;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #241e18;
+  --sidebar-border: #efeae4;
+  --sidebar-ring: #c94c65;
+}
+.dark {
+  --background: #13100c;
+  --foreground: #f4ede6;
+  --foreground-variant: #d4ccc4;
+  --title: #f4ede6;
+  --muted-foreground: #aba39b;
+  --placeholder: #877f76;
+
+  --card: #1a1511;
+  --card-foreground: #f4ede6;
+  --popover: #1e1914; 
+  --popover-foreground: #f4ede6;
+
+  
+  --primary: #ff9494;
+  --primary-foreground: #13100c;
+  --primary-hover: #ffb8b7;
+  --primary-pressed: #ffb8b7;
+  --secondary: #241e18;
+  --secondary-foreground: #f4ede6;
+  --secondary-hover: #3b342c;
+  --brand: #ff9494;
+  --tertiary: #241e18; 
+  --disabled: #2a231c;
+  --disabled-foreground: #877f76;
+
+  --muted: #241e18;
+  --accent: #241e18;
+  --accent-foreground: #f4ede6;
+  --raised: #3b342c; 
+
+  
+  --destructive: #bc4c31;
+  --destructive-foreground: #ffffff;
+  --destructive-text: #feac9a;
+
+  --border: #2a231c;
+  --input: #877f76;
+  --ring: #ff9494;
+  --switch-off: #6f675f;
+
+  --backdrop: rgba(0, 0, 0, 0.6);
+
+  --heat-1: #4a1627;
+  --heat-2: #8d2e4a;
+  --heat-3: #e56d7a;
+  --heat-4: #ff9494;
+  --heat-3-foreground: #13100c;
+
+  
+  --shadow-raised: 0 0 0 0 transparent;
+  --shadow-overlay: 0 0 0 1px #3b342c;
+
+  --chart-1: #ff9494;
+  --chart-2: #8d2e4a;
+  --chart-3: #3b342c;
+  --chart-4: #d4ccc4;
+  --chart-5: #aba39b;
+
+  --sidebar: #1a1511;
+  --sidebar-foreground: #d4ccc4;
+  --sidebar-primary: #ff9494;
+  --sidebar-primary-foreground: #13100c;
+  --sidebar-accent: #3b342c;
+  --sidebar-accent-foreground: #f4ede6;
+  --sidebar-border: #2a231c;
+  --sidebar-ring: #ff9494;
+}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;word-break:keep-all;color:var(--foreground);background:var(--background);-webkit-font-smoothing:antialiased}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+ul,ol{list-style:none;padding:0}a{color:inherit}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-variant-numeric:tabular-nums}
+/* 시안을 바꿔 보는 띠. 앱에는 없다. */
+.demo{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px 16px;background:#24211e;color:#fff;font-size:13px}
+.demo button{min-height:32px;padding:0 2px;color:#cfc8c1}.demo button[aria-pressed=true]{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+.demo [role=status]{flex-basis:100%;color:#ffd9a8}.demo [role=status]:empty{display:none}
+/* 앱 틀 */
+.app{display:flex;min-height:calc(100vh - 44px)}
+.side{width:232px;flex:none;background:var(--sidebar);padding:20px 12px}
+.brand{display:flex;align-items:center;gap:8px;padding:0 10px;font-weight:700;letter-spacing:-.02em}.brand i{width:20px;height:20px;border-radius:6px;background:var(--brand)}
+.side nav{display:grid;gap:4px;margin-top:24px}
+.side nav span{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;font-size:15px;color:var(--foreground-variant)}
+.side nav .on{background:var(--raised);box-shadow:var(--shadow-raised);color:var(--foreground);font-weight:600}
+.top,.bottom{display:none}
+main{flex:1;min-width:0;container-type:inline-size}
+.lay{display:grid;gap:48px;max-width:1120px;margin:0 auto;padding:40px 48px}
+@container (min-width:860px){.lay{grid-template-columns:minmax(0,1fr) 300px}.rail{border-left:1px solid var(--border);padding-left:32px}}
+.col{display:flex;flex-direction:column;gap:48px;min-width:0}.rail{display:flex;flex-direction:column;gap:40px;min-width:0}
+.crumb{display:flex;gap:6px;font-size:13px;line-height:1.5;color:var(--muted-foreground);margin-bottom:16px}
+.bk{display:flex;gap:24px}.bk img{width:128px;aspect-ratio:5/7;object-fit:contain;background:var(--muted);border-radius:4px;flex:none;align-self:flex-start}
+h1{font-size:32px;line-height:1.25;letter-spacing:-.02em}
+.meta{font-size:14px;color:var(--muted-foreground);margin-top:4px}
+.stat{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--foreground-variant);margin-top:16px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--primary);margin-right:6px}
+.pg{height:6px;border-radius:9px;background:var(--muted);margin-top:8px;overflow:hidden}.pg i{display:block;height:100%;background:var(--primary)}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:32px;margin-bottom:16px}
+h2{font-size:16px;font-weight:600;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;font-size:13px;font-weight:600;color:var(--foreground-variant);white-space:nowrap}
+.btn:hover{background:var(--accent);color:var(--foreground)}.btn.sec{background:var(--secondary);color:var(--foreground)}.btn.sec:hover{background:var(--secondary-hover)}
+.btn.pri{height:40px;border-radius:8px;padding:0 16px;font-size:15px;background:var(--primary);color:var(--primary-foreground)}
+.acts{display:flex;margin-right:-12px}
+dl.d{font-size:14px;line-height:1.5}dl.d div{display:flex;gap:16px;padding:10px 0;border-top:1px solid var(--border)}dl.d div:first-child{border:0}dl.d dt{width:96px;flex:none;color:var(--muted-foreground)}
+/* 독서 노트 */
+.note h3{font-size:14px;font-weight:600;line-height:1.5}.note p{margin:4px 0 16px;white-space:pre-wrap;max-width:42em}.note small{font-size:12px;color:var(--muted-foreground)}
+/* 쪽 순서 */
+.pages>li{display:grid;grid-template-columns:52px minmax(0,1fr) 40px;column-gap:16px;align-items:start;position:relative}
+.pages .p{font-size:13px;line-height:20px;text-align:right;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.log{padding:10px 0}.log .line{font-size:13px;line-height:20px;color:var(--muted-foreground)}
+.memo{margin-top:6px;white-space:pre-wrap;overflow-wrap:break-word;max-width:40em}
+.quo{padding:14px 0}.quo .p{padding-top:4px}
+.quo blockquote{font-size:17px;font-weight:600;line-height:1.6;white-space:pre-wrap;overflow-wrap:break-word;max-width:36em;color:var(--title)}
+.more{display:grid;place-items:center;width:40px;height:40px;margin:-10px 0;border-radius:8px;color:var(--muted-foreground)}.quo .more{margin-top:-6px}
+.more:hover,.more[aria-expanded=true]{background:var(--accent);color:var(--foreground)}
+.menu{position:absolute;right:0;top:44px;z-index:20;min-width:132px;padding:6px;border-radius:12px;background:var(--popover);box-shadow:var(--shadow-overlay)}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 10px;border-radius:8px;font-size:15px}.menu button:hover{background:var(--accent)}.menu .del{color:var(--destructive-text)}
+.empty b{display:block;font-weight:600;font-size:15px}.empty span{display:block;font-size:14px;color:var(--muted-foreground)}.empty .btn{margin-top:12px}
+.fail{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-bottom:12px;font-size:14px;color:var(--destructive-text)}
+/* 지금 배치 */
+.old .line{font-size:12px;color:var(--muted-foreground)}.old .day{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-top:16px}.old .day:first-child{margin-top:0}.old .day span{font-weight:400;font-size:12px;color:var(--muted-foreground)}
+.old .it{display:flex;gap:8px;padding:8px 0 8px 20px}.old .it>div{flex:1;min-width:0}.old .cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;border-left:2px solid var(--border);padding-left:12px;font-size:14px;margin-top:4px}
+.old .qi{display:flex;gap:8px;padding:16px 0;border-top:1px solid var(--border)}.old .qi:first-child{border:0;padding-top:0}.old .qi>div{flex:1}
+.old .ic{display:grid;place-items:center;width:40px;height:32px;color:var(--muted-foreground)}
+[hidden]{display:none!important}
+@media(max-width:767px){
+ .app{flex-direction:column}.side{display:none}
+ .top{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px}.top b{display:flex;gap:8px;align-items:center}.top u{width:32px;height:32px;border-radius:50%;background:var(--muted)}
+ .bottom{display:grid;grid-template-columns:repeat(3,1fr);position:sticky;bottom:0;z-index:10;background:var(--background);border-top:1px solid var(--border);font-size:12px;color:var(--muted-foreground)}
+ .bottom span{display:grid;place-items:center;gap:4px;padding:8px}.bottom .on{color:var(--foreground);font-weight:600}
+ .lay{padding:24px 16px}h1{font-size:24px}.bk{gap:16px}.bk img{width:96px}
+ .pages>li{grid-template-columns:40px minmax(0,1fr) 44px;column-gap:12px}
+}
+@media(pointer:coarse),(max-width:767px){.btn{height:44px}.more{width:44px;height:44px;margin:-12px 0}.quo .more{margin-top:-8px}.menu button{height:44px}}
+</style></head><body>
+<div class="demo" id="demo"></div>
+<div class="app">
+ <aside class="side"><p class="brand"><i></i>Book Habit</p><nav aria-label="주 메뉴"><span>홈</span><span>검색</span><span class="on">서재</span></nav></aside>
+ <div class="top"><b><i style="width:20px;height:20px;border-radius:6px;background:var(--brand)"></i>Book Habit</b><u></u></div>
+ <main id="main"></main>
+ <div class="bottom" aria-hidden="true"><span>홈</span><span>검색</span><span class="on">서재</span></div>
+</div>
+<script>
+const I={plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>',pen:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.500 20.500 2 22l1.500-5.500z"/></svg>',bin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',dots:'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>'};
+// 책 제목과 표지는 실제 책이고, 쪽수와 기록은 화면을 채우려고 지은 예시다.
+const LOGS=[{a:1,b:42,d:'12월 24일',w:'목요일',t:'1시간 10분',h:'21:00 - 22:10'},
+ {a:42,b:96,d:'12월 25일',w:'금요일',t:'1시간 35분',h:'20:15 - 21:50',m:'첫 문장이 말을 걸어서 소리 내어 읽었다. 돈을 어디에 쓰는지도 모르고 머리맡에 모아 두는 장면이 이상하게 오래 남는다. 아내의 방과 내 방을 나누는 장지문이 이 소설의 전부인 것 같기도 하다.'},
+ {a:96,b:131,d:'12월 27일',w:'일요일',t:'52분',h:'10:08 - 11:00',m:'마지막 장면은 다시 읽을 때마다 뜻이 달라진다.'},{a:131,b:158,d:'12월 28일',w:'월요일',t:'40분',h:'22:20 - 23:00'}];
+const QUOTES=[{p:84,c:'박제가 되어버린 천재를 아시오?'},{p:84,c:'육신이 흐느적흐느적하도록 피로했을 때만 정신이 은화처럼 맑소.'},{p:113,c:'날자. 날자. 날자. 한 번만 더 날자꾸나.'}];
+const NOTE=[['한 문장으로','방 안에 갇힌 사람이 날개를 다시 떠올리는 이야기.'],['기억에 남는 것','주인공은 아무것도 하지 않는 것처럼 보이지만, 문장은 쉬지 않고 움직인다. 그 차이가 읽는 내내 불안하면서도 재미있었다.']];
+const LONG=[...NOTE,['다시 읽는다면',Array(6).fill('처음에는 줄거리를 따라가느라 놓친 것이 많았다. 다음에는 방과 거리, 낮과 밤이 어떻게 나뉘는지 보면서 읽고 싶다. 같은 장면이 되풀이될 때 무엇이 조금씩 달라지는지도 적어 보려고 한다.').join('\n\n')]];
+const V={'새 배치':{},'지금 배치':{old:1},'긴 노트':{note:LONG},'인용구만 있을 때':{logs:[],note:null},'처음 담은 책':{logs:[],quotes:[],note:null,cur:0},'인용구를 못 불러올 때':{fail:1},'두 번 읽은 책':{logs:[{a:1,b:88,d:'2025년 2월 3일',w:'월요일',t:'1시간 40분',m:'앞부분이 그저 우스웠다.'},{a:88,b:380,d:'2025년 2월 9일',w:'일요일',t:'4시간 20분'},...LOGS]}};
+let cur='새 배치';const $=s=>document.querySelector(s),esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const say=t=>$('#demo [role=status]').textContent=t;
+function bar(){$('#demo').innerHTML='시안 '+Object.keys(V).map(k=>`<button aria-pressed="${k===cur}" data-v="${k}">${k}</button>`).join('')+'<button data-dark style="margin-left:auto">밝게/어둡게</button><span role="status"></span>'}
+const row=(x,i)=>`<li class="${x.k}"><span class="p">${x.p}쪽</span><div>${x.k==='log'?`<p class="line num">${x.d} ${x.w}, ${x.b}쪽까지 ${x.t}</p>${x.m?`<p class="memo">${esc(x.m)}</p>`:''}`:`<blockquote>${esc(x.c)}</blockquote>`}</div>
+ <button class="more" aria-label="${x.k==='log'?`${x.d} ${x.a}~${x.b}쪽 기록`:`${x.p}쪽 인용구`} 메뉴" aria-expanded="false" data-more="${i}">${I.dots}</button><div class="menu" hidden><button data-say="수정 창">${I.pen}수정</button><button class="del" data-say="삭제 확인 창">${I.bin}삭제</button></div></li>`;
+const noteSec=n=>`<section><div class="sh"><h2>독서 노트</h2>${n?`<div class="acts"><button class="btn" data-say="노트 수정 폼">${I.pen}수정</button><button class="btn" data-say="삭제 확인 창">${I.bin}삭제</button></div>`:''}</div>${n?`<div class="note">${n.map(([h,t])=>`<h3>${h}</h3><p>${t}</p>`).join('')}<small>2026년 12월 28일 수정</small></div>`:`<div class="empty"><b>아직 독서 노트가 없어요</b><button class="btn sec" data-say="노트 쓰기 폼">${I.pen}노트 쓰기</button></div>`}</section>`;
+function draw(){
+ const s={logs:LOGS,quotes:QUOTES,note:NOTE,cur:158,...V[cur]};
+ const items=[...s.logs.map((l,i)=>({...l,k:'log',p:l.a,o:0,i})),...(s.fail?[]:s.quotes.map((q,i)=>({...q,k:'quo',o:1,i})))].sort((x,y)=>x.p-y.p||x.o-y.o||x.i-y.i);
+ const add=`<div class="acts">${items.length?`<button class="btn" data-say="독서 기록 추가 창">${I.plus}기록</button>`:''}<button class="btn" data-say="인용구 추가 창">${I.plus}인용구</button></div>`;
+ const pages=`<section><div class="sh"><h2>기록과 인용구</h2>${add}</div>${s.fail?`<p class="fail" role="alert">인용구를 불러오지 못했어요. 지금은 기록만 보여요.<button class="btn sec" data-say="인용구 다시 불러오기">다시 시도</button></p>`:''}${items.length?`<ol class="pages">${items.map(row).join('')}</ol>`:`<div class="empty"><b>아직 남긴 기록이 없어요</b><span>읽은 만큼 적어 두면 쪽 순서대로 모여요.</span><button class="btn pri" data-say="독서 기록 추가 창">${I.plus}기록 추가</button></div>`}</section>`;
+ const ic=`<span class="ic">${I.pen}</span><span class="ic">${I.bin}</span>`;
+ const old=`<section class="old"><div class="sh"><h2>독서 기록</h2></div>${[...LOGS].reverse().map(l=>`<p class="day">2026년 ${l.d} ${l.w}<span>${l.t}</span></p><div class="it"><div><p class="line num">${l.h} &nbsp; ${l.t} &nbsp; ${l.b-l.a}쪽 읽음</p>${l.m?`<p class="cl">${l.m}</p>`:''}</div>${ic}</div>`).join('')}</section>
+  <section class="old"><div class="sh"><h2>인용구</h2><button class="btn">${I.plus}인용구 추가</button></div>${QUOTES.map(q=>`<div class="qi"><div><p>${q.c}</p><p class="line num">${q.p}쪽</p></div>${ic}</div>`).join('')}</section>${noteSec(NOTE)}`;
+ $('#main').innerHTML=`<div class="lay"><div class="col"><div><p class="crumb"><span>서재</span><span>/</span><span>이상 소설 전집</span></p>
+  <header class="bk"><img src="https://t1.daumcdn.net/lbook/image/541198?timestamp=20261203111029" alt="이상 소설 전집 표지"><div style="flex:1;min-width:0"><h1>이상 소설 전집</h1><p class="meta">이상 · 민음사 · 2012년 11월 05일</p>
+  <p class="stat num"><span><i class="dot"${s.cur?'':' style="background:none;box-shadow:inset 0 0 0 1.5px var(--input)"'}></i>${s.cur?'읽는 중':'읽고 싶어요'}</span><span>${s.cur} / 380쪽 · ${Math.floor(s.cur/3.8)}%</span></p><div class="pg"><i style="width:${s.cur/3.8}%"></i></div>${s.old?`<button class="btn pri" style="margin-top:16px">${I.plus}기록 추가</button>`:''}</div></header></div>
+  ${s.old?old:items.length||s.note?noteSec(s.note)+pages:pages+noteSec(s.note)}</div>
+  <aside class="rail"><section><h2>읽기 정보</h2><dl class="d num"><div><dt>시작일</dt><dd>${s.cur?'2026년 12월 24일':'아직 시작하지 않았어요'}</dd></div><div><dt>독서 기록</dt><dd>${s.logs.length}개</dd></div></dl></section>
+  <section><h2>태그</h2><p style="font-size:14px;color:var(--muted-foreground);margin-top:12px">#한국소설 &nbsp; #다시읽기</p></section>
+  <section><h2>책 정보</h2><dl class="d num"><div><dt>작가</dt><dd>이상</dd></div><div><dt>출판사</dt><dd>민음사</dd></div><div><dt>책 페이지</dt><dd>380쪽</dd></div></dl><p style="font-size:13px;font-weight:600;color:var(--primary);margin-top:8px">정보 제공: YES24</p></section></aside></div>`;
+}
+const shut=()=>document.querySelectorAll('.menu').forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute('aria-expanded','false')});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){shut();return}
+ if(b.dataset.v){cur=b.dataset.v;bar();draw();scrollTo(0,0)}else if('dark' in b.dataset)document.documentElement.classList.toggle('dark');
+ else if(b.dataset.more){const m=b.nextElementSibling,open=m.hidden;shut();m.hidden=!open;b.setAttribute('aria-expanded',open);if(open)m.querySelector('button').focus()}
+ else if(b.dataset.say){shut();say(`실제 앱에서는 여기서 "${b.dataset.say}" 차례예요. 시안에서는 열리지 않아요.`)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const m=document.querySelector('.menu:not([hidden])');if(m){shut();m.previousElementSibling.focus()}});
+bar();draw();
+</script></body></html>

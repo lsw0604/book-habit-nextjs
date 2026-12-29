@@ -22,7 +22,7 @@ export function UpdateMyBookActions({
   const { mutate, isPending } = useUpdateMyBook();
 
   return (
-    <div className="grid w-full grid-cols-3 gap-2">
+    <div className="grid w-full grid-cols-3 rounded-md bg-muted p-[3px]">
       {MY_BOOK_STATUS_OPTIONS.map(({ status, icon, label }) => {
         const isActive = myBook.status === status;
 

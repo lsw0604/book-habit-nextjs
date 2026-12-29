@@ -16,28 +16,16 @@ import {
 } from "./modal-shell";
 
 /**
- * DESIGN.md ④ AlertDialog 규정에 맞춰 shadcn 기본값을 수정했다.
+ * 되돌릴 수 없는 동작의 확인 창. 바깥을 눌러도 닫히지 않고 ESC로만 닫힌다.
  *
- * `shadcn add alert-dialog`로 재설치하면 이 파일이 덮어써진다. 그때는 아래
- * 항목들을 다시 적용해야 한다.
+ * `shadcn add alert-dialog`로 다시 설치하면 덮어써진다. 그때 다시 적용할 것:
  *
- * - import: 생성기가 `from "cn"`으로 뽑는다(존재하지 않는 패키지). `@/shared/lib/utils`로 고친다
- * - z-index: z-50 → `z-40`(⑤ z-modal). 50은 툴팁 자리다
- * - 지면: `bg-popover` → `bg-background dark:bg-card`(④ 파생규칙 1, popover.tsx와 동일)
- * - 깊이: `ring-1 ring-foreground/10` → `border-border` + `shadow-elevation-4`(⑥, 그림자는 하나만)
- * - radius: `rounded-xl` → `rounded-2xl`(④ 모달 16px)
- * - 딤: `bg-black/10` + backdrop-blur → `bg-backdrop`(globals.css 토큰). 블러는 ⑦의 장식 금지에 걸린다
- * - 모션: `duration-100` → 200ms ease-out(⑤ Motion) + `motion-reduce:transition-none`.
- *   생성기의 `data-open:animate-in`(키프레임) 대신 transition을 쓰므로 시작/끝 상태는
- *   `data-[starting-style]` / `data-[ending-style]`로 잡는다 — `data-closed`는 닫혀 **있는**
- *   상태라 열릴 때는 한 번도 붙지 않아서, 그걸 시작점으로 쓰면 전환 없이 최종 위치에 바로 그려진다
- * - 타이포: Title은 H3(`text-xl font-semibold text-title`), Description은 Small
- * - Footer: `bg-muted/50` 툴바 제거 — ①의 미니멀 톤에서 버튼 줄에 지면을 깔지 않는다
- * - `AlertDialogMedia` 삭제: 40px `bg-muted` 아이콘 배지는 ④에 없는 규격이고,
- *   EmptyState가 같은 이유로 배지를 금지한다
- * - `size` prop 삭제: 폭은 `sm:max-w-md` 하나로 고정
- * - 모바일 바텀시트 / 데스크톱 중앙 다이얼로그 분기 추가(⑧)
- * - 클래스는 `Dialog`와 함께 쓰는 `modal-shell.ts`에서 가져온다
+ * - import: 생성기가 `from "cn"`으로 뽑는다(없는 패키지). `@/shared/lib/utils`로 고친다.
+ * - 클래스는 `Dialog`와 함께 쓰는 `modal-shell.ts`에서 가져온다.
+ * - 생성기의 `data-open:animate-in`(키프레임) 대신 transition을 쓴다. 시작·끝 상태는
+ *   `data-[starting-style]`·`data-[ending-style]`로 잡는다. `data-closed`는 닫혀 **있는**
+ *   상태라 열릴 때는 붙지 않아, 시작점으로 쓰면 전환 없이 바로 그려진다.
+ * - `AlertDialogMedia`와 `size`는 쓰지 않아 지웠다.
  */
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
@@ -150,7 +138,7 @@ function AlertDialogAction({
 
 function AlertDialogCancel({
   className,
-  variant = "outline",
+  variant = "secondary",
   size = "default",
   ...props
 }: AlertDialogPrimitive.Close.Props &

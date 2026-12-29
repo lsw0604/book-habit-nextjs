@@ -16,12 +16,12 @@ export function QuoteList({ quotes, renderActions }: QuoteListProps) {
   return (
     <ul className="divide-y divide-border">
       {quotes.map((quote) => (
-        <li key={quote.id} className="flex items-start gap-2 py-4">
+        <li key={quote.id} className="flex items-start gap-2 py-4 first:pt-0">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <blockquote className="text-base leading-[1.6] wrap-break-word whitespace-pre-wrap text-foreground">
               {quote.content}
             </blockquote>
-            <p className="font-mono text-xs leading-[1.4] font-medium text-muted-foreground">
+            <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
               {quote.page}쪽
             </p>
           </div>

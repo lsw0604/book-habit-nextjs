@@ -2,12 +2,13 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib";
 
+/** 이 디자인에는 카드가 없다. 묶음만 나타내고 상자는 그리지 않는다(DESIGN.md Overview). */
 function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-elevation-1 md:p-6",
+        "flex flex-col gap-4",
         className,
       )}
       {...props}

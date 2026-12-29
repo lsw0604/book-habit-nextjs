@@ -234,7 +234,7 @@ function SaveBookNoteFields({
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="-my-3 -mr-4 min-h-11"
+                          className="-my-3 -mr-3"
                           aria-label={`${label}에 가져오기`}
                           disabled={isSaving}
                           onClick={() =>
@@ -287,7 +287,7 @@ function SaveBookNoteFields({
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={onCancel}
               disabled={isSaving}
             >

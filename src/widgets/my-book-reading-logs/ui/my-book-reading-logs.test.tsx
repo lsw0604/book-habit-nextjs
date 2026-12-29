@@ -6,6 +6,7 @@ import type { ReadingLogListItemDTO } from "@/entities/reading-log";
 import { APIError, apiClient } from "@/shared/api";
 import { renderWithClient } from "@test/render-hook-with-client";
 
+import { AddReadingLogButton } from "./add-reading-log-button";
 import { MyBookReadingLogs } from "./my-book-reading-logs";
 
 const MY_BOOK = { id: 7, currentPage: 120, totalPage: 300 } as MyBookDetail;
@@ -40,7 +41,12 @@ const toPage = (
 });
 
 const renderLogs = () =>
-  renderWithClient(<MyBookReadingLogs myBook={MY_BOOK} />);
+  renderWithClient(
+    <>
+      <AddReadingLogButton myBook={MY_BOOK} />
+      <MyBookReadingLogs myBook={MY_BOOK} />
+    </>,
+  );
 
 it("기록이 없으면 빈 상태를 보여주고, 추가 창은 읽던 쪽에서 시작한다", async () => {
   vi.spyOn(apiClient, "get").mockResolvedValue(toPage([]));

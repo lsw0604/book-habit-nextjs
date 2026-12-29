@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { BookOpenIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
 import type { MyBookDetail } from "@/entities/my-book";
@@ -21,6 +21,7 @@ import {
   EmptyState,
   FieldError,
   QueryState,
+  Section,
   Skeleton,
 } from "@/shared/ui";
 
@@ -30,11 +31,10 @@ interface MyBookReadingLogsProps {
 
 interface EditorState {
   isOpen: boolean;
-  /** 있으면 수정, 없으면 추가. */
   log?: ReadingLogSummary;
 }
 
-/** 책 한 권의 독서 기록. 타임라인에 추가·수정·삭제를 조합한다. */
+/** 책 한 권의 독서 기록. 타임라인에 수정·삭제를 조합한다. 추가는 `AddReadingLogButton`이 맡는다. */
 export function MyBookReadingLogs({ myBook }: MyBookReadingLogsProps) {
   const {
     data,
@@ -52,21 +52,11 @@ export function MyBookReadingLogs({ myBook }: MyBookReadingLogsProps) {
     null,
   );
 
-  // `log`는 남겨 둔다. 함께 비우면 창이 사라지는 동안 수정 폼이 빈 추가 폼으로 바뀌어 보인다.
+  // `log`는 남겨 둔다. 함께 비우면 창이 사라지는 동안 폼이 먼저 없어진다.
   const closeEditor = () => setEditor((prev) => ({ ...prev, isOpen: false }));
 
   return (
-    <div className="flex flex-col gap-4">
-      <Button
-        variant="outline"
-        size="sm"
-        className="self-end"
-        onClick={() => setEditor({ isOpen: true })}
-      >
-        <PlusIcon />
-        기록 추가
-      </Button>
-
+    <Section title="독서 기록">
       <QueryState
         isPending={isPending}
         // "더 보기"만 실패해도 쿼리 전체가 오류가 된다. 이미 받은 기록은 계속 보여준다.
@@ -89,7 +79,11 @@ export function MyBookReadingLogs({ myBook }: MyBookReadingLogsProps) {
             )}
           />
         ) : (
-          <EmptyState icon={BookOpenIcon} title="아직 독서 기록이 없어요" />
+          <EmptyState
+            compact
+            icon={BookOpenIcon}
+            title="아직 독서 기록이 없어요"
+          />
         )}
       </QueryState>
 
@@ -120,17 +114,17 @@ export function MyBookReadingLogs({ myBook }: MyBookReadingLogsProps) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              {editor.log ? "독서 기록 수정" : "독서 기록 추가"}
-            </DialogTitle>
+            <DialogTitle>독서 기록 수정</DialogTitle>
           </DialogHeader>
-          <SaveReadingLogForm
-            key={editor.log?.id ?? "new"}
-            myBook={myBook}
-            log={editor.log}
-            onSaved={closeEditor}
-            onCancel={closeEditor}
-          />
+          {editor.log ? (
+            <SaveReadingLogForm
+              key={editor.log.id}
+              myBook={myBook}
+              log={editor.log}
+              onSaved={closeEditor}
+              onCancel={closeEditor}
+            />
+          ) : null}
         </DialogContent>
       </Dialog>
 
@@ -139,7 +133,7 @@ export function MyBookReadingLogs({ myBook }: MyBookReadingLogsProps) {
         onCancel={() => setDeletingLog(null)}
         onDeleted={() => setDeletingLog(null)}
       />
-    </div>
+    </Section>
   );
 }
 

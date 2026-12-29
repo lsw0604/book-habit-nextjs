@@ -38,7 +38,7 @@ export default function MainError({ error, retry }: MainErrorProps) {
       title="문제가 발생했어요"
       description="화면을 그리는 중 오류가 생겼습니다. 잠시 후 다시 시도해 주세요."
     >
-      <Button variant="ghost" size="sm" onClick={() => retry()}>
+      <Button variant="secondary" size="sm" onClick={() => retry()}>
         <RotateCcwIcon />
         다시 시도
       </Button>

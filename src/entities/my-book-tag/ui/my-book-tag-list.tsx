@@ -13,7 +13,7 @@ interface MyBookTagListProps {
  * 서재 항목에 붙은 태그를 한 줄 메타 정보로 나열한다.
  *
  * 알약형 배지로 감싸지 않고 아이콘 + `#값` 텍스트로만 쓴다 — 태그는 읽기 전용
- * 메타 값이라 배경을 채울 이유가 없고(DESIGN.md ④ Badge), 이 프로젝트는 칩 UI를
+ * 메타 값이라 배경을 채울 이유가 없고(DESIGN.md Badge), 이 프로젝트는 칩 UI를
  * 걷어내는 중이다. 빈 배열·로딩·에러는 호출부(view)가 EmptyState/Skeleton으로 맡는다.
  */
 export function MyBookTagList({ tags, renderActions }: MyBookTagListProps) {

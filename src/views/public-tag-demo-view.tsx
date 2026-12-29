@@ -76,7 +76,7 @@ function Section({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.01em] text-title md:text-2xl">
+        <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.02em] text-title md:text-2xl">
           {title}
         </h2>
         <p className="text-sm leading-normal text-muted-foreground">
@@ -88,13 +88,9 @@ function Section({
   );
 }
 
-/**
- * 클라우드가 놓일 대시보드 위젯 껍데기를 흉내 낸다. 색으로 단계를 인코딩하는
- * 서피스라 ④ ActivityCalendar 지면 규칙(라이트 흰 배경 · 다크 카드)을 따른다.
- */
 function CloudFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="max-w-xl rounded-xl border border-border bg-background px-4 py-10 shadow-elevation-1 md:px-6 dark:bg-card">
+    <div className="max-w-xl px-4 py-10">
       {children}
     </div>
   );
@@ -117,13 +113,13 @@ export function PublicTagDemoView() {
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-4 py-10 md:px-6">
       <header className="flex flex-col gap-4">
-        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.01em] text-title md:text-[2rem]">
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] text-title md:text-[2rem]">
           PublicTag UI
         </h1>
         <p className="text-base leading-[1.6] text-foreground">
           전체 사용자의 서재에서 많이 붙은 태그를{" "}
-          <code className="font-mono text-sm">PublicTagCloud</code>로
-          보여줍니다. <strong className="font-medium">BE에 없는 가상 API</strong>
+          <code className="tabular-nums text-sm">PublicTagCloud</code>로
+          보여줍니다. <strong className="font-semibold">BE에 없는 가상 API</strong>
           라 더미 데이터로만 확인합니다.
         </p>
         <div className="flex items-center gap-2">
@@ -136,7 +132,7 @@ export function PublicTagDemoView() {
 
       <Section
         title="1. 인기 태그 20개"
-        description="상위 20%는 H3 굵게 선명한 청록(text-primary), 50%까지는 Body 짙은 청록(text-title), 나머지는 Small 회색으로 크기·굵기·색이 함께 위계를 말합니다. 라이트는 흰 지면이어야 대비가 섭니다. 좌표 평면에 큰 태그부터 나선을 따라 겹치지 않는 자리에 놓되, 첫 빈 자리가 아니라 조금 더 바깥까지의 빈 자리 중 하나를 골라 간격이 들쭉날쭉합니다. 작은 태그는 바깥에서 출발해 가장자리로 흩날립니다. 모든 흔들림은 tagId로 정해져 렌더마다 같은 배치입니다."
+        description="상위 20%는 H3 굵게 로즈(text-primary), 50%까지는 Body 잉크(text-title), 나머지는 Small 회색으로 크기·굵기·색이 함께 위계를 말합니다. 라이트는 흰 지면이어야 대비가 섭니다. 좌표 평면에 큰 태그부터 나선을 따라 겹치지 않는 자리에 놓되, 첫 빈 자리가 아니라 조금 더 바깥까지의 빈 자리 중 하나를 골라 간격이 들쭉날쭉합니다. 작은 태그는 바깥에서 출발해 가장자리로 흩날립니다. 모든 흔들림은 tagId로 정해져 렌더마다 같은 배치입니다."
       >
         <CloudFrame>
           <PublicTagCloud tags={TAGS} />

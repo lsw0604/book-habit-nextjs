@@ -15,6 +15,7 @@ import {
   DialogTitle,
   EmptyState,
   QueryState,
+  Section,
   Skeleton,
 } from "@/shared/ui";
 
@@ -39,17 +40,20 @@ export function MyBookQuotes({ myBook }: MyBookQuotesProps) {
   const closeEditor = () => setEditor((prev) => ({ ...prev, isOpen: false }));
 
   return (
-    <div className="flex flex-col gap-4">
-      <Button
-        variant="outline"
-        size="sm"
-        className="self-end"
-        onClick={() => setEditor({ isOpen: true })}
-      >
-        <PlusIcon />
-        인용구 추가
-      </Button>
-
+    <Section
+      title="인용구"
+      action={
+        <Button
+          variant="ghost"
+          size="sm"
+          className="-mr-3"
+          onClick={() => setEditor({ isOpen: true })}
+        >
+          <PlusIcon />
+          인용구 추가
+        </Button>
+      }
+    >
       <QueryState
         isPending={isPending}
         // 다시 불러오기만 실패하면 보던 인용구를 계속 보여준다.
@@ -71,7 +75,11 @@ export function MyBookQuotes({ myBook }: MyBookQuotesProps) {
             )}
           />
         ) : (
-          <EmptyState icon={QuoteIcon} title="아직 남긴 인용구가 없어요" />
+          <EmptyState
+            compact
+            icon={QuoteIcon}
+            title="아직 남긴 인용구가 없어요"
+          />
         )}
       </QueryState>
 
@@ -103,7 +111,7 @@ export function MyBookQuotes({ myBook }: MyBookQuotesProps) {
         onCancel={() => setDeletingQuote(null)}
         onDeleted={() => setDeletingQuote(null)}
       />
-    </div>
+    </Section>
   );
 }
 

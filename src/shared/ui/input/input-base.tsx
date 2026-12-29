@@ -95,7 +95,7 @@ function InputBase({
         // 숫자 포맷이면 모바일에서 숫자 키패드를 띄운다 (호출부가 덮어쓸 수 있다)
         inputMode={inputMode ?? (format ? "numeric" : undefined)}
         className={cn(
-          "w-full min-w-0 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed",
+          "w-full min-w-0 bg-transparent outline-none placeholder:text-placeholder disabled:cursor-not-allowed",
           inputClassName,
         )}
         onChange={handleChange}

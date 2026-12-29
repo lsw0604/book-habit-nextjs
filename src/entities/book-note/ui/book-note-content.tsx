@@ -14,7 +14,7 @@ export function BookNoteContent({ note }: BookNoteContentProps) {
     <div className="flex flex-col gap-4">
       {written.map(({ key, label, content }) => (
         <div key={key} className="flex flex-col gap-1">
-          <h3 className="text-sm leading-normal font-medium text-title">
+          <h3 className="text-sm leading-normal font-semibold text-title">
             {label}
           </h3>
           <p className="text-base leading-[1.6] wrap-break-word whitespace-pre-wrap text-foreground">
@@ -22,7 +22,7 @@ export function BookNoteContent({ note }: BookNoteContentProps) {
           </p>
         </div>
       ))}
-      <p className="text-xs leading-[1.4] font-medium text-muted-foreground">
+      <p className="text-xs leading-[1.4] text-muted-foreground">
         {formatDate(note.updatedAt, "medium")} 수정
       </p>
     </div>

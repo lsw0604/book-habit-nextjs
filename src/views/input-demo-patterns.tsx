@@ -81,7 +81,7 @@ function AffixExample() {
       <InputBase
         aria-label="무게"
         inputMode="decimal"
-        inputClassName="text-right font-mono"
+        inputClassName="text-right tabular-nums"
         defaultValue="1.2"
         rightSlot={<span className="text-sm">kg</span>}
       />
@@ -96,7 +96,7 @@ function ShortcutHintExample() {
       placeholder="검색"
       leftSlot={<SearchIcon className="size-4" aria-hidden="true" />}
       rightSlot={
-        <kbd className="rounded-[4px] border border-border px-1.5 font-mono text-xs leading-[1.4] font-medium">
+        <kbd className="rounded-[4px] border border-border px-1.5 tabular-nums text-xs leading-[1.4]">
           ⌘K
         </kbd>
       }
@@ -136,7 +136,7 @@ function StatusSlotExample() {
         defaultValue="admin"
         rightSlot={
           <CircleAlertIcon
-            className="size-4 text-destructive"
+            className="size-4 text-destructive-text"
             role="img"
             aria-label="사용할 수 없어요"
           />
@@ -154,7 +154,7 @@ function StepperExample() {
       aria-label="권수"
       inputMode="numeric"
       className="w-40"
-      inputClassName="text-center font-mono"
+      inputClassName="text-center tabular-nums"
       value={count}
       onChange={(e) => setCount(Number(e.target.value.replace(/\D/g, "")))}
       leftSlot={
@@ -197,7 +197,7 @@ function SlotMenu({
       <PopoverTrigger
         aria-label={`${label}: ${value}`}
         className={cn(
-          "-my-1.5 flex h-9 items-center gap-1 rounded-lg px-2 text-sm text-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+          "-my-1.5 flex h-9 items-center gap-1 rounded-md px-2 text-sm text-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
           "in-data-[slot=input-base-left]:-ml-2 in-data-[slot=input-base-right]:-mr-2",
         )}
       >
@@ -211,8 +211,8 @@ function SlotMenu({
               <button
                 type="button"
                 className={cn(
-                  "flex min-h-11 w-full items-center rounded-lg px-3 text-left text-base outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-input/30",
-                  option === value && "font-medium text-title",
+                  "flex min-h-11 w-full items-center rounded-md px-3 text-left text-base outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-input/30",
+                  option === value && "font-semibold text-title",
                 )}
                 onClick={() => {
                   onChange(option);
@@ -346,7 +346,7 @@ function SelectAndInputExample() {
         <Input
           aria-label="금액"
           inputMode="numeric"
-          className="text-right font-mono"
+          className="text-right tabular-nums"
           defaultValue="12000"
         />
         <Select
@@ -422,7 +422,7 @@ function OtpExample() {
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm leading-none font-medium">
+      <legend className="mb-2 text-sm leading-none font-semibold">
         인증번호 6자리
       </legend>
       <div className="flex gap-2">
@@ -435,7 +435,7 @@ function OtpExample() {
             aria-label={`${index + 1}번째 숫자`}
             inputMode="numeric"
             autoComplete={index === 0 ? "one-time-code" : "off"}
-            className="w-11 px-0 text-center font-mono"
+            className="w-11 px-0 text-center tabular-nums"
             value={digit}
             onFocus={(e) => e.target.select()}
             onChange={(e) => handleChange(index, e)}
@@ -444,7 +444,7 @@ function OtpExample() {
           />
         ))}
       </div>
-      <p className="font-mono text-xs leading-[1.4] text-muted-foreground">
+      <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
         값: {JSON.stringify(digits.join(""))}
       </p>
     </fieldset>
@@ -508,14 +508,14 @@ function JoinedExample() {
           aria-label="최소 쪽수"
           inputMode="numeric"
           placeholder="최소"
-          className="text-center font-mono"
+          className="text-center tabular-nums"
         />
         <JoinedAddon>~</JoinedAddon>
         <Input
           aria-label="최대 쪽수"
           inputMode="numeric"
           placeholder="최대"
-          className="text-center font-mono"
+          className="text-center tabular-nums"
         />
       </JoinedGroup>
     </div>
@@ -623,7 +623,7 @@ function FieldShell({
           {counter && (
             <p
               id={counterId}
-              className="shrink-0 font-mono text-xs leading-[1.4] text-muted-foreground"
+              className="shrink-0 tabular-nums text-xs leading-[1.4] text-muted-foreground"
             >
               {counter}
             </p>
@@ -855,14 +855,12 @@ function FormatterGridExample() {
     <div className="grid gap-4 sm:grid-cols-2">
       {FORMATTERS.map(({ label, placeholder, format }) => (
         <div key={label} className="flex flex-col gap-2">
-          <p className="text-xs leading-[1.4] font-medium text-muted-foreground">
-            {label}
-          </p>
+          <p className="text-xs leading-[1.4] text-muted-foreground">{label}</p>
           <InputBase
             aria-label={label}
             placeholder={placeholder}
             format={format}
-            inputClassName="font-mono"
+            inputClassName="tabular-nums"
           />
         </div>
       ))}
@@ -882,12 +880,12 @@ function IntegerAmountExample() {
       <InputBase
         aria-label="금액"
         format={formatInteger}
-        inputClassName="text-right font-mono"
+        inputClassName="text-right tabular-nums"
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
         leftSlot={<span>₩</span>}
       />
-      <p className="font-mono text-xs leading-[1.4] text-muted-foreground">
+      <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
         값: {JSON.stringify(amount)} → 숫자{" "}
         {Number(amount.replace(/,/g, "")) || 0}
       </p>
@@ -959,12 +957,12 @@ function DecimalAmountExample() {
       <InputBase
         aria-label="달러 금액"
         inputMode="decimal"
-        inputClassName="text-right font-mono"
+        inputClassName="text-right tabular-nums"
         value={amount}
         onChange={handleChange}
         leftSlot={<span>$</span>}
       />
-      <p className="font-mono text-xs leading-[1.4] text-muted-foreground">
+      <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
         값: {JSON.stringify(amount)} → 숫자{" "}
         {Number(amount.replace(/,/g, "")) || 0}
       </p>
@@ -1064,7 +1062,7 @@ function Suggest({
           id={listId}
           role="listbox"
           aria-label={listLabel}
-          className="absolute inset-x-0 top-full z-20 mt-2 rounded-lg border border-border bg-background p-1 shadow-elevation-2 dark:bg-card"
+          className="absolute inset-x-0 top-full z-20 mt-2 rounded-xl bg-popover p-1.5 shadow-overlay"
         >
           {matches.map((option, index) => (
             <li
@@ -1073,7 +1071,7 @@ function Suggest({
               role="option"
               aria-selected={index === activeIndex}
               className={cn(
-                "flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-base",
+                "flex min-h-11 cursor-pointer items-center rounded-md px-3 text-base",
                 // 다크에서는 --accent와 목록 지면(--card)이 같은 색이라 활성 항목이 안 보인다.
                 // 입력 배경과 같은 톤(input/30)을 얹어 구분한다
                 index === activeIndex && "bg-accent dark:bg-input/30",
@@ -1181,7 +1179,7 @@ function TagInputExample() {
       <input
         aria-label="태그"
         placeholder={tags.length ? "" : "태그를 입력하고 Enter"}
-        className="h-[30px] min-w-24 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+        className="h-[30px] min-w-24 flex-1 bg-transparent outline-none placeholder:text-placeholder"
         value={draft}
         // 쉼표는 keydown이 아니라 값에서 본다 — 모바일 키보드나 붙여넣기는
         // 쉼표의 keydown을 주지 않는다
@@ -1270,7 +1268,7 @@ function ReadonlyCopyExample() {
         aria-label="초대 링크"
         readOnly
         value={INVITE_LINK}
-        inputClassName="font-mono text-sm"
+        inputClassName="tabular-nums text-sm"
         onFocus={(e) => e.target.select()}
         rightSlot={
           <InputIconButton
@@ -1300,7 +1298,7 @@ function InlineEditExample() {
     return (
       <button
         type="button"
-        className="group flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-base outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+        className="group flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-base outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
         onClick={() => setDraft(title)}
       >
         <span className="min-w-0 flex-1 truncate">{title}</span>
@@ -1340,7 +1338,7 @@ function MaskedValueExample() {
       aria-label="API 키"
       readOnly
       value={visible ? SECRET : masked}
-      inputClassName="font-mono text-sm"
+      inputClassName="tabular-nums text-sm"
       rightSlot={
         <InputIconButton
           icon={visible ? EyeIcon : EyeOffIcon}
@@ -1373,7 +1371,7 @@ export const PATTERN_PAGES: RecipePage[] = [
 <InputBase aria-label="이메일 아이디" rightSlot={<span className="text-sm">@example.com</span>} />
 <InputBase
   aria-label="무게"
-  inputClassName="text-right font-mono"
+  inputClassName="text-right tabular-nums"
   rightSlot={<span className="text-sm">kg</span>}
 />`,
       },
@@ -1386,7 +1384,7 @@ export const PATTERN_PAGES: RecipePage[] = [
         code: `<InputBase
   aria-label="검색"
   leftSlot={<SearchIcon className="size-4" aria-hidden="true" />}
-  rightSlot={<kbd className="rounded-[4px] border border-border px-1.5 font-mono text-xs">⌘K</kbd>}
+  rightSlot={<kbd className="rounded-[4px] border border-border px-1.5 tabular-nums text-xs">⌘K</kbd>}
 />`,
       },
       {
@@ -1397,7 +1395,7 @@ export const PATTERN_PAGES: RecipePage[] = [
         Example: StatusSlotExample,
         code: `<InputBase aria-busy rightSlot={<LoaderCircleIcon className="size-4 animate-spin" role="img" aria-label="확인 중" />} />
 <InputBase rightSlot={<CheckIcon className="size-4 text-primary" role="img" aria-label="사용할 수 있어요" />} />
-<InputBase aria-invalid rightSlot={<CircleAlertIcon className="size-4 text-destructive" role="img" aria-label="사용할 수 없어요" />} />`,
+<InputBase aria-invalid rightSlot={<CircleAlertIcon className="size-4 text-destructive-text" role="img" aria-label="사용할 수 없어요" />} />`,
       },
       {
         title: "스테퍼",
@@ -1408,7 +1406,7 @@ export const PATTERN_PAGES: RecipePage[] = [
         code: `<InputBase
   aria-label="권수"
   inputMode="numeric"
-  inputClassName="text-center font-mono"
+  inputClassName="text-center tabular-nums"
   value={count}
   onChange={(e) => setCount(Number(e.target.value.replace(/\\D/g, "")))}
   leftSlot={<InputIconButton icon={MinusIcon} label="한 권 줄이기" disabled={count <= 0} onClick={decrease} />}
@@ -1425,7 +1423,7 @@ export const PATTERN_PAGES: RecipePage[] = [
   aria-label="무게"
   rightSlot={
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger aria-label={"단위: " + unit} className="-my-1.5 -mr-2 flex h-9 items-center gap-1 rounded-lg px-2 text-sm hover:bg-accent">
+      <PopoverTrigger aria-label={"단위: " + unit} className="-my-1.5 -mr-2 flex h-9 items-center gap-1 rounded-md px-2 text-sm hover:bg-accent">
         {unit}
         <ChevronDownIcon className="size-3.5" aria-hidden="true" />
       </PopoverTrigger>
@@ -1487,7 +1485,7 @@ export const PATTERN_PAGES: RecipePage[] = [
     aria-label={(index + 1) + "번째 숫자"}
     inputMode="numeric"
     autoComplete={index === 0 ? "one-time-code" : "off"}
-    className="w-11 px-0 text-center font-mono"
+    className="w-11 px-0 text-center tabular-nums"
     value={digit}
     onFocus={(e) => e.target.select()}             // 치면 그 칸을 덮어쓴다
     onChange={(e) => fillFrom(index, e.target.value)} // 여러 글자가 한 번에 와도 차례로
@@ -1673,7 +1671,7 @@ export const PATTERN_PAGES: RecipePage[] = [
 <InputBase
   aria-label="금액"
   format={formatInteger}
-  inputClassName="text-right font-mono"
+  inputClassName="text-right tabular-nums"
   leftSlot={<span>₩</span>}
 />`,
       },

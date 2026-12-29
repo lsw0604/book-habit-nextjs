@@ -10,7 +10,7 @@ import {
 } from "@/entities/book-note";
 import { DeleteBookNoteDialog } from "@/features/delete-book-note";
 import { SaveBookNoteForm } from "@/features/save-book-note";
-import { Button, EmptyState, QueryState, Skeleton } from "@/shared/ui";
+import { Button, EmptyState, QueryState, Section, Skeleton } from "@/shared/ui";
 
 import { useBookNoteMaterials } from "../hooks";
 import { describeMaterials } from "../lib";
@@ -25,55 +25,53 @@ export function MyBookNote({ myBookId }: MyBookNoteProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [deletingNote, setDeletingNote] = useState<BookNote | null>(null);
 
+  const actions =
+    note && !isEditing ? (
+      <div className="-mr-3 flex">
+        <Button variant="ghost" size="sm" onClick={() => setIsEditing(true)}>
+          <PencilIcon />
+          수정
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => setDeletingNote(note)}>
+          <Trash2Icon />
+          삭제
+        </Button>
+      </div>
+    ) : null;
+
   return (
-    <QueryState
-      isPending={isPending}
-      // `null`은 아직 안 쓴 것이다. 다시 불러오기만 실패하면 보던 노트를 계속 보여준다.
-      isError={note === undefined}
-      error={error}
-      onRetry={refetch}
-      errorTitle="독서 노트를 불러오지 못했어요"
-      skeleton={<MyBookNoteSkeleton />}
-    >
-      {isEditing ? (
-        <BookNoteEditor
-          myBookId={myBookId}
-          note={note ?? null}
-          onClose={() => setIsEditing(false)}
-        />
-      ) : note ? (
-        <div className="flex flex-col gap-4">
-          <div className="flex gap-2 self-end">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsEditing(true)}
-            >
-              <PencilIcon />
-              수정
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground"
-              onClick={() => setDeletingNote(note)}
-            >
-              <Trash2Icon />
-              삭제
-            </Button>
-          </div>
+    <Section title="독서 노트" action={actions}>
+      <QueryState
+        isPending={isPending}
+        // `null`은 아직 안 쓴 것이다. 다시 불러오기만 실패하면 보던 노트를 계속 보여준다.
+        isError={note === undefined}
+        error={error}
+        onRetry={refetch}
+        errorTitle="독서 노트를 불러오지 못했어요"
+        skeleton={<MyBookNoteSkeleton />}
+      >
+        {isEditing ? (
+          <BookNoteEditor
+            myBookId={myBookId}
+            note={note ?? null}
+            onClose={() => setIsEditing(false)}
+          />
+        ) : note ? (
           <BookNoteContent note={note} />
-        </div>
-      ) : (
-        <EmptyBookNote myBookId={myBookId} onStart={() => setIsEditing(true)} />
-      )}
+        ) : (
+          <EmptyBookNote
+            myBookId={myBookId}
+            onStart={() => setIsEditing(true)}
+          />
+        )}
+      </QueryState>
 
       <DeleteBookNoteDialog
         note={deletingNote}
         onCancel={() => setDeletingNote(null)}
         onDeleted={() => setDeletingNote(null)}
       />
-    </QueryState>
+    </Section>
   );
 }
 
@@ -115,11 +113,12 @@ function EmptyBookNote({
 
   return (
     <EmptyState
+      compact
       icon={NotebookPenIcon}
       title="아직 독서 노트가 없어요"
       description={describeMaterials(materials)}
     >
-      <Button variant="ghost" size="sm" onClick={onStart}>
+      <Button variant="secondary" size="sm" onClick={onStart}>
         <PencilIcon />
         노트 쓰기
       </Button>

@@ -75,7 +75,7 @@ function Section({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.01em] text-title md:text-2xl">
+        <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.02em] text-title md:text-2xl">
           {title}
         </h2>
         <p className="text-sm leading-normal text-muted-foreground">
@@ -177,12 +177,12 @@ export function MyBookTagDemoView() {
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-4 py-10 md:px-6">
       <header className="flex flex-col gap-4">
-        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.01em] text-title md:text-[2rem]">
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] text-title md:text-[2rem]">
           MyBookTag UI
         </h1>
         <p className="text-base leading-[1.6] text-foreground">
           서재 항목 하나에 붙은 태그를 보여주는{" "}
-          <code className="font-mono text-sm">MyBookTagList</code>를 더미
+          <code className="tabular-nums text-sm">MyBookTagList</code>를 더미
           데이터로 확인합니다. 배지(칩) 없이 아이콘과 텍스트로만 표시합니다.
         </p>
         <div className="flex items-center gap-2">

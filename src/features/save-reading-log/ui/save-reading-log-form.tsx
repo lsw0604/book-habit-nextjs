@@ -224,7 +224,7 @@ export function SaveReadingLogForm({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             onClick={onCancel}
             disabled={isSaving}
           >

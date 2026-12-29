@@ -10,8 +10,7 @@ interface ProgressProps extends Omit<ComponentProps<"div">, "children"> {
 }
 
 /**
- * 진행률 바. DESIGN.md ④ 신규 컴포넌트 파생 규칙으로 조합했다 —
- * 물러나는 구획은 `bg-muted`, 채움은 `primary` 계열, radius는 `rounded-full`.
+ * 진행률 바. 기본 4px이고 상세 화면 머리에서는 6px(`h-1.5`)로 쓴다.
  *
  * 값이 "없음"인 경우(총 페이지를 모르는 책 등)는 0으로 그리지 말고 호출부에서
  * 아예 렌더하지 않는다. 빈 바는 "0% 읽음"으로 읽혀 거짓말이 된다.
@@ -33,7 +32,7 @@ export function Progress({ value, label, className, ...props }: ProgressProps) {
       {...props}
     >
       <div
-        className="h-full rounded-full bg-primary transition-[width] duration-150 ease-out"
+        className="h-full rounded-full bg-primary transition-[width] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
         style={{ width: `${clamped}%` }}
       />
     </div>

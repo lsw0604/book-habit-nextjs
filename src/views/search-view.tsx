@@ -13,8 +13,8 @@ export function SearchView() {
   return (
     // min-h-0: 목록 영역이 부모보다 커지지 않게 한다(min-height:auto가 h-full을 이긴다).
     <div className="flex h-full min-h-0 min-w-0 flex-col">
-      <div className="flex shrink-0 flex-col gap-4 border-b border-border p-4 md:p-6">
-        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.01em] text-title md:text-[2rem]">
+      <div className="flex shrink-0 flex-col gap-4 px-4 pt-4 pb-2 md:px-6 md:pt-10">
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] text-title md:text-[2rem]">
           책 검색
         </h1>
 
@@ -41,8 +41,8 @@ function SearchBookFormFallback() {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-row gap-4">
-        <Skeleton className="size-11 shrink-0 rounded-lg" />
-        <Skeleton className="h-11 flex-1 rounded-lg md:max-w-md" />
+        <Skeleton className="size-10 shrink-0 rounded-md" />
+        <Skeleton className="h-10.5 flex-1 rounded-md md:max-w-md" />
       </div>
       <Skeleton className="h-6 w-40 rounded-full" />
     </div>

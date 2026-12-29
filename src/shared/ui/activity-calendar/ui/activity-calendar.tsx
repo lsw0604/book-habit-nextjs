@@ -1,7 +1,5 @@
 "use client";
 
-import { cn } from "@/shared/lib";
-
 import { useActivityCalendar } from "../hooks";
 import type { ActivityCalendarProps } from "../types";
 
@@ -37,18 +35,7 @@ export function ActivityCalendar<T>({
   };
 
   return (
-    <div
-      className={cn(
-        "rounded-xl border border-border p-4 shadow-elevation-1 md:p-6",
-        /*
-         * ⑥의 계층 규칙상 다크는 그림자만으론 계층이 안 드러나 bg-card로
-         * 서피스를 한 단계 밝혀야 하지만, 라이트는 흰 배경 위 elevation
-         * shadow만으로 충분하다. 카드 경계는 border와 elevation이 맡는다.
-         */
-        "bg-background dark:bg-card",
-        className,
-      )}
-    >
+    <div className={className}>
       <ActivityCalendarHeader
         year={calendarState.year}
         month={calendarState.month}

@@ -5,26 +5,41 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * DESIGN.md의 시맨틱 토큰을 shadcn 변수 슬롯에 대응시킨다.
- * 이름 체계를 둘로 유지하면 반드시 갈라지므로 shadcn 이름 하나만 쓰고
- * 대응 관계를 주석으로 남긴다. 값은 DESIGN.md의 HEX 그대로 적어
- * 문서와 눈으로 대조할 수 있게 했다.
+ * DESIGN.md(Warm Rose)의 색 토큰을 shadcn 변수 이름에 대응시킨다. 이름 체계를 둘로
+ * 두면 갈라지므로 shadcn 이름 하나만 쓰고, 문서의 이름은 주석으로 남긴다.
  */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-foreground-variant: var(--foreground-variant);
+  --color-title: var(--title);
+  --color-placeholder: var(--placeholder);
 
-  /* Geist에는 한글 글리프가 없다. 폰트 폴백은 글리프 단위라 한글만 Noto가 받는다. */
-  --font-sans: var(--font-geist-sans), var(--font-noto-sans-kr), ui-sans-serif,
-    system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /*
+   * 폰트 폴백은 글리프 단위라, Pretendard와 애플 기본 서체가 없는 기기에서만
+   * 저장소의 Noto Sans KR이 받는다.
+   */
+  --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo",
+    var(--font-noto-sans-kr), system-ui, sans-serif;
   --font-heading: var(--font-sans);
 
-  /* DESIGN.md에 있으나 shadcn에 대응 슬롯이 없는 토큰 */
-  --color-title: var(--title);
-  --color-primary-hover: var(--primary-hover); /* action.primaryHover */
-  --color-disabled: var(--disabled); /* action.disabled */
-  --color-backdrop: var(--backdrop); /* 모달 딤 — DESIGN.md ④ AlertDialog */
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-raised: var(--raised);
+  --color-brand: var(--brand);
+  --color-tertiary: var(--tertiary);
+  --color-disabled: var(--disabled);
+  --color-disabled-foreground: var(--disabled-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-text: var(--destructive-text);
+  --color-switch-off: var(--switch-off);
+  --color-backdrop: var(--backdrop);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+  --color-heat-3-foreground: var(--heat-3-foreground);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -55,160 +70,157 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
 
-  /*
-   * DESIGN.md ⑥ Depth & Elevation. 레벨 0(flat)은 Tailwind 기본 shadow-none과
-   * 같아 별도 토큰이 필요 없다. shadow-elevation-{1..4}로 사용한다.
-   */
-  --shadow-elevation-1: var(--shadow-elevation-1);
-  --shadow-elevation-2: var(--shadow-elevation-2);
-  --shadow-elevation-3: var(--shadow-elevation-3);
-  --shadow-elevation-4: var(--shadow-elevation-4);
+  /* DESIGN.md Shapes */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+
+  /* DESIGN.md Elevation & Depth. 그림자는 이 둘뿐이다. */
+  --shadow-raised: var(--shadow-raised);
+  --shadow-overlay: var(--shadow-overlay);
 }
 
-/* Light — DESIGN.md ② Light Theme */
 :root {
-  --background: #ffffff; /* background.primary */
-  --foreground: #333333; /* text.primary */
-  --title: #0e4a4f; /* text.title */
+  --background: #ffffff; /* background · surface */
+  --foreground: #241e18; /* on-surface */
+  --foreground-variant: #564e45; /* on-surface-variant */
+  --title: #241e18; /* on-surface */
+  --muted-foreground: #736b63; /* on-surface-dim */
+  --placeholder: #877f76; /* 안내 문구 전용. 읽어야 하는 글에 쓰지 않는다 */
 
-  --card: #f5f5f5; /* background.surface — muted와 동일 톤(gray100). primary는 버튼·배지 전용, 카드 배경엔 안 쓴다 */
-  --card-foreground: #333333;
-  --popover: #ffffff;
-  --popover-foreground: #333333;
+  --card: #f8f5f1; /* surface-container */
+  --card-foreground: #241e18;
+  --popover: #ffffff; /* 드롭다운·창 본체 */
+  --popover-foreground: #241e18;
 
-  --primary: #1e7a80; /* action.primary */
-  --primary-foreground: #ffffff; /* text.inverse */
-  --primary-hover: #0e4a4f; /* action.primaryHover */
-  --disabled: #e0e0e0; /* action.disabled */
-  --secondary: #a6e3e9; /* action.secondary */
-  --secondary-foreground: #0e4a4f; /* 배지 텍스트 = text.title */
+  --primary: #ae3858;
+  --primary-foreground: #ffffff;
+  --primary-hover: #8d2e4a;
+  --primary-pressed: #6b2238;
+  --secondary: #f5f1ec; /* surface-variant. 문서의 secondary는 --brand다 */
+  --secondary-foreground: #241e18;
+  --secondary-hover: #eae3db; /* surface-variant-hover */
+  --brand: #ff9494; /* secondary. 로고처럼 작은 면적에만 */
+  --tertiary: #fff5e4; /* 빈 상태 그림 칸 전용 */
+  --disabled: #efeae4;
+  --disabled-foreground: #aba39b;
 
-  --muted: #f5f5f5; /* background.subtle */
-  --muted-foreground: #757575; /* text.secondary */
-  --accent: #e3fdfd; /* hover 배경 = background.surface */
-  --accent-foreground: #0e4a4f;
+  --muted: #f5f1ec; /* surface-variant */
+  --accent: #f5f1ec; /* hover */
+  --accent-foreground: #241e18;
+  --raised: #ffffff; /* 회색 면 위에 떠오른 선택 칩 */
 
-  /*
-   * 팔레트에서 청록이 아닌 유일한 색(rose.600). Success/Warning 토큰은 두지 않는다 — 근거는
-   * DESIGN.md ②. 흰 배경 대비 4.70:1로 FieldError(Small 14px)와 버튼 위 흰 글자를 모두 통과하는
-   * 첫 rose 단계다(rose.500은 3.67:1로 미달).
-   */
-  --destructive: #e11d48; /* Danger — rose.600 */
+  --destructive: #b84832; /* error. 채움·점 */
+  --destructive-foreground: #ffffff;
+  --destructive-text: #903e2e; /* on-error-container. 글자는 이 색을 쓴다 */
 
-  --border: #e0e0e0; /* border.default */
-  --input: #e0e0e0;
-  --ring: #a6e3e9; /* border.focus */
+  --border: #efeae4; /* outline. 구분선 */
+  --input: #877f76; /* outline-strong. 컨트롤 테두리 */
+  --ring: #c94c65; /* focus */
+  --switch-off: #877f76;
 
-  --shadow-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.06);
-  --shadow-elevation-2: 0 4px 8px rgba(0, 0, 0, 0.1);
-  --shadow-elevation-3: 0 8px 16px rgba(0, 0, 0, 0.14);
-  --shadow-elevation-4: 0 16px 32px rgba(0, 0, 0, 0.18);
+  --backdrop: rgba(19, 16, 12, 0.4);
 
-  /*
-   * 모달 딤. 다크가 더 짙은 이유는 elevation과 같다 — 흰 지면 위에서는 40%만
-   * 깔아도 뒤가 확실히 물러나지만, #121418 위에 같은 값을 얹으면 경계가
-   * 거의 드러나지 않는다.
-   */
-  --backdrop: rgba(0, 0, 0, 0.4);
+  --heat-1: #ffe3e1;
+  --heat-2: #ffb8b7;
+  --heat-3: #e56d7a;
+  --heat-4: #ae3858;
+  --heat-3-foreground: #241e18; /* 흰 글씨는 3.1:1로 모자란다 */
 
-  /*
-   * DESIGN.md는 버튼 8px / 카드 12px를 요구하는데 shadcn은 --radius 하나에서
-   * 스케일을 파생시킨다. 8px을 기준으로 잡으면
-   * rounded-lg = 8px(버튼), rounded-xl = 11.2px(카드 ≈ 12px)로 맞아떨어진다.
-   * 배지는 rounded-full이라 이 스케일과 무관하다.
-   */
+  --shadow-raised: 0 1px 2px rgba(36, 30, 24, 0.1), 0 0 0 1px rgba(36, 30, 24, 0.04);
+  --shadow-overlay: 0 8px 24px rgba(36, 30, 24, 0.12),
+    0 0 0 1px rgba(36, 30, 24, 0.05);
+
   --radius: 0.5rem;
 
-  --chart-1: #1e7a80;
-  --chart-2: #a6e3e9;
-  --chart-3: #0e4a4f;
-  --chart-4: #757575;
-  --chart-5: #e0e0e0;
+  --chart-1: #ae3858;
+  --chart-2: #ffb8b7;
+  --chart-3: #eae3db;
+  --chart-4: #564e45;
+  --chart-5: #736b63;
 
-  --sidebar: #ffffff;
-  --sidebar-foreground: #333333;
-  --sidebar-primary: #1e7a80;
+  --sidebar: #f8f5f1; /* surface-container */
+  --sidebar-foreground: #564e45;
+  --sidebar-primary: #ae3858;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e3fdfd;
-  --sidebar-accent-foreground: #0e4a4f;
-  --sidebar-border: #e0e0e0;
-  --sidebar-ring: #a6e3e9;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #241e18;
+  --sidebar-border: #efeae4;
+  --sidebar-ring: #c94c65;
 }
 
-/* Dark — DESIGN.md ② Dark Theme */
 .dark {
-  --background: #121418; /* darkScale.bg */
-  --foreground: #e0e0e0; /* text.primary */
-  --title: #e3fdfd; /* text.title */
+  --background: #13100c;
+  --foreground: #f4ede6;
+  --foreground-variant: #d4ccc4;
+  --title: #f4ede6;
+  --muted-foreground: #aba39b;
+  --placeholder: #877f76;
 
-  --card: #1e232b; /* darkScale.surface */
-  --card-foreground: #e0e0e0;
-  --popover: #1e232b;
-  --popover-foreground: #e0e0e0;
+  --card: #1a1511;
+  --card-foreground: #f4ede6;
+  --popover: #1e1914; /* dark-surface-overlay */
+  --popover-foreground: #f4ede6;
 
-  /* 다크에서 action.primary는 옅은 청록이라 그 위 텍스트는 반드시 어두운 색이다. */
-  --primary: #a6e3e9;
-  --primary-foreground: #121418; /* text.inverse */
-  --primary-hover: #71c9ce; /* action.primaryHover */
-  /*
-   * 라이트의 action.disabled(#E0E0E0)는 gray500(text.secondary, #757575)보다
-   * 밝아 배경·글자가 갈린다. 다크에서 그대로 #757575를 쓰면 disabled 배경과
-   * `--muted-foreground`(마찬가지로 #757575)가 같은 값이 되어 버튼 위 아이콘·
-   * 라벨이 배경에 파묻혀 안 보인다. darkScale.surface(#1E232B, --card/--muted와
-   * 동일)로 가라앉혀 라이트와 같은 관계(배경 ≠ 글자색)를 다크에서도 지킨다.
-   */
-  --disabled: #1e232b; /* action.disabled */
-  --secondary: #0e4a4f;
-  --secondary-foreground: #e3fdfd;
+  /* 다크의 primary는 밝은 로즈라 그 위 글자는 어두운 색이다. */
+  --primary: #ff9494;
+  --primary-foreground: #13100c;
+  --primary-hover: #ffb8b7;
+  --primary-pressed: #ffb8b7;
+  --secondary: #241e18;
+  --secondary-foreground: #f4ede6;
+  --secondary-hover: #3b342c;
+  --brand: #ff9494;
+  --tertiary: #241e18; /* 문서에 다크 값이 없다. 크림 대신 들어간 면을 쓴다 */
+  --disabled: #2a231c;
+  --disabled-foreground: #877f76;
 
-  /*
-   * DESIGN.md의 background.subtle 다크값은 teal.900(#0E4A4F)이지만 여기 쓰지 않는다.
-   * shadcn에서 muted는 비활성 배경·스켈레톤처럼 **뒤로 물러나야 하는** 자리인데
-   * 채도 높은 청록을 넣으면 역할이 반대가 된다. 라이트의 gray100이 중립으로
-   * 물러나는 것과도 비대칭이다. 같은 계열의 서피스 색을 써서 대칭을 맞춘다.
-   * teal.900은 --secondary로 이미 노출돼 있어 잃는 값도 없다.
-   */
-  --muted: #1e232b; /* darkScale.surface */
-  --muted-foreground: #757575;
-  --accent: #1e232b;
-  --accent-foreground: #e3fdfd;
+  --muted: #241e18;
+  --accent: #241e18;
+  --accent-foreground: #f4ede6;
+  --raised: #3b342c; /* dark-surface-raised */
 
-  /* --primary와 같은 이유로 한 단계 밝힌다. #121418 대비 9.75:1. */
-  --destructive: #fda4af; /* Danger — rose.300 */
+  /* 밝은 로즈인 primary와 헷갈리지 않게 채움은 어둡게 둔다. */
+  --destructive: #bc4c31;
+  --destructive-foreground: #ffffff;
+  --destructive-text: #feac9a;
 
-  --border: #757575;
-  --input: #757575;
-  --ring: #71c9ce; /* border.focus */
-
-  --shadow-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-elevation-2: 0 4px 8px rgba(0, 0, 0, 0.5);
-  --shadow-elevation-3: 0 8px 16px rgba(0, 0, 0, 0.55);
-  --shadow-elevation-4: 0 16px 32px rgba(0, 0, 0, 0.6);
+  --border: #2a231c;
+  --input: #877f76;
+  --ring: #ff9494;
+  --switch-off: #6f675f;
 
   --backdrop: rgba(0, 0, 0, 0.6);
 
-  --chart-1: #a6e3e9;
-  --chart-2: #71c9ce;
-  --chart-3: #e3fdfd;
-  --chart-4: #757575;
-  --chart-5: #0e4a4f;
+  --heat-1: #4a1627;
+  --heat-2: #8d2e4a;
+  --heat-3: #e56d7a;
+  --heat-4: #ff9494;
+  --heat-3-foreground: #13100c;
 
-  --sidebar: #1e232b;
-  --sidebar-foreground: #e0e0e0;
-  --sidebar-primary: #a6e3e9;
-  --sidebar-primary-foreground: #121418;
-  --sidebar-accent: #0e4a4f;
-  --sidebar-accent-foreground: #e3fdfd;
-  --sidebar-border: #757575;
-  --sidebar-ring: #71c9ce;
+  /* 다크에서는 그림자 대신 면을 밝히고, 떠 있는 창은 윤곽선으로 구분한다. */
+  --shadow-raised: 0 0 0 0 transparent;
+  --shadow-overlay: 0 0 0 1px #3b342c;
+
+  --chart-1: #ff9494;
+  --chart-2: #8d2e4a;
+  --chart-3: #3b342c;
+  --chart-4: #d4ccc4;
+  --chart-5: #aba39b;
+
+  --sidebar: #1a1511;
+  --sidebar-foreground: #d4ccc4;
+  --sidebar-primary: #ff9494;
+  --sidebar-primary-foreground: #13100c;
+  --sidebar-accent: #3b342c;
+  --sidebar-accent-foreground: #f4ede6;
+  --sidebar-border: #2a231c;
+  --sidebar-ring: #ff9494;
 }
 
 @layer base {
@@ -217,6 +229,10 @@
   }
   body {
     @apply bg-background text-foreground;
+    letter-spacing: -0.01em;
+    /* 한국어는 낱말 단위로 줄을 바꾼다. 띄어쓰기 없이 긴 글은 넘치지 않게 끊는다. */
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
   html {
     @apply font-sans;

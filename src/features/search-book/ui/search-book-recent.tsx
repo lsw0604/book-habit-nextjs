@@ -9,7 +9,7 @@ import { Button, EmptyState } from "@/shared/ui";
 /**
  * 검색어를 입력하기 전 목록 자리를 채운다.
  *
- * 최근 본 책이 없으면(첫 방문·전부 삭제) 원래의 안내만 남긴다. DESIGN.md ⑦의
+ * 최근 본 책이 없으면(첫 방문·전부 삭제) 원래의 안내만 남긴다. DESIGN.md의
  * "빈 화면은 조용히 비워 둔다"는 **보여줄 게 없을 때**의 규칙이고, 목록이 있으면
  * 그건 빈 화면이 아니다.
  */
@@ -29,7 +29,7 @@ export function SearchBookRecent() {
   return (
     <section className="flex min-w-0 flex-col gap-2 p-4">
       {/* 검색 결과가 아니라 곁들이는 정보라 Micro 스케일로 물러나 있는다. */}
-      <h2 className="text-xs leading-[1.4] font-medium text-muted-foreground">
+      <h2 className="text-[0.8125rem] leading-normal font-semibold text-title">
         최근 본 책
       </h2>
 
@@ -45,13 +45,13 @@ export function SearchBookRecent() {
           >
             <Link
               href={`/search/${book.isbn}`}
-              className="min-w-0 flex-1 rounded-lg transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+              className="min-w-0 flex-1 rounded-md transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               <BookCard book={book} />
             </Link>
 
             {/*
-             * 목록에서 빼는 것뿐이라 destructive를 쓰지 않는다(DESIGN.md ④ — 그건
+             * 목록에서 빼는 것뿐이라 destructive를 쓰지 않는다(DESIGN.md — 그건
              * 실제 삭제 액션 전용이다). hover에서만 드러내는 방식도 쓰지 않는다 —
              * 터치 기기에는 hover가 없어 영영 닿지 못한다.
              */}

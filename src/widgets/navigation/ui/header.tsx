@@ -1,12 +1,11 @@
 import { AccountMenu } from "./account-menu";
+import { Brand } from "./brand";
 
-/** 모바일·PC 공통 상단 헤더. */
+/** md 미만 전용 상단 헤더. 그 이상에서는 사이드바가 같은 것을 갖는다. */
 export function Header() {
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-background px-4 md:h-16 md:px-6">
-      <span className="text-lg font-bold tracking-[-0.01em] text-title">
-        Book Habit
-      </span>
+    <header className="flex h-14 shrink-0 items-center justify-between bg-background px-4 md:hidden">
+      <Brand />
       <AccountMenu />
     </header>
   );

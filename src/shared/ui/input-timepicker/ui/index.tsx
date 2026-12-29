@@ -72,7 +72,7 @@ function InputTimepicker({
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       {label && <Label htmlFor={hourId}>{label}</Label>}
-      <div className={cn(inputShellClassName, "justify-center font-mono")}>
+      <div className={cn(inputShellClassName, "justify-center tabular-nums")}>
         <ClockIcon className="mr-2 text-muted-foreground" size={16} />
         <div className="flex items-center">
           <TimeInput

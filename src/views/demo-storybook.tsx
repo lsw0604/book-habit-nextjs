@@ -55,12 +55,10 @@ export function Story({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs leading-[1.4] font-medium text-muted-foreground">
-        {name}
-      </p>
+      <p className="text-xs leading-[1.4] text-muted-foreground">{name}</p>
       {children}
       {value !== undefined && (
-        <p className="font-mono text-xs leading-[1.4] text-muted-foreground">
+        <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
           값: {value}
         </p>
       )}
@@ -109,7 +107,7 @@ function DocSection({
 }) {
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.01em] text-title md:text-2xl">
+      <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.02em] text-title md:text-2xl">
         {title}
       </h2>
       {children}
@@ -128,7 +126,7 @@ function PropsTable({ rows }: { rows: PropRow[] }) {
               <th
                 key={heading}
                 scope="col"
-                className="py-2 pr-4 text-xs leading-[1.4] font-medium text-muted-foreground"
+                className="py-2 pr-4 text-xs leading-[1.4] text-muted-foreground"
               >
                 {heading}
               </th>
@@ -140,11 +138,11 @@ function PropsTable({ rows }: { rows: PropRow[] }) {
             <tr key={row.name}>
               <th
                 scope="row"
-                className="py-3 pr-4 align-top font-mono font-medium text-title"
+                className="py-3 pr-4 align-top tabular-nums font-semibold text-title"
               >
                 {row.name}
               </th>
-              <td className="py-3 pr-4 align-top font-mono text-foreground">
+              <td className="py-3 pr-4 align-top tabular-nums text-foreground">
                 {row.type}
               </td>
               <td className="py-3 pr-4 align-top text-muted-foreground">
@@ -215,7 +213,7 @@ function ComponentList({
 
       {groups.map((group) => (
         <div key={group} className="flex flex-col gap-1">
-          <p className="px-3 text-xs leading-[1.4] font-medium text-muted-foreground">
+          <p className="px-3 text-xs leading-[1.4] text-muted-foreground">
             {group}
           </p>
           <ul className="flex flex-col">
@@ -231,10 +229,10 @@ function ComponentList({
                       aria-current={selected ? "page" : undefined}
                       onClick={() => onSelect(doc.id)}
                       className={cn(
-                        "flex min-h-11 w-full items-center rounded-lg px-3 text-left text-base transition-colors outline-none",
+                        "flex min-h-11 w-full items-center rounded-md px-3 text-left text-base transition-colors outline-none",
                         "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
                         selected
-                          ? "bg-accent font-medium text-title"
+                          ? "bg-accent font-semibold text-title"
                           : "text-foreground",
                       )}
                     >
@@ -256,10 +254,10 @@ function ComponentPage({ doc }: { doc: ComponentDoc }) {
   return (
     <article className="flex min-w-0 flex-1 flex-col gap-10">
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-xs leading-[1.4] font-medium text-muted-foreground">
+        <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
           {doc.path} / {doc.group}
         </p>
-        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.01em] text-title md:text-[2rem]">
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] text-title md:text-[2rem]">
           {doc.name}
         </h1>
         <p className="text-base leading-[1.6] text-foreground">{doc.summary}</p>
@@ -311,10 +309,10 @@ function RecipePageView({ page }: { page: RecipePage }) {
   return (
     <article className="flex min-w-0 flex-1 flex-col gap-10">
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-xs leading-[1.4] font-medium text-muted-foreground">
+        <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
           {page.group}
         </p>
-        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.01em] text-title md:text-[2rem]">
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] text-title md:text-[2rem]">
           {/* "Input으로 조합하기"처럼 읽히게 한다. 패턴 페이지는 이름이 곧 제목이다 */}
           {page.group === "조합 예시" ? `${page.name} 조합하기` : page.name}
         </h1>
@@ -327,10 +325,10 @@ function RecipePageView({ page }: { page: RecipePage }) {
         ({ title, uses, description, standalone, Example, code }) => (
           <section key={title} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.01em] text-title md:text-2xl">
+              <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.02em] text-title md:text-2xl">
                 {title}
               </h2>
-              <p className="font-mono text-xs leading-[1.4] font-medium text-muted-foreground">
+              <p className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
                 {standalone && "새로 만든 조합 · "}
                 {uses}
               </p>
@@ -342,7 +340,7 @@ function RecipePageView({ page }: { page: RecipePage }) {
               <Example />
             </div>
             {/* 코드는 길어도 줄바꿈하지 않고 블록 안에서 가로로 스크롤한다 */}
-            <pre className="overflow-x-auto rounded-lg bg-muted p-4 font-mono text-sm leading-normal text-foreground">
+            <pre className="overflow-x-auto rounded-md bg-muted p-4 tabular-nums text-sm leading-normal text-foreground">
               <code>{code}</code>
             </pre>
           </section>

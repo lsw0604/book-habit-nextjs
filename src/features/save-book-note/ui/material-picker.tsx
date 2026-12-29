@@ -53,7 +53,7 @@ export function MaterialPicker({
 
           return (
             <section key={kind} className="flex flex-col gap-1">
-              <h3 className="text-sm leading-normal font-medium text-title">
+              <h3 className="text-sm leading-normal font-semibold text-title">
                 {label} {items.length}개
               </h3>
               <ul className="divide-y divide-border">
@@ -69,7 +69,7 @@ export function MaterialPicker({
                         <span className="line-clamp-3 text-base leading-[1.6] wrap-break-word whitespace-pre-line text-foreground">
                           {content}
                         </span>
-                        <span className="font-mono text-xs leading-[1.4] font-medium text-muted-foreground">
+                        <span className="tabular-nums text-xs leading-[1.4] text-muted-foreground">
                           {source}
                         </span>
                       </span>
@@ -86,7 +86,7 @@ export function MaterialPicker({
         aria-live="polite"
         className={cn(
           "text-sm leading-normal",
-          remaining < 0 ? "text-destructive" : "text-muted-foreground",
+          remaining < 0 ? "text-destructive-text" : "text-muted-foreground",
         )}
       >
         {remaining < 0
@@ -95,7 +95,7 @@ export function MaterialPicker({
       </p>
 
       <DialogFooter>
-        <Button type="button" variant="outline" onClick={onCancel}>
+        <Button type="button" variant="secondary" onClick={onCancel}>
           취소
         </Button>
         <Button

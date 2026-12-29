@@ -62,7 +62,7 @@ const COVER_URL =
 /**
  * `MyBookCard`가 실무에서 마주치는 조합을 고른 더미 데이터.
  *
- * - `progress: 0`과 `progress: null`을 둘 다 넣은 이유는 DESIGN.md ④ Progress의
+ * - `progress: 0`과 `progress: null`을 둘 다 넣은 이유는 DESIGN.md Progress의
  *   "값이 없으면 0으로 그리지 말고 줄을 뺀다" 규정 — 총 페이지를 **아는데** 아직
  *   안 읽은 책(0%, 바가 뜸)과 총 페이지를 **모르는** 책(null, 바가 아예 없음)이
  *   화면에서 어떻게 갈리는지 나란히 보여준다.
@@ -187,7 +187,7 @@ const DELETE_PRESETS: DeletePreset[] = [
 /**
  * 함께 사라지는 것들을 문장으로 만든다. `null`이면 잃을 게 없다는 뜻이라
  * 호출부가 확인 창을 띄우지 않고 바로 실행한다 — 매번 뜨는 확인 창은
- * 곧 읽지 않고 누르는 버튼이 되기 때문이다(DESIGN.md ④ AlertDialog).
+ * 곧 읽지 않고 누르는 버튼이 되기 때문이다(DESIGN.md AlertDialog).
  *
  * `counts`만 보지 않는 이유는 별점·진행률도 되돌릴 수 없기 때문이다.
  * 400쪽까지 읽고 별 넷을 준 책이 독서 기록이 없다는 이유로 조용히 지워지면 안 된다.
@@ -228,7 +228,7 @@ function Section({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.01em] text-title md:text-2xl">
+        <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.02em] text-title md:text-2xl">
           {title}
         </h2>
         <p className="text-sm leading-normal text-muted-foreground">
@@ -278,14 +278,14 @@ export function MyBookButtonDemoView() {
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-4 py-10 md:px-6">
       <header className="flex flex-col gap-4">
-        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.01em] text-title md:text-[2rem]">
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] text-title md:text-[2rem]">
           MyBook UI
         </h1>
         <p className="text-base leading-[1.6] text-foreground">
-          서재 상태를 고르는 <code className="font-mono text-sm">MyBookButton</code>
+          서재 상태를 고르는 <code className="tabular-nums text-sm">MyBookButton</code>
           , 그 셋을 묶어 실제 뮤테이션까지 연결한{" "}
-          <code className="font-mono text-sm">AddMyBookActions</code>, 서재
-          그리드의 한 칸인 <code className="font-mono text-sm">MyBookCard</code>
+          <code className="tabular-nums text-sm">AddMyBookActions</code>, 서재
+          그리드의 한 칸인 <code className="tabular-nums text-sm">MyBookCard</code>
           를 확인합니다.
         </p>
         <div className="flex items-center gap-2">
@@ -379,7 +379,7 @@ export function MyBookButtonDemoView() {
                 className="flex items-center justify-between gap-4 py-3"
               >
                 <div className="flex min-w-0 flex-col gap-1">
-                  <span className="text-base leading-[1.6] font-medium text-foreground">
+                  <span className="text-base leading-[1.6] font-semibold text-foreground">
                     {preset.title}
                   </span>
                   <span className="text-sm leading-normal text-muted-foreground">

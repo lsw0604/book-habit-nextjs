@@ -13,7 +13,7 @@ export function AddMyBookActions({ isbn }: { isbn: string }) {
   const { mutate, isPending } = useAddMyBook();
 
   return (
-    <div className="grid w-full grid-cols-3 gap-2">
+    <div className="grid w-full grid-cols-3 rounded-md bg-muted p-[3px]">
       {MY_BOOK_STATUS_OPTIONS.map(({ status, icon, label }) => (
         <MyBookButton
           key={status}

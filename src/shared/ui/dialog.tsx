@@ -19,7 +19,7 @@ const DialogCloseLockContext = React.createContext<
 >(null);
 
 /**
- * 보기·입력용 창(DESIGN.md ④). 되돌릴 수 없는 액션의 확인은 `AlertDialog`를 쓴다.
+ * 보기·입력용 창(DESIGN.md). 되돌릴 수 없는 액션의 확인은 `AlertDialog`를 쓴다.
  *
  * 바깥(딤)을 누르면 닫힌다. 입력 중인 폼을 담을 때는 `disablePointerDismissal`을 켠다 —
  * 거기서는 딤 클릭이 '취소'가 아니라 '작성 중인 내용 폐기'가 되기 때문이다.

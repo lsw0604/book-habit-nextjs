@@ -153,7 +153,7 @@ function createRandom(seed: number): () => number {
   };
 }
 
-/** [min, max] 범위에서 4px 단위로 고른다(⑤ Base unit). */
+/** [min, max] 범위에서 4px 단위로 고른다. */
 function pickStep4(random: () => number, min: number, max: number): number {
   const steps = Math.floor((max - min) / 4);
   return min + Math.floor(random() * (steps + 1)) * 4;
