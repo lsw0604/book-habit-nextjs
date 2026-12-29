@@ -5,7 +5,7 @@
 
 | 파일 | 내용 |
 |---|---|
-| `dialog.tsx` | 보기·입력용 창(`Dialog` · `DialogContent` · `DialogHeader` …)과 `useDialogCloseLock` |
+| `dialog.tsx` | 보기·입력용 창(`Dialog` · `DialogContent` · `DialogHeader` · `DialogBody` · `DialogForm` …)과 `useDialogCloseLock` |
 | `alert-dialog.tsx` | 되돌릴 수 없는 동작의 확인 창(`AlertDialog` · `AlertDialogAction` · `AlertDialogCancel` …) |
 | `modal-shell.ts` | 두 창이 함께 쓰는 딤·본체·머리·바닥 클래스 |
 
@@ -14,6 +14,30 @@
 - 되돌릴 수 없고 잃을 내용이 있는 동작의 확인 → `AlertDialog`. 바깥을 눌러도 닫히지 않고 ESC로는 닫힌다.
 - 고르기·입력 → `Dialog`. 바깥을 누르면 닫힌다. **입력 폼을 담으면 `disablePointerDismissal`을 켠다.**
   거기서 딤 클릭은 '취소'가 아니라 '쓰던 내용 버리기'가 된다.
+
+## 창의 짜임
+
+```tsx
+<DialogContent>
+  <DialogHeader>…</DialogHeader>     {/* 늘 보인다 */}
+  <DialogForm onSubmit={…}>          {/* 입력 폼이 아니면 빼고 아래 둘을 바로 둔다 */}
+    <DialogBody>…입력칸…</DialogBody> {/* 이 칸만 스크롤된다 */}
+    {errors.root && <FieldError />}  {/* 늘 보인다 */}
+    <DialogFooter>…</DialogFooter>   {/* 늘 보인다 */}
+  </DialogForm>
+</DialogContent>
+```
+
+- 창 높이는 `max-h-[85dvh]`이고, 넘치면 `DialogBody`만 줄어 스크롤된다. 저장 버튼이 화면 밖으로 밀려나지 않는다.
+- 폼은 그냥 `<form>`이 아니라 `DialogForm`이다. 그냥 `<form>`은 창 높이에 맞춰 줄지 않아 본문이 스크롤되지
+  않고 창 전체가 스크롤된다(본체의 `overflow-y-auto`는 이때를 위한 대비다).
+- `DialogBody`의 `className`은 스크롤 칸이 아니라 안쪽 내용 상자에 붙는다(`flex flex-col gap-6` 등).
+- 가려진 내용이 있는 쪽(위·아래)에만 구분선을 긋는다(`data-overflow-top` · `data-overflow-bottom`).
+  스크롤과 `ResizeObserver`로 다시 잰다.
+- 창 밖에 놓인 폼(`CreateReadingGoalForm`은 데모 화면에 그냥 놓인다)에서는 스크롤·넓히기·구분선을 걸지 않는다.
+  창 안(`data-slot=dialog-content`)에서만 건다. 이유는 `modal-shell.ts`의 `modalBodyClassName` 주석.
+- 입력칸이 없는 보기용 창은 아직 없다. 스크롤 칸 안에 포커스 받을 것이 없으면 키보드로 스크롤할 수 없으니,
+  그런 창을 만들 때 `DialogBody`에 `tabIndex={0}`과 이름을 준다.
 
 ## 부품이 하는 일과 하지 않는 일
 

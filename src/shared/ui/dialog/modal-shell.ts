@@ -32,6 +32,32 @@ export const modalPopupClassName = [
 
 export const modalHeaderClassName = "flex flex-col gap-1";
 
+/**
+ * 창 높이(`max-h-[85dvh]`)를 넘으면 이 칸만 줄고 스크롤된다(`min-h-0`).
+ *
+ * 창 안에서는 좌우를 창의 안쪽 여백만큼 넓혀(`-mx-6 px-6`) 위아래 구분선이 창 끝까지
+ * 닿고, 안쪽 칸의 포커스 링(3px)이 스크롤 칸 가장자리에서 잘리지 않는다. 위아래
+ * 여백(`py-1`)도 같은 이유다.
+ *
+ * 모두 창 안에서만 건다. 창 밖에 놓인 폼(독서 목표 만들기)에서 넓히면 화면 여백(16px)
+ * 밖으로 삐져나가 가로 스크롤이 생기고, 넓히지 않고 스크롤 칸만 만들면 칸의 포커스
+ * 링이 좌우에서 잘린다.
+ *
+ * 구분선은 가려진 내용이 있는 쪽에만 그린다. 늘 그리면 짧은 창에도 쓸모없는 선이
+ * 생긴다. 색만 바꾸므로 선이 생겨도 내용이 1px 밀리지 않는다.
+ */
+export const modalBodyClassName = [
+  // Tailwind는 소스에 그대로 적힌 이름만 CSS로 만든다. 접두사를 코드로 붙이지 않는다.
+  "in-data-[slot=dialog-content]:-mx-6 in-data-[slot=dialog-content]:min-h-0",
+  "in-data-[slot=dialog-content]:overflow-y-auto in-data-[slot=dialog-content]:overscroll-contain",
+  "in-data-[slot=dialog-content]:px-6 in-data-[slot=dialog-content]:py-1",
+  "in-data-[slot=dialog-content]:border-y in-data-[slot=dialog-content]:border-transparent",
+  "data-[overflow-top]:border-t-border data-[overflow-bottom]:border-b-border",
+].join(" ");
+
+/** 머리 아래에서 본문과 바닥을 담는 폼. 창 높이에 맞춰 줄어야(`min-h-0`) 본문이 스크롤된다. */
+export const modalFormClassName = "flex min-h-0 flex-col gap-4";
+
 export const modalTitleClassName =
   "text-xl leading-[1.4] font-semibold text-title";
 

@@ -8,7 +8,9 @@ import { isAPIError } from "@/shared/api";
 import { formatMinutes } from "@/shared/lib";
 import {
   Button,
+  DialogBody,
   DialogFooter,
+  DialogForm,
   FieldError,
   FieldGroup,
   FieldLegend,
@@ -119,153 +121,155 @@ export function SaveReadingLogForm({
    * `undefined`를 "값 없음"으로 보고 기본값을 되살려, 지우거나 고쳐 쓸 수 없게 된다.
    */
   return (
-    <form onSubmit={(event) => handleSubmit(save)(event)} noValidate>
-      <FieldGroup>
-        <Controller
-          name="date"
-          control={control}
-          render={({ field }) => (
-            <InputDatepicker
-              ref={field.ref}
-              id="reading-log-date"
-              label="날짜"
-              value={field.value ?? undefined}
-              onChange={(value) => field.onChange(value ?? null)}
-              toDate={new Date()}
-              onComplete={() => setFocus("startTime")}
-              error={errors.date?.message}
-            />
-          )}
-        />
+    <DialogForm onSubmit={(event) => handleSubmit(save)(event)} noValidate>
+      <DialogBody>
+        <FieldGroup>
+          <Controller
+            name="date"
+            control={control}
+            render={({ field }) => (
+              <InputDatepicker
+                ref={field.ref}
+                id="reading-log-date"
+                label="날짜"
+                value={field.value ?? undefined}
+                onChange={(value) => field.onChange(value ?? null)}
+                toDate={new Date()}
+                onComplete={() => setFocus("startTime")}
+                error={errors.date?.message}
+              />
+            )}
+          />
 
-        <PairedFields
-          id="reading-log-time"
-          legend="읽은 시간"
-          description="자정을 넘기면 다음 날로 계산해요"
-        >
-          <div className="grid grid-cols-2 gap-4">
-            <Controller
-              name="startTime"
-              control={control}
-              render={({ field }) => (
-                <InputTimepicker
-                  ref={field.ref}
-                  id="reading-log-start-time"
-                  label="시작 시각"
-                  value={field.value}
-                  onChange={field.onChange}
-                  onComplete={() => setFocus("endTime")}
-                  error={errors.startTime?.message}
-                />
-              )}
-            />
-            <Controller
-              name="endTime"
-              control={control}
-              render={({ field }) => (
-                <InputTimepicker
-                  ref={field.ref}
-                  id="reading-log-end-time"
-                  label="종료 시각"
-                  value={field.value}
-                  onChange={field.onChange}
-                  // 이어 읽던 쪽이 미리 들어 있어, 선택해 두면 그대로 넘기거나 바로 덮어쓸 수 있다.
-                  onComplete={() =>
-                    setFocus("startPage", { shouldSelect: true })
-                  }
-                  error={errors.endTime?.message}
-                />
-              )}
-            />
-          </div>
-          <ReadingPeriodPreview control={control} />
-        </PairedFields>
-
-        <PairedFields
-          id="reading-log-pages"
-          legend="읽은 쪽"
-          // 수정할 때 시작 쪽은 그 기록에 적었던 값이라 설명할 것이 없다.
-          description={log ? null : describeStartPage(myBook)}
-        >
-          <div className="grid grid-cols-2 gap-4">
-            <Controller
-              name="startPage"
-              control={control}
-              render={({ field }) => (
-                <FormInput
-                  id="reading-log-start-page"
-                  label="시작 쪽"
-                  inputMode="numeric"
-                  rightSlot={
-                    <span className="text-sm" aria-hidden="true">
-                      쪽
-                    </span>
-                  }
-                  inputClassName="text-right tabular-nums"
-                  error={errors.startPage?.message}
-                  {...field}
-                />
-              )}
-            />
-            <Controller
-              name="endPage"
-              control={control}
-              render={({ field }) => (
-                <FormInput
-                  id="reading-log-end-page"
-                  label="종료 쪽"
-                  inputMode="numeric"
-                  rightSlot={
-                    <span className="text-sm" aria-hidden="true">
-                      쪽
-                    </span>
-                  }
-                  inputClassName="text-right tabular-nums"
-                  error={errors.endPage?.message}
-                  {...field}
-                />
-              )}
-            />
-          </div>
-          <ReadingPagesPreview control={control} totalPage={myBook.totalPage} />
-        </PairedFields>
-
-        <Controller
-          name="memo"
-          control={control}
-          render={({ field }) => (
-            <FormTextarea
-              id="reading-log-memo"
-              label="메모"
-              optional
-              limit={MEMO_MAX_LENGTH}
-              error={errors.memo?.message}
-              {...field}
-            />
-          )}
-        />
-
-        {errors.root && (
-          <FieldError className="whitespace-pre-line">
-            {errors.root.message}
-          </FieldError>
-        )}
-
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onCancel}
-            disabled={isSaving}
+          <PairedFields
+            id="reading-log-time"
+            legend="읽은 시간"
+            description="자정을 넘기면 다음 날로 계산해요"
           >
-            취소
-          </Button>
-          <Button type="submit" disabled={isSaving}>
-            {isSaving ? "저장 중…" : "저장"}
-          </Button>
-        </DialogFooter>
-      </FieldGroup>
-    </form>
+            <div className="grid grid-cols-2 gap-4">
+              <Controller
+                name="startTime"
+                control={control}
+                render={({ field }) => (
+                  <InputTimepicker
+                    ref={field.ref}
+                    id="reading-log-start-time"
+                    label="시작 시각"
+                    value={field.value}
+                    onChange={field.onChange}
+                    onComplete={() => setFocus("endTime")}
+                    error={errors.startTime?.message}
+                  />
+                )}
+              />
+              <Controller
+                name="endTime"
+                control={control}
+                render={({ field }) => (
+                  <InputTimepicker
+                    ref={field.ref}
+                    id="reading-log-end-time"
+                    label="종료 시각"
+                    value={field.value}
+                    onChange={field.onChange}
+                    // 이어 읽던 쪽이 미리 들어 있어, 선택해 두면 그대로 넘기거나 바로 덮어쓸 수 있다.
+                    onComplete={() =>
+                      setFocus("startPage", { shouldSelect: true })
+                    }
+                    error={errors.endTime?.message}
+                  />
+                )}
+              />
+            </div>
+            <ReadingPeriodPreview control={control} />
+          </PairedFields>
+
+          <PairedFields
+            id="reading-log-pages"
+            legend="읽은 쪽"
+            // 수정할 때 시작 쪽은 그 기록에 적었던 값이라 설명할 것이 없다.
+            description={log ? null : describeStartPage(myBook)}
+          >
+            <div className="grid grid-cols-2 gap-4">
+              <Controller
+                name="startPage"
+                control={control}
+                render={({ field }) => (
+                  <FormInput
+                    id="reading-log-start-page"
+                    label="시작 쪽"
+                    inputMode="numeric"
+                    rightSlot={
+                      <span className="text-sm" aria-hidden="true">
+                        쪽
+                      </span>
+                    }
+                    inputClassName="text-right tabular-nums"
+                    error={errors.startPage?.message}
+                    {...field}
+                  />
+                )}
+              />
+              <Controller
+                name="endPage"
+                control={control}
+                render={({ field }) => (
+                  <FormInput
+                    id="reading-log-end-page"
+                    label="종료 쪽"
+                    inputMode="numeric"
+                    rightSlot={
+                      <span className="text-sm" aria-hidden="true">
+                        쪽
+                      </span>
+                    }
+                    inputClassName="text-right tabular-nums"
+                    error={errors.endPage?.message}
+                    {...field}
+                  />
+                )}
+              />
+            </div>
+            <ReadingPagesPreview control={control} totalPage={myBook.totalPage} />
+          </PairedFields>
+
+          <Controller
+            name="memo"
+            control={control}
+            render={({ field }) => (
+              <FormTextarea
+                id="reading-log-memo"
+                label="메모"
+                optional
+                limit={MEMO_MAX_LENGTH}
+                error={errors.memo?.message}
+                {...field}
+              />
+            )}
+          />
+        </FieldGroup>
+      </DialogBody>
+
+      {errors.root && (
+        <FieldError className="whitespace-pre-line">
+          {errors.root.message}
+        </FieldError>
+      )}
+
+      <DialogFooter>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onCancel}
+          disabled={isSaving}
+        >
+          취소
+        </Button>
+        <Button type="submit" disabled={isSaving}>
+          {isSaving ? "저장 중…" : "저장"}
+        </Button>
+      </DialogFooter>
+    </DialogForm>
   );
 }
 

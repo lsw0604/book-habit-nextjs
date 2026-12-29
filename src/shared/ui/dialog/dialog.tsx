@@ -6,8 +6,10 @@ import * as React from "react";
 import { cn } from "@/shared/lib/utils";
 
 import {
+  modalBodyClassName,
   modalDescriptionClassName,
   modalFooterClassName,
+  modalFormClassName,
   modalHeaderClassName,
   modalOverlayClassName,
   modalPopupClassName,
@@ -106,6 +108,78 @@ function DialogDescription({
   );
 }
 
+/**
+ * 창에서 스크롤되는 가운데 칸. 머리와 바닥은 늘 보이고 이 칸만 스크롤된다.
+ * `className`은 스크롤 칸이 아니라 그 안의 내용 상자에 붙는다.
+ */
+function DialogBody({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  const viewportRef = React.useRef<HTMLDivElement>(null);
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  const [overflow, setOverflow] = React.useState({ top: false, bottom: false });
+
+  React.useEffect(() => {
+    const viewport = viewportRef.current;
+    const content = contentRef.current;
+    if (!viewport || !content) return;
+
+    const update = () => {
+      const top = viewport.scrollTop > 0;
+      // 소수점 픽셀 때문에 끝까지 내려도 1px 못 미칠 수 있다.
+      const bottom =
+        viewport.scrollTop + viewport.clientHeight < viewport.scrollHeight - 1;
+      setOverflow((prev) =>
+        prev.top === top && prev.bottom === bottom ? prev : { top, bottom },
+      );
+    };
+
+    update();
+    viewport.addEventListener("scroll", update, { passive: true });
+    // 창 높이가 바뀌거나(키보드, 회전) 내용이 늘어날 때(오류 문구, 펼친 칸)도 다시 잰다.
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    observer?.observe(viewport);
+    observer?.observe(content);
+
+    return () => {
+      viewport.removeEventListener("scroll", update);
+      observer?.disconnect();
+    };
+  }, []);
+
+  return (
+    <div
+      ref={viewportRef}
+      data-slot="dialog-body"
+      data-overflow-top={overflow.top ? "" : undefined}
+      data-overflow-bottom={overflow.bottom ? "" : undefined}
+      className={modalBodyClassName}
+      {...props}
+    >
+      <div ref={contentRef} className={className}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * 창 안의 입력 폼. 바닥(`DialogFooter`)을 `DialogBody` 밖, 이 폼 안에 둔다.
+ * 보통 `<form>`은 창 높이에 맞춰 줄지 않아 `DialogBody`가 스크롤되지 않는다.
+ */
+function DialogForm({ className, ...props }: React.ComponentProps<"form">) {
+  return (
+    <form
+      data-slot="dialog-form"
+      className={cn(modalFormClassName, className)}
+      {...props}
+    />
+  );
+}
+
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -122,10 +196,12 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogForm,
   DialogHeader,
   DialogTitle,
   useDialogCloseLock,

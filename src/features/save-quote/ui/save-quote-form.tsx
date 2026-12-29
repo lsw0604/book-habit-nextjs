@@ -7,7 +7,9 @@ import type { Quote } from "@/entities/quote";
 import { isAPIError } from "@/shared/api";
 import {
   Button,
+  DialogBody,
   DialogFooter,
+  DialogForm,
   FieldError,
   FieldGroup,
   FormInput,
@@ -80,63 +82,65 @@ export function SaveQuoteForm({
   };
 
   return (
-    <form onSubmit={(event) => handleSubmit(save)(event)} noValidate>
-      <FieldGroup>
-        <Controller
-          name="content"
-          control={control}
-          render={({ field }) => (
-            <FormTextarea
-              id="quote-content"
-              label="문장"
-              limit={QUOTE_MAX_LENGTH}
-              error={errors.content?.message}
-              variant="quote"
-              {...field}
-            />
-          )}
-        />
+    <DialogForm onSubmit={(event) => handleSubmit(save)(event)} noValidate>
+      <DialogBody>
+        <FieldGroup>
+          <Controller
+            name="content"
+            control={control}
+            render={({ field }) => (
+              <FormTextarea
+                id="quote-content"
+                label="문장"
+                limit={QUOTE_MAX_LENGTH}
+                error={errors.content?.message}
+                variant="quote"
+                {...field}
+              />
+            )}
+          />
 
-        <Controller
-          name="page"
-          control={control}
-          render={({ field }) => (
-            <FormInput
-              id="quote-page"
-              label="쪽 번호"
-              inputMode="numeric"
-              rightSlot={
-                <span className="text-sm" aria-hidden="true">
-                  쪽
-                </span>
-              }
-              inputClassName="text-right tabular-nums"
-              error={errors.page?.message}
-              {...field}
-            />
-          )}
-        />
+          <Controller
+            name="page"
+            control={control}
+            render={({ field }) => (
+              <FormInput
+                id="quote-page"
+                label="쪽 번호"
+                inputMode="numeric"
+                rightSlot={
+                  <span className="text-sm" aria-hidden="true">
+                    쪽
+                  </span>
+                }
+                inputClassName="text-right tabular-nums"
+                error={errors.page?.message}
+                {...field}
+              />
+            )}
+          />
+        </FieldGroup>
+      </DialogBody>
 
-        {errors.root && (
-          <FieldError className="whitespace-pre-line">
-            {errors.root.message}
-          </FieldError>
-        )}
+      {errors.root && (
+        <FieldError className="whitespace-pre-line">
+          {errors.root.message}
+        </FieldError>
+      )}
 
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onCancel}
-            disabled={isSaving}
-          >
-            취소
-          </Button>
-          <Button type="submit" disabled={isSaving}>
-            {isSaving ? "저장 중…" : "저장"}
-          </Button>
-        </DialogFooter>
-      </FieldGroup>
-    </form>
+      <DialogFooter>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onCancel}
+          disabled={isSaving}
+        >
+          취소
+        </Button>
+        <Button type="submit" disabled={isSaving}>
+          {isSaving ? "저장 중…" : "저장"}
+        </Button>
+      </DialogFooter>
+    </DialogForm>
   );
 }
