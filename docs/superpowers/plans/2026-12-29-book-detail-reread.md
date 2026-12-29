@@ -186,7 +186,7 @@ const isPending =
 - Consumes: 작업 1·2, `SaveReadingLogForm`, `SaveQuoteForm`, `DeleteReadingLogDialog`, `DeleteQuoteDialog`, `useToday`(`@/shared/hooks`)
 - Produces: `MyBookPages({ myBook }: { myBook: Pick<MyBookDetail, "id" | "currentPage" | "totalPage"> })`
 
-- [ ] **Step 1: 실패하는 테스트를 쓴다**
+- [x] **Step 1: 실패하는 테스트를 쓴다**
 
 오늘을 `2026-03-15`로 고정한다(`src/views/home-view.test.tsx`의 `beforeEach`·`afterEach`를 옮긴다). 고정하지 않으면 2027년부터 버튼 이름에 연도가 붙어 테스트가 깨진다.
 
@@ -210,19 +210,19 @@ const openMenu = async (name: string) => {
 | 기록이 없고 인용구를 못 불러왔으면 비었다고 하지 않는다 | "아직 남긴 기록이 없어요"가 없고 `alert`는 "인용구를 불러오지 못했어요."로 끝남 |
 | 둘 다 실패하면 다시 시도할 수 있다 | "기록과 인용구를 불러오지 못했어요"와 "다시 시도" |
 
-- [ ] **Step 2: 실패를 확인한다** — `npx vitest run src/widgets/my-book-pages/ui`. Expected: FAIL, 모듈을 찾을 수 없음
-- [ ] **Step 3: `book-page-item.tsx`를 구현한다** — `BookPageItem({ entry, today, onEdit, onDelete })`
+- [x] **Step 2: 실패를 확인한다** — `npx vitest run src/widgets/my-book-pages/ui`. Expected: FAIL, 모듈을 찾을 수 없음
+- [x] **Step 3: `book-page-item.tsx`를 구현한다** — `BookPageItem({ entry, today, onEdit, onDelete })`
   - 줄은 `<li>`, 목록은 `<ol>`이다. 열은 `grid-cols-[3rem_minmax(0,1fr)_auto] gap-x-3 sm:grid-cols-[3.25rem_minmax(0,1fr)_auto] sm:gap-x-4`이고 쪽 번호는 오른쪽 정렬과 `tabular-nums`다. `1234쪽`이 들어가는 폭이다
   - 인용구는 `<blockquote>`다
   - `⋯`는 `Button variant="ghost" size="icon"`(`EllipsisIcon`)이고 늘 보인다. 메뉴는 `Popover`에 "수정"과 "삭제" 버튼을 담는다. 열림 상태를 직접 갖고, 항목을 누르면 먼저 닫고 콜백을 부른다. `PopoverContent`에는 같은 이름의 `aria-label`을 준다. 삭제 글자는 `text-destructive-text`다
-- [ ] **Step 4: `my-book-pages.tsx`를 구현한다**
+- [x] **Step 4: `my-book-pages.tsx`를 구현한다**
   - React key는 `` `${kind}-${id}` ``다
   - 제목 옆 버튼은 `variant="ghost" size="sm"`이고 보이는 글자는 "기록"·"인용구", `aria-label`은 "기록 추가"·"인용구 추가"다
   - 비었을 때는 `EmptyState compact` 안에 기본 `Button` "기록 추가"를 두고, 제목 옆에는 "인용구"만 남긴다. 비었다고 보는 조건은 `entries.length === 0 && failedPart === null`이다
   - 창을 닫을 때 고른 글은 비우지 않는다. 사라지는 동안 폼이 바뀌어 보인다. 폼의 `key`는 고른 글이 바뀌면 달라져야 한다
   - 재시도 중에는 "다시 시도"를 막고 "불러오는 중…"으로 바꾼다
-- [ ] **Step 5: 통과를 확인한다** — 같은 명령. Expected: 9 passed
-- [ ] **Step 6: 커밋** — `(widgets/my-book-pages): ✨ 기록과 인용구를 쪽 순서로 읽는 목록 추가`
+- [x] **Step 5: 통과를 확인한다** — 같은 명령. Expected: 9 passed
+- [x] **Step 6: 커밋** — `(widgets/my-book-pages): ✨ 기록과 인용구를 쪽 순서로 읽는 목록 추가`
 
 ---
 
