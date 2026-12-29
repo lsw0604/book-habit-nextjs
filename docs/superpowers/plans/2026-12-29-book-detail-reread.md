@@ -266,10 +266,10 @@ const openMenu = async (name: string) => {
 - Delete: `src/entities/reading-log/hooks/useFetchReadingLogPages.ts` · 그 테스트, `src/entities/reading-log/lib/select-reading-log-pages.ts`
 - Modify: `entities/reading-log`의 `hooks/index.ts` · `lib/index.ts` · `model/reading-log.model.ts`(`ReadingLogPages`) · `api/reading-log.dto.ts`(`ReadingLogPagesParamsDTO`) · `api/query-key.ts`(`infiniteList`), 그리고 `infiniteList`를 갱신하던 `features/save-reading-log/lib/invalidate-reading-log-caches.ts` · `features/delete-reading-log/hooks/useDeleteReadingLog.ts` · `features/delete-my-book/hooks/useDeleteMyBook.ts`와 두 테스트(`save-reading-log.test.tsx`, `useDeleteReadingLog.test.tsx`)
 
-- [ ] **Step 1: 새 목록의 키를 테스트로 지킨다** — 두 테스트의 `infiniteList({ myBookId: 7 }).queryKey`를 `list({ myBookId: 7 })._ctx.all.queryKey`로 바꾼다. 실행하면 지우기 전에도 통과해야 한다(`list._def`를 갱신하면 그 아래 `all`도 갱신된다): `npx vitest run src/features/save-reading-log src/features/delete-reading-log`
-- [ ] **Step 2: 지운다** — `grep -rn "infiniteList\|ReadingLogPages\|selectReadingLogPages" src`의 결과가 없어야 한다
-- [ ] **Step 3: 확인한다** — `npm run check`를 통과한 다음 `npm run build`. 둘을 동시에 돌리지 않는다
-- [ ] **Step 4: 커밋** — `(entities/reading-log): 🔥 쓰지 않는 이어 불러오기 조회 제거`
+- [x] **Step 1: 새 목록의 키를 테스트로 지킨다** — 두 테스트의 `infiniteList({ myBookId: 7 }).queryKey`를 `list({ myBookId: 7 })._ctx.all.queryKey`로 바꾼다. 실행하면 지우기 전에도 통과해야 한다(`list._def`를 갱신하면 그 아래 `all`도 갱신된다): `npx vitest run src/features/save-reading-log src/features/delete-reading-log`
+- [x] **Step 2: 지운다** — `grep -rn "infiniteList\|ReadingLogPages\|selectReadingLogPages" src`의 결과가 없어야 한다
+- [x] **Step 3: 확인한다** — `npm run check`를 통과한 다음 `npm run build`. 둘을 동시에 돌리지 않는다
+- [x] **Step 4: 커밋** — `(entities/reading-log): 🔥 쓰지 않는 이어 불러오기 조회 제거`
 
 ---
 

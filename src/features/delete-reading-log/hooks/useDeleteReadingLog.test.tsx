@@ -11,7 +11,7 @@ import { useDeleteReadingLog } from "./useDeleteReadingLog";
 
 const AFFECTED_KEYS = [
   readingLogQueryKeys.list({ myBookId: 7 }).queryKey,
-  readingLogQueryKeys.infiniteList({ myBookId: 7 }).queryKey,
+  readingLogQueryKeys.list({ myBookId: 7 })._ctx.all.queryKey,
   myBookQueryKeys.detail(7).queryKey,
   myBookQueryKeys.byIsbn("9788996991342").queryKey,
   myBookQueryKeys.list({}).queryKey,

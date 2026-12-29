@@ -40,9 +40,6 @@ export const useDeleteMyBook = () => {
       queryClient.invalidateQueries({
         queryKey: readingLogQueryKeys.list._def,
       });
-      queryClient.invalidateQueries({
-        queryKey: readingLogQueryKeys.infiniteList._def,
-      });
 
       // 이 책 하나만 보는 조회는 다시 불러와도 없는 책이라 지운다.
       const goneKeys = [
