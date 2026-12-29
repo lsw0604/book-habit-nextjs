@@ -22,6 +22,12 @@ export type CreateReadingGoalFormValues = z.output<
   typeof createReadingGoalSchema
 >;
 
+/** 기간을 고정해 만들 때의 월. */
+export interface ReadingGoalMonth {
+  year: number;
+  month: number;
+}
+
 export const getDefaultCreateReadingGoal = (
   today = new Date(),
 ): CreateReadingGoalFormInput => ({

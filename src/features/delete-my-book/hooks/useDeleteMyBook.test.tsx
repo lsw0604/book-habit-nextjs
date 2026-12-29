@@ -3,6 +3,7 @@ import { act } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { myBookQueryKeys } from "@/entities/my-book";
+import { readingLogQueryKeys } from "@/entities/reading-log";
 import { APIError, apiClient } from "@/shared/api";
 import { renderHookWithClient } from "@test/render-hook-with-client";
 
@@ -21,12 +22,15 @@ const MY_BOOK = { id: 7, book: { isbn: "9788996991342" } };
 const OTHER_BOOK = { id: 8, book: { isbn: "9788937460449" } };
 
 const LIST_KEY = myBookQueryKeys.list({}).queryKey;
+/** 홈처럼 여러 책의 기록을 모아 보는 조회. */
+const LOGS_KEY = readingLogQueryKeys.list({})._ctx.streak.queryKey;
 const DETAIL_KEY = myBookQueryKeys.detail(7).queryKey;
 const BY_ISBN_KEY = myBookQueryKeys.byIsbn("9788996991342").queryKey;
 const OTHER_BY_ISBN_KEY = myBookQueryKeys.byIsbn("9788937460449").queryKey;
 
 const seed = (client: QueryClient) => {
   client.setQueryData(LIST_KEY, {});
+  client.setQueryData(LOGS_KEY, []);
   client.setQueryData(DETAIL_KEY, MY_BOOK);
   client.setQueryData(BY_ISBN_KEY, MY_BOOK);
   client.setQueryData(OTHER_BY_ISBN_KEY, OTHER_BOOK);
@@ -49,6 +53,7 @@ it("성공하면 그 책만 서재에 없는 것으로 바꾸고 목록을 무�
   expect(client.getQueryData(OTHER_BY_ISBN_KEY)).toEqual(OTHER_BOOK);
   expect(client.getQueryState(DETAIL_KEY)).toBeUndefined();
   expect(client.getQueryState(LIST_KEY)?.isInvalidated).toBe(true);
+  expect(client.getQueryState(LOGS_KEY)?.isInvalidated).toBe(true);
   expect(replace).not.toHaveBeenCalled();
 });
 
