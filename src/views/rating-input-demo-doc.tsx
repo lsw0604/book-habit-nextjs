@@ -85,6 +85,12 @@ export const RATING_INPUT_DOC: ComponentDoc = {
       defaultValue: "false",
       description: "저장하는 동안 막습니다.",
     },
+    {
+      name: "ref",
+      type: "Ref<RatingInputHandle>",
+      defaultValue: "—",
+      description: "focus()로 고른 별에 포커스를 줍니다.",
+    },
   ],
   screens: ["서재 상세 (다 읽은 책)"],
 };

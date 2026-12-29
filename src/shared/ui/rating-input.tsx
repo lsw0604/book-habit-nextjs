@@ -1,7 +1,13 @@
 "use client";
 
 import { StarIcon } from "lucide-react";
-import { useRef, useState, type KeyboardEvent } from "react";
+import {
+  useImperativeHandle,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type Ref,
+} from "react";
 
 import { cn } from "@/shared/lib";
 
@@ -19,6 +25,11 @@ const RATING_LABELS: Record<number, string> = {
 const STARS = [1, 2, 3, 4, 5];
 const MAX = STARS.length;
 
+/** `focus()`는 Tab이 멈추는 별, 즉 고른 별로 간다. 아직 매기지 않았으면 첫 별이다. */
+export interface RatingInputHandle {
+  focus: () => void;
+}
+
 interface RatingInputProps {
   "aria-label": string;
   /** 0~5. 0은 "아직 매기지 않음"이다. */
@@ -30,6 +41,7 @@ interface RatingInputProps {
   /** 저장하는 동안 막는다. 포커스를 잃지 않게 `disabled` 속성은 쓰지 않는다. */
   disabled?: boolean;
   className?: string;
+  ref?: Ref<RatingInputHandle>;
 }
 
 /**
@@ -45,6 +57,7 @@ export function RatingInput({
   onChange,
   disabled = false,
   className,
+  ref,
 }: RatingInputProps) {
   const groupRef = useRef<HTMLDivElement>(null);
   /** 마우스를 올렸거나 화살표로 옮겨 간 별. 정하거나 벗어나면 비운다. */
@@ -56,6 +69,8 @@ export function RatingInput({
     groupRef.current
       ?.querySelectorAll<HTMLButtonElement>("[role=radio]")
       [star - 1]?.focus();
+
+  useImperativeHandle(ref, () => ({ focus: () => focusStar(value || 1) }));
 
   const select = (next: number) => {
     // 저장에 실패해 되돌아왔을 때 미리 보기가 남아 있으면 저장된 것처럼 보인다.

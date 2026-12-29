@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { createRef } from "react";
 import { expect, it, vi } from "vitest";
 
-import { RatingInput } from "./rating-input";
+import { RatingInput, type RatingInputHandle } from "./rating-input";
 
 const star = (count: number) =>
   screen.getByRole("radio", { name: new RegExp(`^별 ${count}개`) });
@@ -125,4 +126,21 @@ it("막힌 동안에는 고르거나 지울 수 없지만 포커스는 잃지 �
 
   expect(onChange).not.toHaveBeenCalled();
   expect(document.activeElement).toBe(star(2));
+});
+
+it("바깥에서 포커스를 주면 고른 별로, 매기기 전이면 첫 별로 간다", () => {
+  const ref = createRef<RatingInputHandle>();
+  const props = {
+    ref,
+    "aria-label": "내 별점",
+    prompt: "어땠나요?",
+    onChange: () => {},
+  };
+  const { rerender } = render(<RatingInput {...props} value={0} />);
+  act(() => ref.current?.focus());
+  expect(document.activeElement).toBe(star(1));
+
+  rerender(<RatingInput {...props} value={4} />);
+  act(() => ref.current?.focus());
+  expect(document.activeElement).toBe(star(4));
 });
