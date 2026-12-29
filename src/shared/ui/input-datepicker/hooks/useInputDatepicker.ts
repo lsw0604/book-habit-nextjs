@@ -19,7 +19,7 @@ interface UseInputDatepickerProps {
   onChange: (date: Date | undefined) => void;
   bounds: DateBounds;
   externalError?: boolean;
-  /** 덜 찬 칸을 채워 올바른 날짜가 됐을 때 부른다 */
+  /** 덜 찬 칸의 마지막 자리를 쳐서 올바른 날짜가 됐을 때 부른다 */
   onComplete?: () => void;
 }
 
@@ -28,8 +28,12 @@ interface UseInputDatepickerReturn {
   error: string | null;
   hasError: boolean;
   handleInputChange: (e: ChangeEvent<HTMLInputElement>) => void;
-  /** 입력칸이 포커스를 잃었을 때. 쓰다 만 날짜를 에러로 알린다 */
-  handleInputBlur: () => void;
+  /**
+   * 입력칸이 포커스를 잃었을 때. 쓰다 만 날짜를 에러로 알린다.
+   * 자릿수는 state가 아니라 입력칸의 실제 값으로 센다. `onComplete`에서 바로 포커스를 옮기면
+   * 다시 그려지기 전에 blur가 일어나, state에는 아직 덜 찬 값이 남아 있다.
+   */
+  handleInputBlur: (inputValue: string) => void;
   handleCalendarSelect: OnSelectHandler<Date | undefined>;
   handleClearDate: () => void;
 }
@@ -116,19 +120,22 @@ export const useInputDatepicker = ({
       if (!value || newDate.getTime() !== value.getTime()) {
         notifyChange(newDate);
       }
-      // 이미 꽉 찬 칸을 고칠 때는 알리지 않는다. 고치던 사람이 칸 밖으로 튕겨 나간다
-      if (!wasFull) onComplete?.();
+      /*
+       * 덜 찬 칸의 끝에서 마지막 자리를 쳤을 때만 알린다. 꽉 찬 칸을 덮어쓰거나 가운데 한 자리를
+       * 지우고 다시 친 것은 고치는 중이라, 넘기면 이어서 치는 숫자가 다음 칸을 덮어쓴다.
+       */
+      if (!wasFull && caret === formatted.length) onComplete?.();
     } else if (value) {
       // 날짜가 완성되지 않은 동안에는 값을 비워 둔다
       notifyChange(undefined);
     }
   };
 
-  const handleInputBlur = () => {
+  const handleInputBlur = (inputValue: string) => {
     // 이미 다른 에러가 떠 있으면 그 메시지가 더 구체적이다
     if (internalError) return;
 
-    const digitCount = countDigits(dateStr);
+    const digitCount = countDigits(inputValue);
     if (
       digitCount > 0 &&
       digitCount < INPUT_DATEPICKER_CONSTRAINTS.MAX_DIGITS

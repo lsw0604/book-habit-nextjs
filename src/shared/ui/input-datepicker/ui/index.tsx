@@ -30,7 +30,7 @@ interface InputDatepickerProps {
   /** 선택 가능한 마지막 날 */
   toDate?: Date;
   /**
-   * 덜 찬 칸에 입력해 올바른 날짜가 되면 부른다. 다음 칸으로 옮기는 일은 호출부가 한다.
+   * 덜 찬 칸의 마지막 자리를 쳐서 올바른 날짜가 되면 부른다. 다음 칸으로 옮기는 일은 호출부가 한다.
    * 달력에서 고른 경우에는 부르지 않는다.
    */
   onComplete?: () => void;
@@ -126,7 +126,7 @@ function InputDatepicker({
             );
             if (shell?.contains(e.relatedTarget)) return;
 
-            handleInputBlur();
+            handleInputBlur(e.currentTarget.value);
           }}
           inputMode="numeric"
           autoComplete="off"

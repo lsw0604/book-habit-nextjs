@@ -16,13 +16,16 @@ function Controlled({
   const [value, setValue] = useState<Date | undefined>(initialValue);
 
   return (
-    <InputDatepicker
-      label="날짜"
-      value={value}
-      onChange={setValue}
-      toDate={TODAY}
-      onComplete={onComplete}
-    />
+    <>
+      <InputDatepicker
+        label="날짜"
+        value={value}
+        onChange={setValue}
+        toDate={TODAY}
+        onComplete={onComplete}
+      />
+      <input aria-label="다음 칸" />
+    </>
   );
 }
 
@@ -32,8 +35,26 @@ const renderPicker = (initialValue?: Date) => {
   return onComplete;
 };
 
+const dateInput = () => screen.getByLabelText<HTMLInputElement>("날짜");
+
 const type = (value: string) =>
-  fireEvent.change(screen.getByLabelText("날짜"), { target: { value } });
+  fireEvent.change(dateInput(), { target: { value } });
+
+const setNativeValue = Object.getOwnPropertyDescriptor(
+  HTMLInputElement.prototype,
+  "value",
+)!.set!;
+
+/**
+ * 커서가 중간에 있는 입력을 흉내 낸다. `fireEvent.change`는 값을 넣으면서 커서를 끝으로 보낸다.
+ * React가 값 변화를 알아채도록 prototype의 setter로 쓴다.
+ */
+const editAt = (raw: string, caret: number) => {
+  const input = dateInput();
+  setNativeValue.call(input, raw);
+  input.setSelectionRange(caret, caret);
+  fireEvent.change(input);
+};
 
 describe("InputDatepicker onComplete", () => {
   it("빈 칸에 올바른 8자리를 치면 onComplete를 부른다", () => {
@@ -61,6 +82,31 @@ describe("InputDatepicker onComplete", () => {
     type("20260104");
 
     expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it("꽉 찬 칸의 가운데를 지우고 다시 쳐도 부르지 않는다", () => {
+    const onComplete = renderPicker(new Date(2026, 11, 29));
+
+    // "2026-12-29"에서 월의 2를 지우고 1을 친다
+    editAt("2026-1-29", 6);
+    const { value, selectionStart } = dateInput();
+    const caret = selectionStart ?? value.length;
+    editAt(`${value.slice(0, caret)}1${value.slice(caret)}`, caret + 1);
+
+    expect(dateInput().value).toBe("2026-11-29");
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it("onComplete에서 바로 다른 칸에 포커스해도 끝까지 입력하라는 오류가 없다", () => {
+    const onComplete = vi.fn(() => screen.getByLabelText("다음 칸").focus());
+    render(<Controlled onComplete={onComplete} />);
+    dateInput().focus();
+
+    type("2026122");
+    type("20261225");
+
+    expect(document.activeElement).toBe(screen.getByLabelText("다음 칸"));
+    expect(dateInput().getAttribute("aria-invalid")).toBe("false");
   });
 
   it("꽉 찬 칸을 지우고 같은 날짜를 다시 치면 부른다", () => {
