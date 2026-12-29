@@ -55,6 +55,9 @@ export const modalBodyClassName = [
   "in-data-[slot=dialog-content]:relative",
   "in-data-[slot=dialog-content]:-mx-6 in-data-[slot=dialog-content]:min-h-0",
   "in-data-[slot=dialog-content]:overflow-y-auto in-data-[slot=dialog-content]:overscroll-contain",
+  // 스크롤바가 자리를 차지하는 환경(Windows 등)에서 오류로 내용이 넘칠 때마다 칸 폭이 바뀌지 않게
+  // 스크롤바 자리를 늘 비워 둔다. 화면 위에 겹쳐 뜨는 스크롤바(macOS·휴대폰)에서는 차이가 없다.
+  "in-data-[slot=dialog-content]:[scrollbar-gutter:stable]",
   "in-data-[slot=dialog-content]:px-6 in-data-[slot=dialog-content]:py-1",
   "in-data-[slot=dialog-content]:border-y in-data-[slot=dialog-content]:border-transparent",
   "data-[overflow-top]:border-t-border data-[overflow-bottom]:border-b-border",

@@ -108,6 +108,9 @@ function DialogDescription({
   );
 }
 
+/** 창이 낮아도 남겨 두는 본문 높이(px). 라벨과 입력칸 하나 남짓이다. */
+const BODY_MIN_HEIGHT = 96;
+
 /**
  * 창에서 스크롤되는 가운데 칸. 머리와 바닥은 늘 보이고 이 칸만 스크롤된다.
  * `className`은 스크롤 칸이 아니라 그 안의 내용 상자에 붙는다.
@@ -115,11 +118,22 @@ function DialogDescription({
 function DialogBody({
   className,
   children,
+  ref,
   ...props
 }: React.ComponentProps<"div">) {
   const viewportRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = React.useState({ top: false, bottom: false });
+
+  // 호출부가 넘긴 ref가 안쪽 ref를 덮어쓰면 아래 측정이 시작되지 않는다. 둘 다 채운다.
+  const setViewportRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      viewportRef.current = node;
+      if (typeof ref === "function") return ref(node);
+      if (ref) ref.current = node;
+    },
+    [ref],
+  );
 
   React.useEffect(() => {
     const viewport = viewportRef.current;
@@ -127,6 +141,19 @@ function DialogBody({
     if (!viewport || !content) return;
 
     const update = () => {
+      // 창이 낮으면 머리·바닥은 그대로이고 이 칸만 줄어 입력칸이 반 칸까지 납작해진다.
+      // 최소 높이를 주면 그보다 줄어야 할 때 창 전체 스크롤로 넘어간다. CSS의
+      // `min-h-24`로 주지 않는 이유는 칸 하나짜리 짧은 창에 빈자리가 생기기 때문이다.
+      // 그래서 내용 높이와 최소 높이 중 작은 쪽을 준다.
+      const style = getComputedStyle(viewport);
+      const frame =
+        parseFloat(style.paddingTop) +
+        parseFloat(style.paddingBottom) +
+        parseFloat(style.borderTopWidth) +
+        parseFloat(style.borderBottomWidth);
+      const natural = content.getBoundingClientRect().height + (frame || 0);
+      viewport.style.minHeight = `${Math.min(natural, BODY_MIN_HEIGHT)}px`;
+
       const top = viewport.scrollTop > 0;
       // 소수점 픽셀 때문에 끝까지 내려도 1px 못 미칠 수 있다.
       const bottom =
@@ -152,12 +179,12 @@ function DialogBody({
 
   return (
     <div
-      ref={viewportRef}
+      {...props}
+      ref={setViewportRef}
       data-slot="dialog-body"
       data-overflow-top={overflow.top ? "" : undefined}
       data-overflow-bottom={overflow.bottom ? "" : undefined}
       className={modalBodyClassName}
-      {...props}
     >
       <div ref={contentRef} className={className}>
         {children}

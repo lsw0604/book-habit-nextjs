@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import * as React from "react";
 import type { FormEvent } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   Dialog,
@@ -155,6 +156,59 @@ describe("DialogBody", () => {
     fireEvent.scroll(body);
     expect(body.hasAttribute("data-overflow-top")).toBe(true);
     expect(body.hasAttribute("data-overflow-bottom")).toBe(false);
+  });
+});
+
+describe("DialogBody 최소 높이", () => {
+  const renderWithContentHeight = (height: number) => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 300, height),
+    );
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>독서 기록 추가</DialogTitle>
+          <DialogBody>
+            <p>내용</p>
+          </DialogBody>
+        </DialogContent>
+      </Dialog>,
+    );
+    return document.querySelector<HTMLElement>('[data-slot="dialog-body"]')!;
+  };
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("창이 낮아도 입력칸 하나 남짓(96px)은 남긴다", () => {
+    expect(renderWithContentHeight(600).style.minHeight).toBe("96px");
+  });
+
+  it("내용이 그보다 짧으면 내용 높이까지만 잡아 빈자리를 만들지 않는다", () => {
+    expect(renderWithContentHeight(40).style.minHeight).toBe("40px");
+  });
+});
+
+describe("DialogBody ref", () => {
+  it("넘긴 ref를 채우면서도 가려진 내용 표시는 그대로 동작한다", () => {
+    const ref = React.createRef<HTMLDivElement>();
+
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>독서 기록 추가</DialogTitle>
+          <DialogBody ref={ref}>
+            <p>긴 내용</p>
+          </DialogBody>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    const body = document.querySelector<HTMLElement>('[data-slot="dialog-body"]')!;
+    expect(ref.current).toBe(body);
+
+    setScrollMetrics(body, { scrollTop: 0, clientHeight: 300, scrollHeight: 800 });
+    fireEvent.scroll(body);
+    expect(body.hasAttribute("data-overflow-bottom")).toBe(true);
   });
 });
 
