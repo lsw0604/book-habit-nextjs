@@ -11,7 +11,9 @@ import {
 import { isAPIError } from "@/shared/api";
 import {
   Button,
+  DialogBody,
   DialogFooter,
+  DialogForm,
   FieldError,
   FieldGroup,
   FormInput,
@@ -116,80 +118,78 @@ export function CreateReadingGoalForm({
   };
 
   return (
-    <form
-      onSubmit={(event) => handleSubmit(save)(event)}
-      noValidate
-      className="flex flex-col gap-4"
-    >
-      <FieldGroup>
-        {month ? null : (
-          <div className="grid grid-cols-2 gap-4">
-            <Controller
-              name="year"
-              control={control}
-              render={({ field }) => (
-                <FormSelect
-                  id="reading-goal-year"
-                  label="연도"
-                  value={field.value}
-                  onChange={(value) => value !== null && field.onChange(value)}
-                  options={getYearOptions()}
-                />
-              )}
-            />
-            <Controller
-              name="period"
-              control={control}
-              render={({ field }) => (
-                <FormSelect
-                  id="reading-goal-period"
-                  label="기간"
-                  value={field.value}
-                  onChange={(value) => value !== null && field.onChange(value)}
-                  options={PERIOD_OPTIONS}
-                />
-              )}
-            />
-          </div>
-        )}
-
-        <Controller
-          name="metric"
-          control={control}
-          render={({ field }) => (
-            <FormSelect
-              id="reading-goal-metric"
-              label="지표"
-              value={field.value}
-              onChange={(value) => value !== null && field.onChange(value)}
-              options={metricOptions}
-            />
+    <DialogForm onSubmit={(event) => handleSubmit(save)(event)} noValidate>
+      <DialogBody>
+        <FieldGroup>
+          {month ? null : (
+            <div className="grid grid-cols-2 gap-4">
+              <Controller
+                name="year"
+                control={control}
+                render={({ field }) => (
+                  <FormSelect
+                    id="reading-goal-year"
+                    label="연도"
+                    value={field.value}
+                    onChange={(value) => value !== null && field.onChange(value)}
+                    options={getYearOptions()}
+                  />
+                )}
+              />
+              <Controller
+                name="period"
+                control={control}
+                render={({ field }) => (
+                  <FormSelect
+                    id="reading-goal-period"
+                    label="기간"
+                    value={field.value}
+                    onChange={(value) => value !== null && field.onChange(value)}
+                    options={PERIOD_OPTIONS}
+                  />
+                )}
+              />
+            </div>
           )}
-        />
 
-        <Controller
-          name="targetValue"
-          control={control}
-          render={({ field }) => (
-            <FormInput
-              id="reading-goal-target"
-              label="목표"
-              // 단위는 칸 안에만 보인다. 낭독기에는 칸의 이름으로 알린다.
-              aria-label={`목표 (${unit})`}
-              inputMode="numeric"
-              rightSlot={
-                <span className="text-sm" aria-hidden="true">
-                  {unit}
-                </span>
-              }
-              inputClassName="text-right tabular-nums"
-              placeholder="예: 20"
-              error={errors.targetValue?.message}
-              {...field}
-            />
-          )}
-        />
-      </FieldGroup>
+          <Controller
+            name="metric"
+            control={control}
+            render={({ field }) => (
+              <FormSelect
+                id="reading-goal-metric"
+                label="지표"
+                value={field.value}
+                onChange={(value) => value !== null && field.onChange(value)}
+                options={metricOptions}
+              />
+            )}
+          />
+
+          <Controller
+            name="targetValue"
+            control={control}
+            render={({ field }) => (
+              <FormInput
+                id="reading-goal-target"
+                label="목표"
+                // 단위는 칸 안에만 보인다. 낭독기에는 칸의 이름으로 알린다.
+                aria-label={`목표 (${unit})`}
+                inputMode="numeric"
+                rightSlot={
+                  <span className="text-sm" aria-hidden="true">
+                    {unit}
+                  </span>
+                }
+                inputClassName="text-right tabular-nums"
+                placeholder="예: 20"
+                error={errors.targetValue?.message}
+                {...field}
+              />
+            )}
+          />
+        </FieldGroup>
+      </DialogBody>
 
       {errors.root && (
         <FieldError className="whitespace-pre-line">
@@ -212,6 +212,6 @@ export function CreateReadingGoalForm({
           {isSaving ? "저장 중…" : "목표 만들기"}
         </Button>
       </DialogFooter>
-    </form>
+    </DialogForm>
   );
 }

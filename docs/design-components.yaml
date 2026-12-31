@@ -290,7 +290,7 @@ components:
     textColor: "{colors.on-surface}"
     rounded: "{rounded.2xl}"
     padding: 24px
-    width: 400px
+    width: 420px
   toast:
     backgroundColor: "{colors.info}"
     textColor: "{colors.on-info}"

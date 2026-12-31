@@ -66,6 +66,8 @@ features/save-reading-log/
   입력값이 지워진다. 비워야 하면 저장에 성공한 뒤 `resetForm()`을 부른다.
 - `Dialog`에 담는 폼은 `useDialogCloseLock(isPending)`을 부른다. 저장 중에 ESC로 닫히면 실패해도
   안내를 볼 수 없다.
+- `Dialog`에 담는 폼은 `<DialogForm>` 안에 `<DialogBody>`(입력칸) → `errors.root` → `<DialogFooter>` 순으로
+  둔다. 칸이 많아도 입력칸만 스크롤되고, 서버 오류와 저장 버튼은 늘 보인다.
 - 비울 수 있는 값(날짜 등)은 `Controller`에 `undefined`가 아니라 `null`로 넣는다. `undefined`를
   넣으면 react-hook-form이 기본값을 되살려 지울 수 없다.
 - 예외: `delete-my-book`은 확인 없이 지우는 경로가 있어 호출부가 뮤테이션을 갖는다.

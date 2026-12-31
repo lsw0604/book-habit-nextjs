@@ -618,7 +618,8 @@ radius는 요소 크기에 비례합니다. 카드가 없어서 큰 radius는 �
 - **달력의 날짜 버튼에는 `text-inherit`** 이 있어야 한다. `ghost` 버튼의 글자색이 주말·다른 달의 색을 가린다.
 - **창**: 껍데기는 `modal-shell.ts`를 함께 쓴다. 좁은 화면에서는 바텀 시트가 되고, 이 분기는 JS가 아니라 `sm:`으로 한다.
   입력 폼을 담은 창은 `disablePointerDismissal`로 바깥 클릭을 막는다. **저장·삭제 중에는 ESC로도 닫히지 않는다**
-  (`useDialogCloseLock`). 닫히면 실패 안내를 볼 곳이 없다.
+  (`useDialogCloseLock`). 닫히면 실패 안내를 볼 곳이 없다. 내용이 창 높이(85dvh)를 넘으면 제목과 버튼은 그대로 두고
+  가운데(`DialogBody`)만 스크롤한다. 그때만 가려진 쪽에 구분선을 긋는다.
 - **전환의 시작·끝**은 `data-[starting-style]`·`data-[ending-style]`로 잡는다. `data-closed`는 열릴 때 붙지 않는다.
 - **조회 상태**: 스켈레톤은 처음 불러올 때만 쓴다. 조건을 바꿔 다시 불러올 때는 이전 결과를 `opacity-60` + `aria-busy`로
   둔다. 실패하면 다시 시도할 버튼을 함께 준다.

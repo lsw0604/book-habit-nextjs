@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { cn } from "@/shared/lib";
-import { Button, Checkbox, DialogFooter } from "@/shared/ui";
+import { Button, Checkbox, DialogBody, DialogFooter } from "@/shared/ui";
 
 import { appendMaterials } from "../lib";
 import type { BookNoteMaterial } from "../model";
@@ -46,7 +46,7 @@ export function MaterialPicker({
 
   return (
     <>
-      <div className="-mx-1 flex max-h-[45dvh] flex-col gap-6 overflow-y-auto px-1">
+      <DialogBody className="flex flex-col gap-6">
         {GROUPS.map(({ kind, label }) => {
           const items = materials.filter((material) => material.kind === kind);
           if (items.length === 0) return null;
@@ -80,7 +80,7 @@ export function MaterialPicker({
             </section>
           );
         })}
-      </div>
+      </DialogBody>
 
       <p
         aria-live="polite"

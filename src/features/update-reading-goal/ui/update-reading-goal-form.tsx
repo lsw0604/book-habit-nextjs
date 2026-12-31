@@ -11,7 +11,9 @@ import {
 import { isAPIError } from "@/shared/api";
 import {
   Button,
+  DialogBody,
   DialogFooter,
+  DialogForm,
   FieldError,
   FieldGroup,
   FormInput,
@@ -85,50 +87,52 @@ export function UpdateReadingGoalForm({
   };
 
   return (
-    <form onSubmit={(event) => handleSubmit(save)(event)} noValidate>
-      <FieldGroup>
-        <Controller
-          name="targetValue"
-          control={control}
-          render={({ field }) => (
-            <FormInput
-              id="update-reading-goal-target"
-              label="목표"
-              // 단위는 칸 안에만 보인다. 낭독기에는 칸의 이름으로 알린다.
-              aria-label={`목표 (${unit})`}
-              inputMode="numeric"
-              rightSlot={
-                <span className="text-sm" aria-hidden="true">
-                  {unit}
-                </span>
-              }
-              inputClassName="text-right tabular-nums"
-              error={errors.targetValue?.message}
-              {...field}
-            />
-          )}
-        />
+    <DialogForm onSubmit={(event) => handleSubmit(save)(event)} noValidate>
+      <DialogBody>
+        <FieldGroup>
+          <Controller
+            name="targetValue"
+            control={control}
+            render={({ field }) => (
+              <FormInput
+                id="update-reading-goal-target"
+                label="목표"
+                // 단위는 칸 안에만 보인다. 낭독기에는 칸의 이름으로 알린다.
+                aria-label={`목표 (${unit})`}
+                inputMode="numeric"
+                rightSlot={
+                  <span className="text-sm" aria-hidden="true">
+                    {unit}
+                  </span>
+                }
+                inputClassName="text-right tabular-nums"
+                error={errors.targetValue?.message}
+                {...field}
+              />
+            )}
+          />
+        </FieldGroup>
+      </DialogBody>
 
-        {errors.root && (
-          <FieldError className="whitespace-pre-line">
-            {errors.root.message}
-          </FieldError>
-        )}
+      {errors.root && (
+        <FieldError className="whitespace-pre-line">
+          {errors.root.message}
+        </FieldError>
+      )}
 
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onCancel}
-            disabled={isSaving}
-          >
-            취소
-          </Button>
-          <Button type="submit" disabled={isSaving}>
-            {isSaving ? "저장 중…" : "저장"}
-          </Button>
-        </DialogFooter>
-      </FieldGroup>
-    </form>
+      <DialogFooter>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onCancel}
+          disabled={isSaving}
+        >
+          취소
+        </Button>
+        <Button type="submit" disabled={isSaving}>
+          {isSaving ? "저장 중…" : "저장"}
+        </Button>
+      </DialogFooter>
+    </DialogForm>
   );
 }

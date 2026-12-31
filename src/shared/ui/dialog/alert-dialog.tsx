@@ -5,7 +5,7 @@ import * as React from "react";
 
 import { cn } from "@/shared/lib/utils";
 
-import { Button } from "./button";
+import { Button } from "../button";
 import {
   modalDescriptionClassName,
   modalFooterClassName,
@@ -15,18 +15,7 @@ import {
   modalTitleClassName,
 } from "./modal-shell";
 
-/**
- * 되돌릴 수 없는 동작의 확인 창. 바깥을 눌러도 닫히지 않고 ESC로만 닫힌다.
- *
- * `shadcn add alert-dialog`로 다시 설치하면 덮어써진다. 그때 다시 적용할 것:
- *
- * - import: 생성기가 `from "cn"`으로 뽑는다(없는 패키지). `@/shared/lib/utils`로 고친다.
- * - 클래스는 `Dialog`와 함께 쓰는 `modal-shell.ts`에서 가져온다.
- * - 생성기의 `data-open:animate-in`(키프레임) 대신 transition을 쓴다. 시작·끝 상태는
- *   `data-[starting-style]`·`data-[ending-style]`로 잡는다. `data-closed`는 닫혀 **있는**
- *   상태라 열릴 때는 붙지 않아, 시작점으로 쓰면 전환 없이 바로 그려진다.
- * - `AlertDialogMedia`와 `size`는 쓰지 않아 지웠다.
- */
+/** 되돌릴 수 없는 동작의 확인 창. 고친 점과 다시 설치할 때 되살릴 것은 이 폴더의 CLAUDE.md. */
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
