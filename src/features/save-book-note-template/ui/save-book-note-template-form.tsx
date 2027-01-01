@@ -16,12 +16,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   Button,
-  DialogBody,
   DialogFooter,
-  DialogForm,
   FieldError,
   FormInput,
-  useDialogCloseLock,
 } from "@/shared/ui";
 
 import {
@@ -51,12 +48,7 @@ interface SaveBookNoteTemplateFormProps {
   onCancel: () => void;
 }
 
-/**
- * 내 기록법을 만들고 고치는 폼. `Dialog` 안에 넣어 쓴다.
- *
- * 그 `Dialog`는 노트 폼의 `<form>` 밖에서 그려야 한다. 안에 두면 이 폼의 submit이 React
- * 트리를 따라 올라가 쓰던 노트까지 저장한다.
- */
+/** 내 기록법을 만들고 고치는 폼. 칸이 열 개까지 늘어 창이 아니라 페이지에 둔다. */
 export function SaveBookNoteTemplateForm({
   template,
   unsavedKeys = [],
@@ -89,8 +81,14 @@ export function SaveBookNoteTemplateForm({
   // 버튼이 꺼지기 전에 연달아 누르면 같은 기록법이 두 개 생긴다.
   const isSavingRef = useRef(false);
 
-  // 저장 중에 창이 닫히면 실패해도 안내를 볼 수 없다.
-  useDialogCloseLock(isSaving);
+  // 저장하는 사이 다른 화면으로 떠났으면 결과를 알리지 않는다. 알리면 호출부가 되돌아온다.
+  const isMountedRef = useRef(false);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const listRef = useRef<HTMLUListElement>(null);
   /** 칸을 뺀 자리. 누르던 메뉴가 사라지므로 그 자리에 온 칸으로 포커스를 옮긴다. */
@@ -135,7 +133,7 @@ export function SaveBookNoteTemplateForm({
       isSavingRef.current = false;
     }
 
-    onSaved(saved);
+    if (isMountedRef.current) onSaved(saved);
   };
 
   const submit = async (values: SaveBookNoteTemplateFormValues) => {
@@ -167,8 +165,12 @@ export function SaveBookNoteTemplateForm({
 
   return (
     <>
-      <DialogForm onSubmit={(event) => handleSubmit(submit)(event)} noValidate>
-        <DialogBody className="flex flex-col gap-7">
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => handleSubmit(submit)(event)}
+        noValidate
+      >
+        <div className="flex flex-col gap-7">
           <Controller
             name="name"
             control={control}
@@ -239,7 +241,7 @@ export function SaveBookNoteTemplateForm({
               </p>
             )}
           </div>
-        </DialogBody>
+        </div>
 
         {errors.root && (
           <FieldError className="whitespace-pre-line">
@@ -260,7 +262,7 @@ export function SaveBookNoteTemplateForm({
             {isSaving ? savingLabel : submitLabel}
           </Button>
         </DialogFooter>
-      </DialogForm>
+      </form>
 
       <AlertDialog
         open={unconfirmed !== null}

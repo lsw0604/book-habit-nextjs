@@ -6,7 +6,7 @@ export const getSaveBookNoteTemplateErrorMessage = (error: unknown): string => {
 
   switch (error.statusCode) {
     case 400:
-      return "다른 곳에서 먼저 고쳤을 수 있어요. 창을 닫고 다시 열어주세요.";
+      return "다른 곳에서 먼저 고쳤을 수 있어요. 새로고침한 뒤 다시 고쳐주세요.";
     case 404:
       return "이미 지운 기록법이에요.";
     case 409:

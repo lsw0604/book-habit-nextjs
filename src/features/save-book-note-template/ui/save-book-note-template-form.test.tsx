@@ -10,7 +10,6 @@ import { expect, it, vi } from "vitest";
 
 import type { CustomBookNoteTemplate } from "@/entities/book-note";
 import { APIError, apiClient } from "@/shared/api";
-import { Dialog, DialogContent, DialogTitle } from "@/shared/ui";
 import { renderWithClient } from "@test/render-hook-with-client";
 
 import { SaveBookNoteTemplateForm } from "./save-book-note-template-form";
@@ -21,20 +20,15 @@ const renderForm = (
   props: Partial<ComponentProps<typeof SaveBookNoteTemplateForm>> = {},
 ) => {
   const onSaved = vi.fn();
-  const onOpenChange = vi.fn();
-  renderWithClient(
-    <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogTitle>내 기록법 만들기</DialogTitle>
-        <SaveBookNoteTemplateForm
-          onSaved={onSaved}
-          onCancel={vi.fn()}
-          {...props}
-        />
-      </DialogContent>
-    </Dialog>,
+  const onCancel = vi.fn();
+  const { unmount } = renderWithClient(
+    <SaveBookNoteTemplateForm
+      onSaved={onSaved}
+      onCancel={onCancel}
+      {...props}
+    />,
   );
-  return { onSaved, onOpenChange };
+  return { onSaved, onCancel, unmount };
 };
 
 const input = (name: string) =>
@@ -150,7 +144,7 @@ it("칸이 하나뿐이면 칸의 메뉴가 없고, 열 개면 더 추가할 수
 });
 
 it("칸의 메뉴에서 ESC를 누르면 메뉴만 닫힌다", async () => {
-  const { onOpenChange } = renderForm();
+  const { onCancel } = renderForm();
   await fillSections("인물", "장면");
 
   await openMenu(2);
@@ -161,7 +155,7 @@ it("칸의 메뉴에서 ESC를 누르면 메뉴만 닫힌다", async () => {
   await waitFor(() =>
     expect(screen.queryByRole("button", { name: "위로" })).toBeNull(),
   );
-  expect(onOpenChange).not.toHaveBeenCalled();
+  expect(onCancel).not.toHaveBeenCalled();
   expect(labels()).toEqual(["인물", "장면"]);
 });
 
@@ -278,7 +272,7 @@ it("쓰던 글이 없는 칸은 묻지 않고 뺀다", async () => {
 });
 
 it.each([
-  [400, "다른 곳에서 먼저 고쳤을 수 있어요. 창을 닫고 다시 열어주세요."],
+  [400, "다른 곳에서 먼저 고쳤을 수 있어요. 새로고침한 뒤 다시 고쳐주세요."],
   [404, "이미 지운 기록법이에요."],
 ])("수정이 %i로 실패하면 이유를 알린다", async (statusCode, message) => {
   vi.spyOn(apiClient, "put").mockRejectedValue(
@@ -290,4 +284,24 @@ it.each([
   clickButton("저장");
 
   expect(await screen.findByText(message)).toBeTruthy();
+});
+
+// 창은 저장 중에 닫히지 않았지만 페이지는 언제든 떠날 수 있다.
+it("저장이 끝나기 전에 화면을 떠나면 결과를 알리지 않는다", async () => {
+  let finish: (value: unknown) => void = () => {};
+  vi.spyOn(apiClient, "post").mockReturnValue(
+    new Promise((resolve) => {
+      finish = resolve;
+    }) as never,
+  );
+  const { onSaved, unmount } = renderForm();
+  write("이름", "소설 노트");
+  write("1번째 칸 이름", "인물");
+  clickButton("만들기");
+  await screen.findByRole("button", { name: "만드는 중…" });
+
+  unmount();
+  await act(async () => finish(CREATED));
+
+  expect(onSaved).not.toHaveBeenCalled();
 });
