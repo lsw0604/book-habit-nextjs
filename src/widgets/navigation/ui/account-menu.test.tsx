@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
 import { userQueryKeys, type AccessDTO } from "@/entities/user";
@@ -54,6 +54,19 @@ it("이름이 없으면 이메일을 한 번만 보인다", async () => {
   await openMenu();
 
   expect(await screen.findAllByText("reader@example.com")).toHaveLength(1);
+});
+
+it("설정으로 가는 링크를 누르면 메뉴를 닫는다", async () => {
+  signIn("이독서");
+  await openMenu();
+  const link = await screen.findByRole("link", { name: "설정" });
+
+  expect(link.getAttribute("href")).toBe("/settings");
+  // jsdom은 화면 이동을 지원하지 않는다.
+  link.addEventListener("click", (event) => event.preventDefault());
+  fireEvent.click(link);
+
+  await waitFor(() => expect(screen.queryByText("이독서")).toBeNull());
 });
 
 // 닫히면 실패 안내를 볼 곳이 없어 로그아웃된 줄 안다.

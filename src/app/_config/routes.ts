@@ -38,7 +38,7 @@ export const AUTH_ROUTES = [LOGIN_ROUTE, "/register"] as const;
  * `(main)` 전체를 막지 않는 이유는 홈·검색이 비로그인에게도 보여줄 게 있기
  * 때문이다. 개인 데이터만 다루는 화면을 여기에 하나씩 등록한다.
  */
-export const PROTECTED_ROUTES = ["/library"] as const;
+export const PROTECTED_ROUTES = ["/library", "/settings"] as const;
 
 /** `/login`과 `/loginfoo`를 구분하려면 경계(`/`)까지 확인해야 한다. */
 const matchesRoute = (pathname: string, route: string): boolean =>
