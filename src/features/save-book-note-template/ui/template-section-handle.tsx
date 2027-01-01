@@ -3,6 +3,7 @@
 import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 
+import { cn } from "@/shared/lib";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "@/shared/ui";
 
 interface TemplateSectionHandleProps {
@@ -67,22 +68,26 @@ export function TemplateSectionHandle({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <Button
+          <button
             ref={(element: HTMLButtonElement | null) => {
               triggerRef.current = element;
               dragRef(element);
             }}
-            variant="ghost"
-            size="icon"
-            // 손가락으로 끌 때 화면이 스크롤되지 않게 한다.
-            className="-ml-2 cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
+            type="button"
+            className={cn(
+              "relative -ml-1 flex h-10 w-6 shrink-0 cursor-grab items-center justify-center rounded-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-not-allowed disabled:text-disabled-foreground",
+              // 손가락으로 끌 때 화면이 스크롤되지 않게 한다.
+              "touch-none",
+              // 아이콘만 보이지만 손가락으로는 44px 안을 잡을 수 있다.
+              "pointer-coarse:h-11 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2.5 pointer-coarse:after:inset-y-0",
+            )}
             aria-label={name}
             disabled={disabled}
             {...dragListeners}
           />
         }
       >
-        <GripVerticalIcon />
+        <GripVerticalIcon className="size-4" />
       </PopoverTrigger>
       <PopoverContent
         align="start"

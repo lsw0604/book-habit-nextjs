@@ -174,13 +174,8 @@ it("수정은 가지고 있던 목록이 아니라 새로 받은 목록으로 �
     ]),
   );
 
-  expect(
-    (
-      await screen.findByRole<HTMLInputElement>("textbox", {
-        name: "3번째 칸 이름",
-      })
-    ).value,
-  ).toBe("새 칸");
+  const added = await screen.findByRole("button", { name: /^3번째 칸 고치기/ });
+  expect(added.textContent).toContain("새 칸");
   expect(
     screen.getByText("이 기록법으로 쓴 다른 노트에도 바로 반영돼요."),
   ).toBeTruthy();
@@ -195,10 +190,11 @@ it("저장하지 않은 글이 있는 칸을 빼면 먼저 묻는다", async () 
   });
   renderWithClient(<EditBookNoteTemplateView myBookId={7} templateId={12} />);
 
-  fireEvent.click(await screen.findByRole("button", { name: "2번째 칸 빼기" }));
-  await waitFor(() =>
-    expect(screen.queryByRole("textbox", { name: "2번째 칸 이름" })).toBeNull(),
+  fireEvent.click(
+    await screen.findByRole("button", { name: /^2번째 칸 고치기/ }),
   );
+  fireEvent.click(await screen.findByRole("button", { name: "2번째 칸 빼기" }));
+  await screen.findByText("'장면' 칸을 뺐어요");
   clickButton("저장");
 
   const confirm = within(await screen.findByRole("alertdialog"));
