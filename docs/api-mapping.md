@@ -83,7 +83,7 @@
 | GET | `/api/book-note/custom-templates` | 2 | **`entities/book-note`** — 내 기록법. 기본 템플릿과 달리 로그인이 필요하다 |
 | POST | `/api/book-note/custom-templates` | 1 | **`features/save-book-note-template`** |
 | PUT | `/api/book-note/custom-templates/{id}` | 1 | **`features/save-book-note-template`** — 전체 교체. 보내지 않은 섹션은 빠진다 |
-| DELETE | `/api/book-note/custom-templates/{id}` | 1 | `features/delete-book-note-template` |
+| DELETE | `/api/book-note/custom-templates/{id}` | 1 | **`features/delete-book-note-template`** |
 
 ## Quote
 

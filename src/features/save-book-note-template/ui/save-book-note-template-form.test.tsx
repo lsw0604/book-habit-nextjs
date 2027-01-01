@@ -5,8 +5,10 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { expect, it, vi } from "vitest";
 
+import type { CustomBookNoteTemplate } from "@/entities/book-note";
 import { APIError, apiClient } from "@/shared/api";
 import { Dialog, DialogContent, DialogTitle } from "@/shared/ui";
 import { renderWithClient } from "@test/render-hook-with-client";
@@ -15,14 +17,20 @@ import { SaveBookNoteTemplateForm } from "./save-book-note-template-form";
 
 const CREATED = { id: 12, name: "소설 노트", description: "", sections: [] };
 
-const renderForm = () => {
+const renderForm = (
+  props: Partial<ComponentProps<typeof SaveBookNoteTemplateForm>> = {},
+) => {
   const onSaved = vi.fn();
   const onOpenChange = vi.fn();
   renderWithClient(
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogTitle>내 기록법 만들기</DialogTitle>
-        <SaveBookNoteTemplateForm onSaved={onSaved} onCancel={vi.fn()} />
+        <SaveBookNoteTemplateForm
+          onSaved={onSaved}
+          onCancel={vi.fn()}
+          {...props}
+        />
       </DialogContent>
     </Dialog>,
   );
@@ -182,4 +190,86 @@ it("연달아 눌러도 한 번만 만들고, 20개를 넘으면 지우라고 �
   expect(post).toHaveBeenCalledTimes(1);
   expect(onSaved).not.toHaveBeenCalled();
   expect(labels()).toEqual(["인물"]);
+});
+
+const TEMPLATE: CustomBookNoteTemplate = {
+  id: 12,
+  name: "소설 노트",
+  description: "설명",
+  sections: [
+    ["c_a", "인물"],
+    ["c_b", "장면"],
+  ].map(([key, label]) => ({
+    key,
+    label,
+    prompt: "",
+    placeholder: "",
+    maxLength: 1000,
+  })),
+};
+
+it("고치지 않고 저장하면 요청 없이 끝난다", async () => {
+  const put = vi.spyOn(apiClient, "put");
+  const { onSaved } = renderForm({ template: TEMPLATE });
+
+  expect(labels()).toEqual(["인물", "장면"]);
+  clickButton("저장");
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledWith(TEMPLATE));
+  expect(put).not.toHaveBeenCalled();
+});
+
+it("쓰던 글이 있는 칸을 빼면 확인한 뒤에만 저장한다", async () => {
+  const put = vi.spyOn(apiClient, "put").mockResolvedValue(TEMPLATE);
+  const { onSaved } = renderForm({ template: TEMPLATE, unsavedKeys: ["c_b"] });
+
+  // 이름을 바꿔도 노트에서 보던 이름으로 묻는다.
+  write("2번째 칸 이름", "바꾼 이름");
+  (await openMenu(2)).getByRole("button", { name: "빼기" }).click();
+  await waitFor(() => expect(labels()).toEqual(["인물"]));
+  clickButton("저장");
+
+  const confirm = within(await screen.findByRole("alertdialog"));
+  expect(confirm.getByText(/'장면' 칸에 쓰던 글은/)).toBeTruthy();
+  fireEvent.click(confirm.getByRole("button", { name: "취소" }));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  expect(put).not.toHaveBeenCalled();
+  expect(labels()).toEqual(["인물"]);
+
+  clickButton("저장");
+  await screen.findByRole("alertdialog");
+  clickButton("빼고 저장");
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  expect(put).toHaveBeenCalledWith("/api/book-note/custom-templates/12", {
+    name: "소설 노트",
+    description: "설명",
+    sections: [{ key: "c_a", label: "인물", prompt: "" }],
+  });
+});
+
+it("쓰던 글이 없는 칸은 묻지 않고 뺀다", async () => {
+  const put = vi.spyOn(apiClient, "put").mockResolvedValue(TEMPLATE);
+  renderForm({ template: TEMPLATE, unsavedKeys: ["c_a"] });
+
+  (await openMenu(2)).getByRole("button", { name: "빼기" }).click();
+  await waitFor(() => expect(labels()).toEqual(["인물"]));
+  clickButton("저장");
+
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+});
+
+it.each([
+  [400, "다른 곳에서 먼저 고쳤을 수 있어요. 창을 닫고 다시 열어주세요."],
+  [404, "이미 지운 기록법이에요."],
+])("수정이 %i로 실패하면 이유를 알린다", async (statusCode, message) => {
+  vi.spyOn(apiClient, "put").mockRejectedValue(
+    new APIError("서버 원문", "server", statusCode),
+  );
+  renderForm({ template: TEMPLATE });
+
+  write("이름", "새 이름");
+  clickButton("저장");
+
+  expect(await screen.findByText(message)).toBeTruthy();
 });

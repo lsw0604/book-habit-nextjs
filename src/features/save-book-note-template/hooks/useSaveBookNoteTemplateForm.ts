@@ -1,11 +1,19 @@
 "use client";
 
+import type { CustomBookNoteTemplate } from "@/entities/book-note";
 import { useFormWithSchema } from "@/shared/hooks";
 
-import { getNewBookNoteTemplateInput } from "../lib";
+import {
+  getEditBookNoteTemplateInput,
+  getNewBookNoteTemplateInput,
+} from "../lib";
 import { saveBookNoteTemplateSchema } from "../model";
 
-export const useSaveBookNoteTemplateForm = () =>
+export const useSaveBookNoteTemplateForm = (
+  template?: CustomBookNoteTemplate,
+) =>
   useFormWithSchema(saveBookNoteTemplateSchema, {
-    defaultValues: getNewBookNoteTemplateInput(),
+    defaultValues: template
+      ? getEditBookNoteTemplateInput(template)
+      : getNewBookNoteTemplateInput(),
   });

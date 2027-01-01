@@ -1,7 +1,7 @@
 "use client";
 
 import { ImportIcon, PlusIcon } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useWatch } from "react-hook-form";
 
 import {
@@ -42,12 +42,14 @@ import {
 
 import { useSaveBookNote, useSaveBookNoteForm } from "../hooks";
 import {
+  getInitialTemplateId,
   getSaveBookNoteErrorMessage,
   toBookNoteTemplateOptions,
   toSaveBookNoteRequest,
 } from "../lib";
 import type { BookNoteMaterial, SaveBookNoteFormValues } from "../model";
 import { MaterialPicker } from "./material-picker";
+import { TemplateMenu } from "./template-menu";
 import { TemplateSelect } from "./template-select";
 
 const REMOVED_SECTION_HINT =
@@ -67,6 +69,16 @@ interface SaveBookNoteFormProps {
     /** 만든 기록법을 이 폼에서 고른다. */
     select: (id: BookNoteTemplateId) => void;
   }) => void;
+  /** 최신 내용의 내 기록법으로 수정 창을 연다. 창의 자리는 위와 같다. */
+  onEditTemplate: (
+    template: CustomBookNoteTemplate,
+    /** `unsavedKeys`는 빼면 저장하지 않은 글이 사라지는 칸이다. */
+    context: { unsavedKeys: string[] },
+  ) => void;
+  onDeleteTemplate: (
+    template: CustomBookNoteTemplate,
+    context: { hasUnsavedText: boolean },
+  ) => void;
   onSaved: () => void;
   onCancel: () => void;
 }
@@ -102,7 +114,15 @@ export function SaveBookNoteForm(props: SaveBookNoteFormProps) {
         skeleton={<SaveBookNoteFormSkeleton />}
       >
         {isUnavailable ? null : (
-          <SaveBookNoteFields {...props} builtIn={builtIn} custom={custom} />
+          <SaveBookNoteFields
+            {...props}
+            builtIn={builtIn}
+            custom={custom}
+            refetchCustom={async () => {
+              const { data, isSuccess } = await customQuery.refetch();
+              return isSuccess ? data : null;
+            }}
+          />
         )}
       </QueryState>
       {/* 기록법을 못 받으면 폼이 없어 취소 버튼도 없다. 보던 노트로 돌아갈 길을 남긴다. */}
@@ -131,12 +151,17 @@ function SaveBookNoteFields({
   materials,
   builtIn,
   custom,
+  refetchCustom,
   onCreateTemplate,
+  onEditTemplate,
+  onDeleteTemplate,
   onSaved,
   onCancel,
 }: SaveBookNoteFormProps & {
   builtIn: readonly BookNoteTemplate[];
   custom: readonly CustomBookNoteTemplate[];
+  /** 실패하면 `null`. */
+  refetchCustom: () => Promise<readonly CustomBookNoteTemplate[] | null>;
 }) {
   // 쓰는 동안 노트를 다시 불러와도 폼을 열 때의 노트와 비교한다(`toSaveBookNoteRequest` 참고).
   const [note] = useState(latestNote);
@@ -191,6 +216,67 @@ function SaveBookNoteFields({
 
   const templateId = useWatch({ control, name: "templateId" });
   const template = options.find(({ id }) => id === templateId);
+
+  // 고른 기록법이 지워지면 폼을 열 때의 기록법으로 돌아간다. 전에 있던 것이 없어졌을 때만
+  // 옮긴다. 방금 만든 기록법은 목록보다 먼저 골라져 잠깐 목록에 없다.
+  const knownIdsRef = useRef(new Set<BookNoteTemplateId>());
+  useEffect(() => {
+    const wasKnown = knownIdsRef.current.has(templateId);
+    knownIdsRef.current = new Set(options.map(({ id }) => id));
+
+    if (wasKnown && !knownIdsRef.current.has(templateId)) {
+      setValue("templateId", getInitialTemplateId(options, note));
+    }
+  }, [options, templateId, note, setValue]);
+
+  const selectedCustom = custom.find(
+    ({ id }) => id === template?.customTemplateId,
+  );
+  const [isOpeningEditor, setIsOpeningEditor] = useState(false);
+  const [hasEditorError, setHasEditorError] = useState(false);
+
+  /** 기록법의 칸 가운데, 기록법에서 빼거나 지우면 쓰던 글이 사라지는 칸. */
+  const findUnsavedKeys = ({ id, sections }: CustomBookNoteTemplate) => {
+    const savedKeys =
+      note?.customTemplate?.id === id
+        ? note.sections
+            .filter(({ content }) => content !== "")
+            .map(({ key }) => key)
+        : [];
+
+    return sections
+      .map(({ key }) => key)
+      .filter(
+        (key) =>
+          !savedKeys.includes(key) && getValues(`contents.${key}`)?.trim(),
+      );
+  };
+
+  // 서버는 보내지 않은 칸을 기록법에서 뺀다. 오래된 내용으로 저장하면 다른 곳에서 더한 칸이
+  // 빠지므로 최신 내용을 받은 뒤에 연다.
+  const editTemplate = async (id: number) => {
+    setHasEditorError(false);
+    setIsOpeningEditor(true);
+    const latest = await refetchCustom();
+    setIsOpeningEditor(false);
+
+    if (!latest) {
+      setHasEditorError(true);
+      return;
+    }
+    const target = latest.find((candidate) => candidate.id === id);
+    if (target) {
+      onEditTemplate(target, { unsavedKeys: findUnsavedKeys(target) });
+    }
+  };
+
+  const deleteTemplate = (target: CustomBookNoteTemplate) =>
+    onDeleteTemplate(target, {
+      // 이미 그 기록법으로 저장한 노트는 지운 뒤에도 계속 쓸 수 있다.
+      hasUnsavedText:
+        note?.customTemplate?.id !== target.id &&
+        findUnsavedKeys(target).length > 0,
+    });
   const writtenLabels =
     note?.sections
       .filter(({ content }) => content !== "")
@@ -248,19 +334,34 @@ function SaveBookNoteFields({
       <form onSubmit={(event) => handleSubmit(submit)(event)} noValidate>
         <FieldGroup>
           <div className="flex flex-col gap-2">
-            <Controller
-              name="templateId"
-              control={control}
-              render={({ field }) => (
-                <TemplateSelect
-                  id="book-note-template"
-                  value={field.value}
-                  options={options}
-                  onChange={field.onChange}
-                  disabled={isSaving}
+            <div className="flex items-end gap-1">
+              <Controller
+                name="templateId"
+                control={control}
+                render={({ field }) => (
+                  <TemplateSelect
+                    id="book-note-template"
+                    value={field.value}
+                    options={options}
+                    onChange={field.onChange}
+                    disabled={isSaving}
+                  />
+                )}
+              />
+              {selectedCustom ? (
+                <TemplateMenu
+                  name={selectedCustom.name}
+                  disabled={isSaving || isOpeningEditor}
+                  onEdit={() => editTemplate(selectedCustom.id)}
+                  onDelete={() => deleteTemplate(selectedCustom)}
                 />
-              )}
-            />
+              ) : null}
+            </div>
+            {hasEditorError ? (
+              <FieldError>
+                기록법을 불러오지 못했어요. 다시 시도해주세요.
+              </FieldError>
+            ) : null}
             {template?.description ? (
               <p className="text-sm leading-normal text-muted-foreground">
                 {template.description}

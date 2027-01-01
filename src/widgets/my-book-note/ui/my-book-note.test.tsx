@@ -621,3 +621,130 @@ it("내 기록법이 20개면 창을 열지 않고 지우라고 안내한다", a
   ).toBeTruthy();
   expect(screen.queryByRole("dialog")).toBeNull();
 });
+
+/** 내 기록법을 고르고 그 메뉴의 항목을 누른다. */
+const clickTemplateMenu = async (item: "수정" | "삭제") => {
+  fireEvent.click(
+    await screen.findByRole("button", { name: "소설 노트 메뉴" }),
+  );
+  const menu = within(
+    await screen.findByRole("dialog", { name: "소설 노트 메뉴" }),
+  );
+  fireEvent.click(menu.getByRole("button", { name: item }));
+};
+
+it("수정을 누르면 최신 기록법으로 열고, 뺀 칸의 저장된 글은 남긴다", async () => {
+  const [person, scene] = NOVEL.sections;
+  const latest = {
+    ...NOVEL,
+    sections: [person, scene, section("c_new", "다른 탭에서 추가")],
+  };
+  const updated = { ...latest, sections: [scene, latest.sections[2]] };
+  const custom = vi
+    .fn<() => Promise<CustomBookNoteTemplateDTO[]>>()
+    .mockResolvedValueOnce([NOVEL])
+    .mockResolvedValueOnce([latest])
+    .mockResolvedValue([updated]);
+  const put = vi.spyOn(apiClient, "put").mockResolvedValue(updated);
+  renderNote(
+    toNovelNote([written("c_a", "인물", "주인공"), written("c_b", "장면", "")]),
+    { custom },
+  );
+
+  await openForm("수정");
+  await clickTemplateMenu("수정");
+  const dialog = within(
+    await screen.findByRole("dialog", { name: "기록법 수정" }),
+  );
+  expect(
+    dialog.getByRole<HTMLInputElement>("textbox", { name: "3번째 칸 이름" })
+      .value,
+  ).toBe("다른 탭에서 추가");
+  fireEvent.click(dialog.getByRole("button", { name: "1번째 칸 메뉴" }));
+  fireEvent.click(await screen.findByRole("button", { name: "빼기" }));
+  await waitFor(() =>
+    expect(dialog.queryByRole("textbox", { name: "3번째 칸 이름" })).toBeNull(),
+  );
+  fireEvent.click(dialog.getByRole("button", { name: "저장" }));
+
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  // 저장된 글은 노트에 남으므로 묻지 않는다.
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(put).toHaveBeenCalledTimes(1);
+  expect(put.mock.calls[0][0]).toBe("/api/book-note/custom-templates/12");
+  expect(field("인물").value).toBe("주인공");
+  expect(screen.getByText(/기록법에서 뺀 칸이에요/)).toBeTruthy();
+  expect(field("다른 탭에서 추가").value).toBe("");
+});
+
+it("최신 기록법을 불러오지 못하면 수정 창을 열지 않고 알린다", async () => {
+  const custom = vi
+    .fn<() => Promise<CustomBookNoteTemplateDTO[]>>()
+    .mockResolvedValueOnce([NOVEL])
+    .mockRejectedValue(APIError.network());
+  renderNote(toNovelNote([written("c_a", "인물", "주인공")]), { custom });
+
+  await openForm("수정");
+  await clickTemplateMenu("수정");
+
+  expect(
+    await screen.findByText("기록법을 불러오지 못했어요. 다시 시도해주세요."),
+  ).toBeTruthy();
+  expect(screen.queryByRole("dialog", { name: "기록법 수정" })).toBeNull();
+  expect(field("인물").value).toBe("주인공");
+});
+
+const deleteNovel = async () => {
+  await clickTemplateMenu("삭제");
+  const dialog = within(await screen.findByRole("alertdialog"));
+  const warnsUnsaved = dialog.queryByText(/지금 쓰던 글은/) !== null;
+  fireEvent.click(dialog.getByRole("button", { name: "삭제" }));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  return { warnsUnsaved };
+};
+
+const novelThenNothing = () =>
+  vi
+    .fn<() => Promise<CustomBookNoteTemplateDTO[]>>()
+    .mockResolvedValueOnce([NOVEL])
+    .mockResolvedValue([]);
+
+it("새 노트에서 고른 기록법을 지우면 권하는 기록법으로 돌아간다", async () => {
+  vi.spyOn(apiClient, "delete").mockResolvedValue(undefined);
+  renderNote(null, { custom: novelThenNothing() });
+
+  await openForm("노트 쓰기");
+  write("한 문장", "남을 글");
+  await chooseTemplate("소설 노트");
+  write("인물", "쓰던 글");
+  const { warnsUnsaved } = await deleteNovel();
+
+  expect(warnsUnsaved).toBe(true);
+  await waitFor(() => expect(chosenTemplate()).toBe("한 문장 정리"));
+  expect(field("한 문장").value).toBe("남을 글");
+});
+
+it("이미 그 기록법으로 쓴 노트는 지운 뒤에도 계속 쓸 수 있다", async () => {
+  vi.spyOn(apiClient, "delete").mockResolvedValue(undefined);
+  renderNote(toNovelNote([written("c_a", "인물", "주인공")]), {
+    custom: novelThenNothing(),
+  });
+
+  await openForm("수정");
+  write("인물", "고치던 글");
+  const { warnsUnsaved } = await deleteNovel();
+
+  expect(warnsUnsaved).toBe(false);
+  await waitFor(() => expect(chosenTemplate()).toBe("소설 노트 (삭제함)"));
+  expect(field("인물").value).toBe("고치던 글");
+  // 지운 기록법은 다시 고치거나 지울 수 없다.
+  expect(screen.queryByRole("button", { name: /메뉴$/ })).toBeNull();
+});
+
+it("기본 기록법에는 메뉴가 없다", async () => {
+  renderNote(null, { custom: async () => [NOVEL] });
+
+  await openForm("노트 쓰기");
+
+  expect(screen.queryByRole("button", { name: /메뉴$/ })).toBeNull();
+});
