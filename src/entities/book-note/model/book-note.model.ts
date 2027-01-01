@@ -28,6 +28,10 @@ export interface BookNoteTemplate {
   sections: BookNoteTemplateSection[];
 }
 
+/** 서버가 정한 한 사람의 내 기록법 상한. */
+export const CUSTOM_BOOK_NOTE_TEMPLATE_MAX_COUNT = 20;
+export const CUSTOM_BOOK_NOTE_TEMPLATE_LIMIT_MESSAGE = `${CUSTOM_BOOK_NOTE_TEMPLATE_MAX_COUNT}개까지 만들 수 있어요. 안 쓰는 기록법을 지워주세요.`;
+
 /** 사용자가 만든 기록법. */
 export interface CustomBookNoteTemplate {
   id: number;

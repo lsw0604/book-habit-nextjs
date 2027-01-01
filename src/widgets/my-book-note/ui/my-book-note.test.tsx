@@ -545,3 +545,79 @@ it("내 기록법을 불러오지 못하면 폼 대신 다시 시도하게 한�
   await screen.findByRole("combobox", { name: "기록법" });
   expect(field("인물").value).toBe("주인공");
 });
+
+const openTemplateForm = async () => {
+  clickButton("내 기록법 만들기");
+  return within(
+    await screen.findByRole("dialog", { name: "내 기록법 만들기" }),
+  );
+};
+
+it("만든 기록법이 바로 골라지고, 노트는 저장되지 않으며 쓰던 글이 남는다", async () => {
+  const custom = vi
+    .fn<() => Promise<CustomBookNoteTemplateDTO[]>>()
+    .mockResolvedValueOnce([])
+    .mockResolvedValue([NOVEL]);
+  const post = vi.spyOn(apiClient, "post").mockResolvedValue(NOVEL);
+  const put = vi.spyOn(apiClient, "put");
+  renderNote(null, { custom });
+
+  await openForm("노트 쓰기");
+  write("한 문장", "쓰던 글");
+  const dialog = await openTemplateForm();
+  const typeIn = (name: string, value: string) =>
+    fireEvent.change(dialog.getByRole("textbox", { name }), {
+      target: { value },
+    });
+  typeIn("이름", "소설 노트");
+  typeIn("1번째 칸 이름", "인물");
+  fireEvent.click(dialog.getByRole("button", { name: "만들기" }));
+
+  await waitFor(() => expect(chosenTemplate()).toBe("소설 노트"));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(post).toHaveBeenCalledTimes(1);
+  expect(put).not.toHaveBeenCalled();
+  expect(field("인물").value).toBe("");
+
+  await chooseTemplate("한 문장 정리");
+  await screen.findByText("한 문장으로 줄여요.");
+  expect(field("한 문장").value).toBe("쓰던 글");
+});
+
+it("내 기록법이 있을 때만 목록을 두 묶음으로 나눈다", async () => {
+  renderNote(null, { custom: async () => [NOVEL] });
+
+  await openForm("노트 쓰기");
+  fireEvent.click(screen.getByRole("combobox", { name: "기록법" }));
+  const groups = await screen.findAllByRole("group");
+  expect(groups.map(({ textContent }) => textContent?.slice(0, 7))).toEqual([
+    "내 기록법소설",
+    "기본 기록법자",
+  ]);
+});
+
+it("내 기록법이 없으면 묶음 제목이 없다", async () => {
+  renderNote(null);
+
+  await openForm("노트 쓰기");
+  fireEvent.click(screen.getByRole("combobox", { name: "기록법" }));
+  await screen.findByRole("option", { name: "자유 노트" });
+  expect(screen.queryByText("기본 기록법")).toBeNull();
+});
+
+it("내 기록법이 20개면 창을 열지 않고 지우라고 안내한다", async () => {
+  renderNote(null, {
+    custom: async () =>
+      Array.from({ length: 20 }, (_, index) => ({ ...NOVEL, id: index + 1 })),
+  });
+
+  await openForm("노트 쓰기");
+  clickButton("내 기록법 만들기");
+
+  expect(
+    await screen.findByText(
+      "20개까지 만들 수 있어요. 안 쓰는 기록법을 지워주세요.",
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

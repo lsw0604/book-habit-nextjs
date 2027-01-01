@@ -1,15 +1,18 @@
 "use client";
 
-import { ImportIcon } from "lucide-react";
+import { ImportIcon, PlusIcon } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Controller, useWatch } from "react-hook-form";
 
 import {
+  CUSTOM_BOOK_NOTE_TEMPLATE_LIMIT_MESSAGE,
+  CUSTOM_BOOK_NOTE_TEMPLATE_MAX_COUNT,
   getBookNoteTemplateId,
   useFetchBookNoteTemplates,
   useFetchCustomBookNoteTemplates,
   type BookNote,
   type BookNoteTemplate,
+  type BookNoteTemplateId,
   type BookNoteTemplateSection,
   type CustomBookNoteTemplate,
 } from "@/entities/book-note";
@@ -32,7 +35,6 @@ import {
   DialogTitle,
   FieldError,
   FieldGroup,
-  FormSelect,
   FormTextarea,
   QueryState,
   Skeleton,
@@ -46,6 +48,7 @@ import {
 } from "../lib";
 import type { BookNoteMaterial, SaveBookNoteFormValues } from "../model";
 import { MaterialPicker } from "./material-picker";
+import { TemplateSelect } from "./template-select";
 
 const REMOVED_SECTION_HINT =
   "기록법에서 뺀 칸이에요. 비우고 저장하면 사라져요.";
@@ -56,6 +59,14 @@ interface SaveBookNoteFormProps {
   note: BookNote | null;
   /** 칸에 가져와 넣을 수 있는 글. 비었으면 가져오기 버튼을 보이지 않는다. */
   materials: readonly BookNoteMaterial[];
+  /**
+   * 내 기록법을 만들 창을 연다. 창은 이 폼 밖에서 그려야 한다. 안에 두면 창 안의 submit이
+   * React 트리를 따라 올라와 쓰던 노트까지 저장한다.
+   */
+  onCreateTemplate: (context: {
+    /** 만든 기록법을 이 폼에서 고른다. */
+    select: (id: BookNoteTemplateId) => void;
+  }) => void;
   onSaved: () => void;
   onCancel: () => void;
 }
@@ -120,6 +131,7 @@ function SaveBookNoteFields({
   materials,
   builtIn,
   custom,
+  onCreateTemplate,
   onSaved,
   onCancel,
 }: SaveBookNoteFormProps & {
@@ -161,6 +173,21 @@ function SaveBookNoteFields({
 
   // 버튼이 꺼지기 전에 연달아 눌러도 한 번만 보낸다.
   const isSavingRef = useRef(false);
+
+  const isTemplateLimitReached =
+    custom.length >= CUSTOM_BOOK_NOTE_TEMPLATE_MAX_COUNT;
+  const [isLimitAsked, setIsLimitAsked] = useState(false);
+
+  const createTemplate = () => {
+    if (isTemplateLimitReached) {
+      setIsLimitAsked(true);
+      return;
+    }
+    // 만든 직후에는 목록이 아직 바뀌기 전이라 검사하지 않고 값만 바꾼다.
+    onCreateTemplate({
+      select: (id) => setValue("templateId", id, { shouldDirty: true }),
+    });
+  };
 
   const templateId = useWatch({ control, name: "templateId" });
   const template = options.find(({ id }) => id === templateId);
@@ -225,22 +252,34 @@ function SaveBookNoteFields({
               name="templateId"
               control={control}
               render={({ field }) => (
-                <FormSelect
+                <TemplateSelect
                   id="book-note-template"
-                  label="기록법"
                   value={field.value}
-                  onChange={(value) => value !== null && field.onChange(value)}
-                  options={options.map(({ id, name, deleted }) => ({
-                    value: id,
-                    label: deleted ? `${name} (삭제함)` : name,
-                  }))}
+                  options={options}
+                  onChange={field.onChange}
                   disabled={isSaving}
                 />
               )}
             />
-            <p className="text-sm leading-normal text-muted-foreground">
-              {template?.description}
-            </p>
+            {template?.description ? (
+              <p className="text-sm leading-normal text-muted-foreground">
+                {template.description}
+              </p>
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              // 글자의 왼쪽 끝을 선택 칸에 맞춘다.
+              className="-ml-3 self-start"
+              disabled={isSaving}
+              onClick={createTemplate}
+            >
+              <PlusIcon />내 기록법 만들기
+            </Button>
+            {isLimitAsked && isTemplateLimitReached ? (
+              <FieldError>{CUSTOM_BOOK_NOTE_TEMPLATE_LIMIT_MESSAGE}</FieldError>
+            ) : null}
           </div>
 
           {template?.sections.map((section) => {
