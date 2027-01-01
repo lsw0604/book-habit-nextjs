@@ -1,7 +1,10 @@
-import { isBefore, startOfDay } from "date-fns";
 import { z } from "zod";
 
-import { Gender } from "@/entities/user";
+import {
+  userBirthdaySchema,
+  userGenderSchema,
+  userNameSchema,
+} from "@/entities/user";
 
 export const registerSchema = z
   .object({
@@ -32,27 +35,18 @@ export const registerSchema = z
         }
       }),
     checkPassword: z.string().min(8, "비밀번호는 최소 8자 이상이어야 합니다."),
-    name: z.string().min(2, "이름은 최소 2자 이상이어야 합니다."),
-    gender: z.enum([Gender.MALE, Gender.FEMALE], {
-      message: "성별은 남자 또는 여자여야 합니다.",
-    }),
-    birthday: z
-      .date()
+    name: userNameSchema,
+    // 미리 골라 두면 건드리지 않은 사람도 그 성별로 저장되고, 서버는 저장한 성별을 지우지 못한다.
+    gender: userGenderSchema
+      .nullable()
+      .refine((value): boolean => value !== null, {
+        message: "성별을 골라주세요.",
+      }),
+    // 처음에는 비어 있는 칸이라 `undefined`를 받되, 비운 채로는 가입할 수 없다.
+    birthday: userBirthdaySchema
       .optional()
-      .superRefine((value, ctx) => {
-        if (value === undefined) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "생년월일을 입력해주세요.",
-          });
-        }
-
-        if (value && !isBefore(value, startOfDay(new Date()))) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "생년월일은 오늘보다 이전 날짜여야합니다.",
-          });
-        }
+      .refine((value) => value !== undefined, {
+        message: "생년월일을 입력해주세요.",
       }),
   })
   .refine((data) => data.password === data.checkPassword, {
@@ -67,6 +61,6 @@ export const DEFAULT_REGISTER: RegisterType = {
   password: "",
   checkPassword: "",
   name: "",
-  gender: Gender.MALE,
+  gender: null,
   birthday: undefined,
 };

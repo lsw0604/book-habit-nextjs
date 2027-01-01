@@ -38,8 +38,8 @@
 | 메소드 | 경로 | 규칙 | 위치 |
 |---|---|---|---|
 | GET | `/api/user/{id}` | 2 | `entities/user` — 본인 ID만(403) |
-| PATCH | `/api/user/{id}` | 1 | `features/update-profile` |
-| DELETE | `/api/user/{id}` | 1 | `features/delete-account` |
+| PATCH | `/api/user/{id}` | 1 | **`features/update-profile`** |
+| DELETE | `/api/user/{id}` | 1 | **`features/delete-account`** |
 
 유저 목록·생성 경로는 없다(아래 "닫힘" 참조). 내 정보 조회는 `GET /api/auth/me`를 쓴다
 (ID를 모르는 상태에서도 되므로).

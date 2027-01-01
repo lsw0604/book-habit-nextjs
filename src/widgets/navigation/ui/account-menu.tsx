@@ -1,6 +1,6 @@
 "use client";
 
-import { UserIcon } from "lucide-react";
+import { SettingsIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -47,15 +47,13 @@ export function AccountMenu() {
 function MemberMenu({ user }: { user: User }) {
   const [open, setOpen] = useState(false);
   const getIsLoggingOut = useGetIsLoggingOut();
+  // 로그아웃 요청 중에 닫히면 실패해도 안내를 볼 곳이 없다.
+  const changeOpen = (next: boolean) => {
+    if (next || !getIsLoggingOut()) setOpen(next);
+  };
 
   return (
-    <Popover
-      open={open}
-      // 로그아웃 요청 중에 닫히면 실패해도 안내를 볼 곳이 없다.
-      onOpenChange={(next) => {
-        if (next || !getIsLoggingOut()) setOpen(next);
-      }}
-    >
+    <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger
         render={
           <Button
@@ -85,7 +83,21 @@ function MemberMenu({ user }: { user: User }) {
           )}
         </div>
         <Separator />
-        <LogoutButton />
+        <div className="flex flex-col">
+          <Link
+            href="/settings"
+            // 메뉴는 화면을 옮겨도 남는 셸에 있어 직접 닫아야 한다.
+            onClick={() => changeOpen(false)}
+            className={cn(
+              buttonVariants({ variant: "ghost" }),
+              "w-full justify-start px-3",
+            )}
+          >
+            <SettingsIcon className="size-5" aria-hidden />
+            설정
+          </Link>
+          <LogoutButton />
+        </div>
       </PopoverContent>
     </Popover>
   );
