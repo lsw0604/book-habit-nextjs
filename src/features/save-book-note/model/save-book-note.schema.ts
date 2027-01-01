@@ -1,31 +1,30 @@
 import { z } from "zod";
 
-import type {
-  BookNoteTemplate,
-  BookNoteTemplateKey,
-} from "@/entities/book-note";
+import type { BookNoteTemplateId } from "@/entities/book-note";
+
+import type { BookNoteTemplateOption } from "./book-note-template-option.model";
 
 /**
- * 칸 구성과 상한이 서버에서 오므로 스키마도 템플릿을 받아 만든다.
+ * 칸 구성과 상한이 서버에서 오므로 스키마도 기록법 목록을 받아 만든다.
  *
  * `contents`에는 모든 기록법의 칸이 함께 들어 있다. 기록법을 바꿨다가 되돌려도 쓴 글이
  * 남게 하기 위해서다. 검사는 고른 기록법의 칸만 한다.
  */
 export const createSaveBookNoteSchema = (
-  templates: readonly BookNoteTemplate[],
+  options: readonly BookNoteTemplateOption[],
 ) =>
   z
     .object({
-      template: z.custom<BookNoteTemplateKey>(
-        (value) => templates.some(({ template }) => template === value),
+      templateId: z.custom<BookNoteTemplateId>(
+        (value) => options.some(({ id }) => id === value),
         { message: "기록법을 골라주세요." },
       ),
-      contents: z.record(z.string(), z.string().trim()),
+      // 폼을 연 뒤에 기록법에 더한 칸은 아직 값이 없을 수 있다.
+      contents: z.record(z.string(), z.string().trim().optional()),
     })
-    .superRefine(({ template, contents }, context) => {
+    .superRefine(({ templateId, contents }, context) => {
       const sections =
-        templates.find((candidate) => candidate.template === template)
-          ?.sections ?? [];
+        options.find(({ id }) => id === templateId)?.sections ?? [];
 
       if (sections.every(({ key }) => !contents[key])) {
         context.addIssue({

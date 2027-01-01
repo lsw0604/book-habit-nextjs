@@ -6,11 +6,8 @@ import type { BookNote } from "../model";
 export const toBookNoteViewModel = (dto: BookNoteDTO): BookNote => ({
   myBookId: dto.myBookId,
   template: dto.template,
-  sections: dto.sections.map(({ key, label, content }) => ({
-    key,
-    label,
-    content,
-  })),
+  customTemplate: dto.customTemplate,
+  sections: dto.sections,
   updatedAt: normalizedDate(dto.updatedAt),
 });
 

@@ -191,7 +191,12 @@ const QUOTE: QuoteDTO = {
   createdAt: "2026-01-03T05:00:00.000Z",
 };
 
-const NOTE = { myBookId: 7, template: "FREE", sections: [] } as unknown;
+const NOTE = {
+  myBookId: 7,
+  template: "FREE",
+  customTemplate: null,
+  sections: [],
+} as unknown;
 
 it.each<[string, Partial<RemovalSetup>, RegExp]>([
   ["인용구만 있는", { quotes: async () => [QUOTE] }, /^인용구 1개도 함께/],

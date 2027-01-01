@@ -80,8 +80,14 @@ const TEMPLATES: BookNoteTemplateDTO[] = [
 const NOTE: BookNoteDTO = {
   myBookId: 7,
   template: "FREE",
+  customTemplate: null,
   sections: [
-    { key: "body", label: "노트", content: "남긴 생각", updatedAt: null },
+    {
+      ...TEMPLATES[0].sections[0],
+      content: "남긴 생각",
+      removed: false,
+      updatedAt: null,
+    },
   ],
   createdAt: "2026-01-03T05:00:00.000Z",
   updatedAt: "2026-01-03T05:00:00.000Z",
@@ -106,6 +112,7 @@ const renderDetail = (server: Server) => {
     "/api/my-book-tag": () => [],
     "/api/quote": () => server.quotes,
     "/api/book-note/templates": () => TEMPLATES,
+    "/api/book-note/custom-templates": () => [],
     "/api/book-note/by-my-book/7": () => server.note,
     "/api/reading-log": () => ({
       meta: { hasNextPage: false },

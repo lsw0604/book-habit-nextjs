@@ -11,6 +11,7 @@ import {
   bookNoteQueryKeys,
   type BookNoteDTO,
   type BookNoteTemplateDTO,
+  type CustomBookNoteTemplateDTO,
 } from "@/entities/book-note";
 import type { QuoteDTO } from "@/entities/quote";
 import type { ReadingLogListItemDTO } from "@/entities/reading-log";
@@ -20,6 +21,7 @@ import { renderWithClient } from "@test/render-hook-with-client";
 import { MyBookNote } from "./my-book-note";
 
 const NOTE_URL = "/api/book-note/by-my-book/7";
+const CUSTOM_URL = "/api/book-note/custom-templates";
 const NOTE_KEY = bookNoteQueryKeys.byMyBook(7).queryKey;
 
 const section = (key: string, label: string) => ({
@@ -29,6 +31,13 @@ const section = (key: string, label: string) => ({
   placeholder: "",
   maxLength: 1000,
 });
+
+const written = (
+  key: string,
+  label: string,
+  content: string,
+  removed = false,
+) => ({ ...section(key, label), content, removed, updatedAt: null });
 
 /** 권하는 기록법이 첫 번째가 아니어야 "첫 번째를 고른 것"과 구분된다. */
 const TEMPLATES: BookNoteTemplateDTO[] = [
@@ -51,9 +60,10 @@ const TEMPLATES: BookNoteTemplateDTO[] = [
 const toNote = (summary: string, reason: string): BookNoteDTO => ({
   myBookId: 7,
   template: "ONE_SENTENCE",
+  customTemplate: null,
   sections: [
-    { key: "summary", label: "한 문장", content: summary, updatedAt: null },
-    { key: "reason", label: "이유", content: reason, updatedAt: null },
+    written("summary", "한 문장", summary),
+    written("reason", "이유", reason),
   ],
   createdAt: "2026-01-03T05:00:00.000Z",
   updatedAt: "2026-01-03T05:00:00.000Z",
@@ -86,7 +96,26 @@ const toLog = (
   book: { title: "책", thumbnail: null },
 });
 
+const NOVEL: CustomBookNoteTemplateDTO = {
+  id: 12,
+  name: "소설 노트",
+  description: "",
+  sections: [section("c_a", "인물"), section("c_b", "장면")],
+};
+
+/** 내 기록법 "소설 노트"로 쓴 노트. */
+const toNovelNote = (
+  sections: BookNoteDTO["sections"],
+  deleted = false,
+): BookNoteDTO => ({
+  ...toNote("", ""),
+  template: "CUSTOM",
+  customTemplate: { id: 12, name: "소설 노트", deleted },
+  sections,
+});
+
 interface Setup {
+  custom?: () => Promise<CustomBookNoteTemplateDTO[]>;
   templates?: () => Promise<BookNoteTemplateDTO[]>;
   quotes?: () => Promise<QuoteDTO[]>;
   logs?: ReadingLogListItemDTO[];
@@ -96,12 +125,14 @@ const renderNote = (
   note: BookNoteDTO | null,
   {
     templates = async () => TEMPLATES,
+    custom = async () => [],
     quotes = async () => [],
     logs = [],
   }: Setup = {},
 ) => {
   const get = vi.spyOn(apiClient, "get").mockImplementation((url) => {
     if (url === NOTE_URL) return Promise.resolve(note) as never;
+    if (url === CUSTOM_URL) return custom() as never;
     if (url === "/api/quote") return quotes() as never;
     if (url === "/api/reading-log") {
       const page = { meta: { hasNextPage: false }, items: logs };
@@ -125,6 +156,12 @@ const openForm = async (buttonName: string) => {
   fireEvent.click(await screen.findByRole("button", { name: buttonName }));
   await screen.findByRole("combobox", { name: "기록법" });
 };
+
+/** base-ui는 펼침 화살표도 글자로 넣는다. */
+const chosenTemplate = () =>
+  screen
+    .getByRole("combobox", { name: "기록법" })
+    .textContent?.replace("▼", "");
 
 const chooseTemplate = async (name: string) => {
   fireEvent.click(screen.getByRole("combobox", { name: "기록법" }));
@@ -425,4 +462,86 @@ it("넣자마자 다른 칸에서 다시 열어도 고른 것 없이 시작한�
       .getAllByRole("checkbox")
       .map((checkbox) => checkbox.getAttribute("aria-checked")),
   ).toEqual(["false", "false", "false", "false"]);
+});
+
+it("내 기록법으로 쓴 노트를 그 기록법으로 열고, 고친 칸만 저장한다", async () => {
+  const note = toNovelNote([
+    written("c_a", "인물", "주인공"),
+    written("c_b", "장면", ""),
+    written("c_c", "문체", "간결함", true),
+  ]);
+  const put = vi.spyOn(apiClient, "put").mockResolvedValue(note);
+  renderNote(note, { custom: async () => [NOVEL] });
+
+  await openForm("수정");
+  expect(chosenTemplate()).toBe("소설 노트");
+  expect(field("인물").value).toBe("주인공");
+  expect(field("문체").value).toBe("간결함");
+  expect(
+    screen.getByText(
+      "문체 질문 기록법에서 뺀 칸이에요. 비우고 저장하면 사라져요.",
+    ),
+  ).toBeTruthy();
+  write("장면", "첫 장면");
+  clickButton("저장");
+
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(put).toHaveBeenCalledWith(NOTE_URL, {
+    template: "CUSTOM",
+    customTemplateId: 12,
+    sections: [{ key: "c_b", content: "첫 장면" }],
+  });
+});
+
+it("지운 기록법으로 쓴 노트도 계속 고칠 수 있다", async () => {
+  const put = vi.spyOn(apiClient, "put");
+  renderNote(toNovelNote([written("c_a", "인물", "주인공")], true));
+
+  await openForm("수정");
+  expect(chosenTemplate()).toBe("소설 노트 (삭제함)");
+  expect(field("인물").value).toBe("주인공");
+  clickButton("저장");
+
+  await screen.findByRole("button", { name: "수정" });
+  expect(put).not.toHaveBeenCalled();
+});
+
+it("내 기록법끼리 바꿔도 지워지는 글을 먼저 확인한다", async () => {
+  const put = vi.spyOn(apiClient, "put");
+  const other = {
+    ...NOVEL,
+    id: 13,
+    name: "업무 책",
+    sections: [section("c_x", "배운 것")],
+  };
+  renderNote(toNovelNote([written("c_a", "인물", "주인공")]), {
+    custom: async () => [NOVEL, other],
+  });
+
+  await openForm("수정");
+  await chooseTemplate("업무 책");
+  write("배운 것", "글");
+  clickButton("저장");
+
+  const dialog = await screen.findByRole("alertdialog");
+  expect(within(dialog).getByText(/'인물'의 내용이 삭제됩니다/)).toBeTruthy();
+  expect(put).not.toHaveBeenCalled();
+});
+
+// "없음"으로 보면 쓰던 기록법이 지운 것으로 잘못 보인다.
+it("내 기록법을 불러오지 못하면 폼 대신 다시 시도하게 한다", async () => {
+  const custom = vi
+    .fn<() => Promise<CustomBookNoteTemplateDTO[]>>()
+    .mockRejectedValueOnce(APIError.network())
+    .mockResolvedValue([NOVEL]);
+  renderNote(toNovelNote([written("c_a", "인물", "주인공")]), { custom });
+
+  fireEvent.click(await screen.findByRole("button", { name: "수정" }));
+  await screen.findByText("기록법을 불러오지 못했어요");
+  expect(screen.queryByRole("combobox", { name: "기록법" })).toBeNull();
+  clickButton("다시 시도");
+
+  await screen.findByRole("combobox", { name: "기록법" });
+  expect(field("인물").value).toBe("주인공");
 });

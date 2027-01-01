@@ -92,6 +92,31 @@
         ],
         "type": "object"
       },
+      "BookNoteCustomTemplateDto": {
+        "properties": {
+          "deleted": {
+            "description": "삭제한 템플릿인지. true면 내 템플릿 목록에는 없지만 이 노트는 계속 고칠 수 있다",
+            "example": false,
+            "type": "boolean"
+          },
+          "id": {
+            "description": "내 템플릿 ID",
+            "example": 12,
+            "type": "integer"
+          },
+          "name": {
+            "description": "템플릿 이름",
+            "example": "소설 노트",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "deleted"
+        ],
+        "type": "object"
+      },
       "BookNoteResponseDto": {
         "properties": {
           "createdAt": {
@@ -99,13 +124,23 @@
             "format": "date-time",
             "type": "string"
           },
+          "customTemplate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookNoteCustomTemplateDto"
+              }
+            ],
+            "description": "template이 CUSTOM이면 그 내 템플릿, 아니면 null",
+            "nullable": true,
+            "type": "object"
+          },
           "myBookId": {
             "description": "MyBook ID",
             "example": 1,
             "type": "integer"
           },
           "sections": {
-            "description": "템플릿 정의 순서대로 모든 섹션. 쓰지 않은 섹션도 content 빈 문자열로 들어 있다.",
+            "description": "템플릿 정의 순서대로 모든 섹션. 쓰지 않은 섹션도 content 빈 문자열로 들어 있다. 템플릿에서 뺀 섹션은 내용이 있을 때만 맨 뒤에 붙는다.",
             "items": {
               "$ref": "#/components/schemas/BookNoteSectionResponseDto"
             },
@@ -118,7 +153,8 @@
               "BON_KKAE_JEOK",
               "KWL",
               "THREE_TWO_ONE",
-              "FREE"
+              "FREE",
+              "CUSTOM"
             ],
             "type": "string"
           },
@@ -131,6 +167,7 @@
         "required": [
           "myBookId",
           "template",
+          "customTemplate",
           "sections",
           "createdAt",
           "updatedAt"
@@ -145,13 +182,9 @@
             "type": "string"
           },
           "key": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/BookNoteSectionKey"
-              }
-            ],
-            "description": "섹션 key. 고른 템플릿에 속한 key만 받는다(GET /book-note/templates 참고)",
-            "example": "seen"
+            "description": "섹션 key. 고른 템플릿에 속한 key만 받는다(GET /book-note/templates, GET /book-note/custom-templates 참고). 템플릿에서 뺀 섹션에는 이 노트에 내용이 있을 때만 쓸 수 있고, 비우는 것은 언제나 된다.",
+            "example": "seen",
+            "type": "string"
           }
         },
         "required": [
@@ -185,18 +218,33 @@
             "type": "string"
           },
           "key": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/BookNoteSectionKey"
-              }
-            ],
-            "description": "섹션 key",
-            "example": "seen"
+            "description": "섹션 key. 내 템플릿의 key는 서버가 만든 값이다",
+            "example": "seen",
+            "type": "string"
           },
           "label": {
             "description": "섹션 이름",
             "example": "본 것",
             "type": "string"
+          },
+          "maxLength": {
+            "description": "최대 글자 수",
+            "example": 1000,
+            "type": "integer"
+          },
+          "placeholder": {
+            "description": "입력란 placeholder",
+            "type": "string"
+          },
+          "prompt": {
+            "description": "입력란 위에 보여줄 안내 질문",
+            "example": "책에서 중요하게 본 내용은 무엇인가요?",
+            "type": "string"
+          },
+          "removed": {
+            "description": "템플릿에서 뺀 섹션인지. 기본 템플릿은 항상 false",
+            "example": false,
+            "type": "boolean"
           },
           "updatedAt": {
             "description": "이 섹션을 마지막으로 쓴 시각. 아직 쓰지 않았으면 null",
@@ -208,6 +256,10 @@
         "required": [
           "key",
           "label",
+          "prompt",
+          "placeholder",
+          "maxLength",
+          "removed",
           "content",
           "updatedAt"
         ],
@@ -292,6 +344,32 @@
           "prompt",
           "placeholder",
           "maxLength"
+        ],
+        "type": "object"
+      },
+      "CreateCustomBookNoteTemplateDto": {
+        "properties": {
+          "description": {
+            "description": "템플릿 설명. 100자까지. 생략하면 빈 문자열",
+            "example": "소설을 읽고 쓰는 노트",
+            "type": "string"
+          },
+          "name": {
+            "description": "템플릿 이름. 1~30자",
+            "example": "소설 노트",
+            "type": "string"
+          },
+          "sections": {
+            "description": "섹션 1~10개. 배열 순서가 화면 순서다.",
+            "items": {
+              "$ref": "#/components/schemas/CustomTemplateSectionInputDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "sections"
         ],
         "type": "object"
       },
@@ -449,6 +527,94 @@
           "startTime",
           "endTime",
           "date"
+        ],
+        "type": "object"
+      },
+      "CustomBookNoteTemplateResponseDto": {
+        "properties": {
+          "description": {
+            "description": "템플릿 설명. 없으면 빈 문자열",
+            "example": "",
+            "type": "string"
+          },
+          "id": {
+            "description": "템플릿 ID",
+            "example": 12,
+            "type": "integer"
+          },
+          "name": {
+            "description": "템플릿 이름",
+            "example": "소설 노트",
+            "type": "string"
+          },
+          "sections": {
+            "description": "화면에 보여줄 순서대로. 템플릿에서 뺀 섹션은 없다.",
+            "items": {
+              "$ref": "#/components/schemas/CustomBookNoteTemplateSectionDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "sections"
+        ],
+        "type": "object"
+      },
+      "CustomBookNoteTemplateSectionDto": {
+        "properties": {
+          "key": {
+            "description": "섹션 key. 서버가 만들고, 제목을 바꿔도 바뀌지 않는다",
+            "example": "c_9f2a61c07be4d835",
+            "type": "string"
+          },
+          "label": {
+            "description": "섹션 이름",
+            "example": "인물",
+            "type": "string"
+          },
+          "maxLength": {
+            "description": "최대 글자 수",
+            "example": 1000,
+            "type": "integer"
+          },
+          "placeholder": {
+            "description": "입력란 placeholder. 사용자 템플릿은 항상 빈 문자열",
+            "example": "",
+            "type": "string"
+          },
+          "prompt": {
+            "description": "입력란 위에 보여줄 안내 질문. 없으면 빈 문자열",
+            "example": "가장 기억에 남는 인물은?",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "prompt",
+          "placeholder",
+          "maxLength"
+        ],
+        "type": "object"
+      },
+      "CustomTemplateSectionInputDto": {
+        "properties": {
+          "label": {
+            "description": "섹션 이름. 1~30자",
+            "example": "인물",
+            "type": "string"
+          },
+          "prompt": {
+            "description": "안내 질문. 100자까지. 생략하면 빈 문자열",
+            "example": "가장 기억에 남는 인물은?",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
         ],
         "type": "object"
       },
@@ -1424,6 +1590,55 @@
         ],
         "type": "object"
       },
+      "UpdateCustomBookNoteTemplateDto": {
+        "properties": {
+          "description": {
+            "description": "템플릿 설명. 100자까지. 생략하면 빈 문자열",
+            "example": "소설을 읽고 쓰는 노트",
+            "type": "string"
+          },
+          "name": {
+            "description": "템플릿 이름. 1~30자",
+            "example": "소설 노트",
+            "type": "string"
+          },
+          "sections": {
+            "description": "바꾼 뒤의 섹션 전체 1~10개. 배열 순서가 화면 순서다. 보내지 않은 섹션은 템플릿에서 빠지고, 이미 내용을 쓴 노트에만 남는다.",
+            "items": {
+              "$ref": "#/components/schemas/UpdateCustomTemplateSectionInputDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "sections"
+        ],
+        "type": "object"
+      },
+      "UpdateCustomTemplateSectionInputDto": {
+        "properties": {
+          "key": {
+            "description": "고칠 섹션의 key. 생략하면 새 섹션을 만든다",
+            "example": "c_9f2a61c07be4d835",
+            "type": "string"
+          },
+          "label": {
+            "description": "섹션 이름. 1~30자",
+            "example": "인물",
+            "type": "string"
+          },
+          "prompt": {
+            "description": "안내 질문. 100자까지. 생략하면 빈 문자열",
+            "example": "가장 기억에 남는 인물은?",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "type": "object"
+      },
       "UpdateMyBookDto": {
         "properties": {
           "currentPage": {
@@ -1562,6 +1777,11 @@
       },
       "UpsertBookNoteDto": {
         "properties": {
+          "customTemplateId": {
+            "description": "내 템플릿 ID. template이 CUSTOM이면 필수이고, 아니면 보낼 수 없다.",
+            "example": 12,
+            "type": "integer"
+          },
           "sections": {
             "description": "저장할 섹션. 보낸 섹션만 바뀌고 보내지 않은 섹션은 그대로다(부분 저장). 템플릿을 바꾸면 기존 섹션은 모두 지워진다.",
             "items": {
@@ -1570,13 +1790,14 @@
             "type": "array"
           },
           "template": {
-            "description": "기록법 템플릿",
+            "description": "기록법 템플릿. 내 템플릿은 CUSTOM이고 customTemplateId를 함께 보낸다.",
             "enum": [
               "ONE_SENTENCE",
               "BON_KKAE_JEOK",
               "KWL",
               "THREE_TWO_ONE",
-              "FREE"
+              "FREE",
+              "CUSTOM"
             ],
             "type": "string"
           }
@@ -2322,7 +2543,7 @@
             "content": {
               "application/json": {
                 "example": {
-                  "message": "myBookId가 정수가 아님, 또는 템플릿에 없는 섹션 key, 섹션 중복, 또는 섹션 글자 수 초과",
+                  "message": "myBookId가 정수가 아님, 또는 템플릿에 없는 섹션 key, 섹션 중복, 섹션 글자 수 초과, 또는 CUSTOM과 customTemplateId의 짝이 맞지 않음",
                   "statusCode": 400,
                   "success": false
                 },
@@ -2331,7 +2552,7 @@
                 }
               }
             },
-            "description": "myBookId가 정수가 아님, 또는 템플릿에 없는 섹션 key, 섹션 중복, 또는 섹션 글자 수 초과"
+            "description": "myBookId가 정수가 아님, 또는 템플릿에 없는 섹션 key, 섹션 중복, 섹션 글자 수 초과, 또는 CUSTOM과 customTemplateId의 짝이 맞지 않음"
           },
           "401": {
             "content": {
@@ -2352,7 +2573,7 @@
             "content": {
               "application/json": {
                 "example": {
-                  "message": "서재 항목이 없거나 본인 것이 아님",
+                  "message": "서재 항목이나 내 템플릿이 없거나 본인 것이 아님, 또는 삭제한 템플릿을 새로 고름",
                   "statusCode": 404,
                   "success": false
                 },
@@ -2361,7 +2582,7 @@
                 }
               }
             },
-            "description": "서재 항목이 없거나 본인 것이 아님"
+            "description": "서재 항목이나 내 템플릿이 없거나 본인 것이 아님, 또는 삭제한 템플릿을 새로 고름"
           }
         },
         "security": [
@@ -2370,6 +2591,363 @@
           }
         ],
         "summary": "독서 노트 저장 (없으면 생성, 있으면 교체)",
+        "tags": [
+          "BookNote"
+        ]
+      }
+    },
+    "/api/book-note/custom-templates": {
+      "get": {
+        "description": "만든 순서다. 삭제한 템플릿은 나오지 않는다.",
+        "operationId": "CustomBookNoteTemplateController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/CustomBookNoteTemplateResponseDto"
+                          },
+                          "type": "array"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "내 노트 템플릿 목록",
+        "tags": [
+          "BookNote"
+        ]
+      },
+      "post": {
+        "operationId": "CustomBookNoteTemplateController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomBookNoteTemplateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/CustomBookNoteTemplateResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 201,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "생성됨"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "이름·설명·섹션의 글자 수가 범위 밖이거나 섹션이 1~10개가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "이름·설명·섹션의 글자 수가 범위 밖이거나 섹션이 1~10개가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨, 또는 탈퇴한 계정",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨, 또는 탈퇴한 계정"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "템플릿이 이미 20개임",
+                  "statusCode": 409,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "템플릿이 이미 20개임"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "내 노트 템플릿 생성",
+        "tags": [
+          "BookNote"
+        ]
+      }
+    },
+    "/api/book-note/custom-templates/{id}": {
+      "delete": {
+        "description": "목록에서만 사라진다. 이미 쓴 노트는 계속 보고 고칠 수 있지만, 새 노트에는 쓸 수 없다.",
+        "operationId": "CustomBookNoteTemplateController_remove",
+        "parameters": [
+          {
+            "description": "내 템플릿 ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공 (응답 data 없음)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "템플릿이 없거나, 본인 것이 아니거나, 이미 삭제됨",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "템플릿이 없거나, 본인 것이 아니거나, 이미 삭제됨"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "내 노트 템플릿 삭제",
+        "tags": [
+          "BookNote"
+        ]
+      },
+      "put": {
+        "description": "이 템플릿으로 쓴 기존 노트에도 반영된다. 보내지 않은 섹션은 템플릿에서 빠지고, 이미 내용을 쓴 노트에만 남는다.",
+        "operationId": "CustomBookNoteTemplateController_update",
+        "parameters": [
+          {
+            "description": "내 템플릿 ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomBookNoteTemplateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/CustomBookNoteTemplateResponseDto"
+                        },
+                        "statusCode": {
+                          "example": 200,
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "id가 정수가 아님, 또는 글자 수나 섹션 수가 범위 밖, 또는 섹션 key가 이 템플릿의 것이 아니거나 중복됨",
+                  "statusCode": 400,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "id가 정수가 아님, 또는 글자 수나 섹션 수가 범위 밖, 또는 섹션 key가 이 템플릿의 것이 아니거나 중복됨"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "access_token 쿠키가 없거나 만료됨",
+                  "statusCode": 401,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "access_token 쿠키가 없거나 만료됨"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "템플릿이 없거나, 본인 것이 아니거나, 이미 삭제됨",
+                  "statusCode": 404,
+                  "success": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "템플릿이 없거나, 본인 것이 아니거나, 이미 삭제됨"
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
+        "summary": "내 노트 템플릿 수정 (전체 교체)",
         "tags": [
           "BookNote"
         ]
