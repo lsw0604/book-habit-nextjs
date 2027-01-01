@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import {
-  Gender,
   userBirthdaySchema,
   userGenderSchema,
   userNameSchema,
@@ -37,7 +36,12 @@ export const registerSchema = z
       }),
     checkPassword: z.string().min(8, "비밀번호는 최소 8자 이상이어야 합니다."),
     name: userNameSchema,
-    gender: userGenderSchema,
+    // 미리 골라 두면 건드리지 않은 사람도 그 성별로 저장되고, 서버는 저장한 성별을 지우지 못한다.
+    gender: userGenderSchema
+      .nullable()
+      .refine((value): boolean => value !== null, {
+        message: "성별을 골라주세요.",
+      }),
     // 처음에는 비어 있는 칸이라 `undefined`를 받되, 비운 채로는 가입할 수 없다.
     birthday: userBirthdaySchema
       .optional()
@@ -57,6 +61,6 @@ export const DEFAULT_REGISTER: RegisterType = {
   password: "",
   checkPassword: "",
   name: "",
-  gender: Gender.MALE,
+  gender: null,
   birthday: undefined,
 };

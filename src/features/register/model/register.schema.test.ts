@@ -25,6 +25,10 @@ describe("registerSchema", () => {
     ).toEqual(VALID);
   });
 
+  it("성별을 고르지 않으면 골라 달라고 막는다", () => {
+    expect(messages({ gender: null })).toEqual(["성별을 골라주세요."]);
+  });
+
   it("생년월일을 비우면 입력하라고 막는다", () => {
     expect(messages({ birthday: undefined })).toEqual([
       "생년월일을 입력해주세요.",
