@@ -46,7 +46,9 @@ export function TemplateSelect({
     ));
 
   return (
-    <div className="w-full min-w-0 space-y-2">
+    // `space-y`를 쓰면 Select가 뒤에 두는 숨은 input 때문에 아래에 빈 여백이 생겨, 옆의
+    // 메뉴 버튼이 어긋난다.
+    <div className="flex w-full min-w-0 flex-col gap-2">
       <Label htmlFor={id}>기록법</Label>
       <Select
         value={value}

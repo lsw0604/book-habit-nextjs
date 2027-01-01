@@ -15,7 +15,9 @@ interface TemplateSectionMenuProps {
   onRemove: () => void;
 }
 
-const itemClassName = "justify-start px-2.5 font-normal text-foreground";
+const itemClassName =
+  // 면을 깔면 마우스를 올린 항목처럼 보여 글씨만 흐리게 한다.
+  "justify-start px-2.5 font-normal text-foreground disabled:bg-transparent";
 
 /** 칸의 순서 바꾸기와 빼기. 여러 칸을 이어서 옮길 수 있게, 옮겨도 닫지 않는다. */
 export function TemplateSectionMenu({
@@ -27,6 +29,7 @@ export function TemplateSectionMenu({
   onRemove,
 }: TemplateSectionMenuProps) {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const upRef = useRef<HTMLButtonElement>(null);
   const downRef = useRef<HTMLButtonElement>(null);
   const name = `${position}번째 칸 메뉴`;
@@ -44,11 +47,22 @@ export function TemplateSectionMenu({
     }
   }, [open, isFirst, isLast]);
 
+  // 옮긴 칸이 창 밖으로 나가지 않게 한다. Chrome은 스스로 맞추지만 Safari는 그러지 않는다.
+  const positionRef = useRef(position);
+  useEffect(() => {
+    if (positionRef.current === position) return;
+    positionRef.current = position;
+    if (open) {
+      triggerRef.current?.closest("li")?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [open, position]);
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
           <Button
+            ref={triggerRef}
             variant="ghost"
             size="icon"
             className="absolute top-1.5 right-0 text-muted-foreground pointer-coarse:top-1"

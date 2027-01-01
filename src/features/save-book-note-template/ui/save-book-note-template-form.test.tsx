@@ -108,6 +108,24 @@ it("메뉴를 닫지 않고 이어서 옮기고, 바뀐 순서로 보낸다", as
   });
 });
 
+// Safari는 스크롤을 스스로 맞추지 않아, 여러 번 옮기면 그 칸이 창 밖으로 나간다.
+it("옮긴 칸이 보이게 스크롤한다", async () => {
+  const scrolled: string[] = [];
+  // jsdom에는 없는 함수다.
+  Element.prototype.scrollIntoView = function (this: Element) {
+    scrolled.push(this.querySelector("input")?.value ?? "");
+  };
+  renderForm();
+  await fillSections("인물", "장면");
+
+  await openMenu(2);
+  expect(scrolled).toEqual([]);
+  clickButton("위로");
+
+  await waitFor(() => expect(scrolled).toEqual(["장면"]));
+  Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+});
+
 it("가운데 칸을 빼도 나머지 칸의 글은 그대로다", async () => {
   renderForm();
   await fillSections("인물", "장면", "문체");
