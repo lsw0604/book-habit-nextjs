@@ -1,5 +1,8 @@
 # 작업 지시서: 내 기록법 (사용자 정의 노트 템플릿)
 
+> 2027-01-01에 만들기와 수정이 창에서 페이지로 바뀌었다. 지금 동작은
+> `docs/superpowers/specs/2027-01-01-note-template-page-design.md`를 본다. 아래 본문은 창으로 만들 때의 기록이다.
+
 > 지휘 세션이 쓰고 작업자는 고치지 않는다. 시작하기 전에 `docs/feature-recipe.md`와 `docs/briefs/book-note.md`를
 > 읽는다. 작성·수정을 묶은 코드 본보기는 `features/save-quote`, 삭제 창은 `features/delete-book-note`다.
 

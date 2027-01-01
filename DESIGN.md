@@ -616,7 +616,7 @@ radius는 요소 크기에 비례합니다. 카드가 없어서 큰 radius는 �
 - **긴 글 입력**은 `Textarea`를 쓰고, 라벨과 오류가 필요하면 `FormTextarea`를 쓴다. 글자 수(`limit`)와 안쪽
   버튼(`footerSlot`)은 줄 때만 한 테두리 안에 나온다. 글씨는 클래스가 아니라 `variant`로 고른다. 브라우저의
   `maxLength`는 붙여넣은 글을 말없이 자르므로 쓰지 않고 `limit`을 준다.
-- **밑줄 입력**은 내 기록법 창에서만 쓴다(`features/save-book-note-template`). 칸 이름과 안내 질문을 테두리 상자 대신
+- **밑줄 입력**은 내 기록법 페이지에서만 쓴다(`features/save-book-note-template`). 칸 이름과 안내 질문을 테두리 상자 대신
   밑줄 하나(`border-input`)로 묶는다. 칸이 열 개까지 늘어 상자를 쓰면 카드 목록처럼 보인다. 다른 폼은 `Input`을 쓴다.
 - **달력의 날짜 버튼에는 `text-inherit`** 이 있어야 한다. `ghost` 버튼의 글자색이 주말·다른 달의 색을 가린다.
 - **창**: 껍데기는 `modal-shell.ts`를 함께 쓴다. 좁은 화면에서는 바텀 시트가 되고, 이 분기는 JS가 아니라 `sm:`으로 한다.
