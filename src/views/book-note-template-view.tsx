@@ -61,11 +61,7 @@ export function EditBookNoteTemplateView({
   const template = data?.find(({ id }) => id === templateId);
 
   return (
-    <TemplatePage
-      myBookId={myBookId}
-      title="기록법 수정"
-      description="이 기록법으로 쓴 다른 노트에도 바로 반영돼요."
-    >
+    <TemplatePage myBookId={myBookId} title="기록법 수정">
       <QueryState
         // 실패한 뒤 다시 시도하면 `isFetchedAfterMount`는 이미 참이라 `isPending`도 본다.
         isPending={isPending || !isFetchedAfterMount}
@@ -131,12 +127,10 @@ function EditTemplateForm({
 function TemplatePage({
   myBookId,
   title,
-  description,
   children,
 }: {
   myBookId: number;
   title: string;
-  description?: string;
   children: ReactNode;
 }) {
   // 위치를 알리는 데만 쓴다. 받지 못해도 기록법은 만들 수 있다.
@@ -144,27 +138,17 @@ function TemplatePage({
 
   return (
     <div className="mx-auto flex w-full max-w-280 flex-col gap-8 px-4 py-6 md:px-12 md:py-10">
-      <div className="flex flex-col gap-4">
-        <LibraryBreadcrumb
-          items={[
-            {
-              label: myBook?.book.title ?? "책 상세",
-              href: toMyBookPath(myBookId),
-            },
-            { label: title },
-          ]}
-        />
-        <div className="flex flex-col gap-2">
-          <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] text-title md:text-[2rem]">
-            {title}
-          </h1>
-          {description ? (
-            <p className="text-sm leading-normal text-foreground-variant">
-              {description}
-            </p>
-          ) : null}
-        </div>
-      </div>
+      <LibraryBreadcrumb
+        items={[
+          {
+            label: myBook?.book.title ?? "책 상세",
+            href: toMyBookPath(myBookId),
+          },
+          { label: title },
+        ]}
+      />
+      {/* 화면에서는 기록법 이름이 제목 자리에 온다. 지금 화면의 이름은 위 경로에 보인다. */}
+      <h1 className="sr-only">{title}</h1>
       <div className="max-w-120">{children}</div>
     </div>
   );
@@ -175,11 +159,11 @@ function TemplateFormSkeleton() {
     <div
       aria-busy
       aria-label="기록법을 불러오는 중"
-      className="flex flex-col gap-7"
+      className="flex flex-col gap-8"
     >
-      <Skeleton className="h-16 w-full" />
-      <Skeleton className="h-21 w-full" />
-      <Skeleton className="h-21 w-full" />
+      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-32 w-full" />
+      <Skeleton className="h-32 w-full" />
     </div>
   );
 }

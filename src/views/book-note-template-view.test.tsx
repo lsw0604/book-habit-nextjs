@@ -195,8 +195,7 @@ it("저장하지 않은 글이 있는 칸을 빼면 먼저 묻는다", async () 
   });
   renderWithClient(<EditBookNoteTemplateView myBookId={7} templateId={12} />);
 
-  fireEvent.click(await screen.findByRole("button", { name: "2번째 칸 메뉴" }));
-  fireEvent.click(await screen.findByRole("button", { name: "빼기" }));
+  fireEvent.click(await screen.findByRole("button", { name: "2번째 칸 빼기" }));
   await waitFor(() =>
     expect(screen.queryByRole("textbox", { name: "2번째 칸 이름" })).toBeNull(),
   );
@@ -212,6 +211,7 @@ it("지운 기록법이면 안내하고 책으로 돌아갈 길을 준다", asyn
   renderWithClient(<EditBookNoteTemplateView myBookId={7} templateId={12} />);
 
   await screen.findByText("이미 지운 기록법이에요");
+  expect(screen.queryByText(/다른 노트에도 바로 반영돼요/)).toBeNull();
   const link = screen.getByRole("link", { name: "책으로 돌아가기" });
   expect(link.getAttribute("href")).toBe("/library/7");
 });

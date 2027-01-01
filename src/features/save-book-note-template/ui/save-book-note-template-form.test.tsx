@@ -55,9 +55,9 @@ const fillSections = async (...names: string[]) => {
 };
 
 const openMenu = async (position: number) => {
-  clickButton(`${position}번째 칸 메뉴`);
+  clickButton(`${position}번째 칸 옮기기`);
   return within(
-    await screen.findByRole("dialog", { name: `${position}번째 칸 메뉴` }),
+    await screen.findByRole("dialog", { name: `${position}번째 칸 옮기기` }),
   );
 };
 
@@ -78,6 +78,18 @@ it("빈 칸 하나에서 시작하고, 앞뒤 공백을 지워 보낸다", async
   });
 });
 
+it("이름을 비우고 만들면 이름 칸으로 데려가 알린다", async () => {
+  const post = vi.spyOn(apiClient, "post");
+  renderForm();
+  write("1번째 칸 이름", "인물");
+  clickButton("만들기");
+
+  const error = await screen.findByText("이름을 적어주세요.");
+  expect(input("이름").getAttribute("aria-describedby")).toBe(error.id);
+  expect(document.activeElement).toBe(input("이름"));
+  expect(post).not.toHaveBeenCalled();
+});
+
 it("메뉴를 닫지 않고 이어서 옮기고, 바뀐 순서로 보낸다", async () => {
   const post = vi.spyOn(apiClient, "post").mockResolvedValue(CREATED);
   renderForm();
@@ -95,6 +107,56 @@ it("메뉴를 닫지 않고 이어서 옮기고, 바뀐 순서로 보낸다", as
     screen.getByRole("button", { name: "아래로" }),
   );
 
+  clickButton("만들기");
+  await waitFor(() => expect(post).toHaveBeenCalled());
+  expect(post.mock.calls[0][1]).toMatchObject({
+    sections: [{ label: "문체" }, { label: "인물" }, { label: "장면" }],
+  });
+});
+
+/** jsdom은 자리를 계산하지 않는다. 칸을 높이 100px로 차례로 쌓아 둔다. */
+const layOutSections = () =>
+  vi
+    .spyOn(Element.prototype, "getBoundingClientRect")
+    .mockImplementation(function (this: Element) {
+      const item = this.closest("[data-slot=template-section]");
+      const index = item ? [...item.parentElement!.children].indexOf(item) : 0;
+      return new DOMRect(0, index * 100, 300, 100);
+    });
+
+const settle = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 60));
+  });
+
+it("손잡이를 끌어 옮기고, 끈 뒤에는 메뉴를 열지 않는다", async () => {
+  const post = vi.spyOn(apiClient, "post").mockResolvedValue(CREATED);
+  renderForm();
+  write("이름", "소설 노트");
+  await fillSections("인물", "장면", "문체");
+  layOutSections();
+  const handle = screen.getByRole("button", { name: "3번째 칸 옮기기" });
+  const pointer = (clientY: number) => ({
+    clientX: 10,
+    clientY,
+    button: 0,
+    isPrimary: true,
+    pointerId: 1,
+  });
+
+  fireEvent.pointerDown(handle, pointer(220));
+  fireEvent.pointerMove(document, pointer(200));
+  await settle();
+  fireEvent.pointerMove(document, pointer(20));
+  await settle();
+  fireEvent.pointerUp(document, pointer(20));
+  fireEvent.click(handle);
+  // dnd-kit은 끈 직후 50ms 동안 문서의 클릭을 막는다. 다음 테스트까지 이어지지 않게 기다린다.
+  await settle();
+
+  await waitFor(() => expect(labels()).toEqual(["문체", "인물", "장면"]));
+  expect(screen.queryByRole("button", { name: "위로" })).toBeNull();
+  expect(screen.getByText("'문체' 칸을 1번째로 옮겼어요")).toBeTruthy();
   clickButton("만들기");
   await waitFor(() => expect(post).toHaveBeenCalled());
   expect(post.mock.calls[0][1]).toMatchObject({
@@ -124,14 +186,61 @@ it("가운데 칸을 빼도 나머지 칸의 글은 그대로다", async () => {
   renderForm();
   await fillSections("인물", "장면", "문체");
 
-  (await openMenu(2)).getByRole("button", { name: "빼기" }).click();
+  clickButton("2번째 칸 빼기");
 
   await waitFor(() => expect(labels()).toEqual(["인물", "문체"]));
 });
 
-it("칸이 하나뿐이면 칸의 메뉴가 없고, 열 개면 더 추가할 수 없다", async () => {
+it("글이 있는 칸을 빼면 그 자리에서 되돌릴 수 있다", async () => {
   renderForm();
-  expect(screen.queryByRole("button", { name: /칸 메뉴$/ })).toBeNull();
+  await fillSections("인물", "장면", "문체");
+  write("2번째 칸 안내 질문", "어디인가요?");
+
+  clickButton("2번째 칸 빼기");
+  await screen.findByText("'장면' 칸을 뺐어요");
+  const undo = screen.getByRole("button", { name: "되돌리기" });
+  // 누르던 X가 사라지므로 바로 되돌릴 수 있는 곳으로 간다.
+  expect(document.activeElement).toBe(undo);
+  fireEvent.click(undo);
+
+  await waitFor(() => expect(labels()).toEqual(["인물", "장면", "문체"]));
+  expect(input("2번째 칸 안내 질문").value).toBe("어디인가요?");
+  expect(document.activeElement).toBe(input("2번째 칸 이름"));
+  expect(screen.queryByText("'장면' 칸을 뺐어요")).toBeNull();
+});
+
+it("빈 칸은 묻거나 알리지 않고 빼고, 그 자리에 온 칸으로 간다", async () => {
+  renderForm();
+  await fillSections("인물", "", "문체");
+
+  clickButton("2번째 칸 빼기");
+
+  await waitFor(() => expect(labels()).toEqual(["인물", "문체"]));
+  expect(screen.queryByRole("button", { name: "되돌리기" })).toBeNull();
+  expect(document.activeElement).toBe(input("2번째 칸 이름"));
+});
+
+it("칸이 열 개로 다시 차면 되돌릴 수 없다고 알린다", async () => {
+  renderForm();
+  await fillSections("인물");
+  for (let count = 2; count <= 10; count += 1) {
+    clickButton("칸 추가");
+    await screen.findByRole("textbox", { name: `${count}번째 칸 이름` });
+  }
+
+  clickButton("1번째 칸 빼기");
+  await screen.findByRole("button", { name: "되돌리기" });
+  clickButton("칸 추가");
+
+  await screen.findByText("'인물' 칸을 뺐어요. 칸이 10개라 되돌릴 수 없어요.");
+  expect(screen.queryByRole("button", { name: "되돌리기" })).toBeNull();
+});
+
+it("칸이 하나뿐이면 옮기거나 뺄 수 없고, 열 개면 더 추가할 수 없다", async () => {
+  renderForm();
+  expect(
+    screen.queryByRole("button", { name: /칸 (옮기기|빼기)$/ }),
+  ).toBeNull();
 
   for (let count = 2; count <= 10; count += 1) {
     clickButton("칸 추가");
@@ -231,13 +340,27 @@ it("고치지 않고 저장하면 요청 없이 끝난다", async () => {
   expect(put).not.toHaveBeenCalled();
 });
 
+// 새 칸으로 되살리면 서버가 다른 칸으로 보고, 그 칸에 쓴 노트 글과 끊긴다.
+it("뺐다가 되돌린 칸은 원래 칸이라 저장할 것이 없다", async () => {
+  const put = vi.spyOn(apiClient, "put");
+  const { onSaved } = renderForm({ template: TEMPLATE, unsavedKeys: ["c_b"] });
+
+  clickButton("2번째 칸 빼기");
+  fireEvent.click(await screen.findByRole("button", { name: "되돌리기" }));
+  await waitFor(() => expect(labels()).toEqual(["인물", "장면"]));
+  clickButton("저장");
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledWith(TEMPLATE));
+  expect(put).not.toHaveBeenCalled();
+});
+
 it("쓰던 글이 있는 칸을 빼면 확인한 뒤에만 저장한다", async () => {
   const put = vi.spyOn(apiClient, "put").mockResolvedValue(TEMPLATE);
   const { onSaved } = renderForm({ template: TEMPLATE, unsavedKeys: ["c_b"] });
 
   // 이름을 바꿔도 노트에서 보던 이름으로 묻는다.
   write("2번째 칸 이름", "바꾼 이름");
-  (await openMenu(2)).getByRole("button", { name: "빼기" }).click();
+  clickButton("2번째 칸 빼기");
   await waitFor(() => expect(labels()).toEqual(["인물"]));
   clickButton("저장");
 
@@ -263,7 +386,7 @@ it("쓰던 글이 없는 칸은 묻지 않고 뺀다", async () => {
   const put = vi.spyOn(apiClient, "put").mockResolvedValue(TEMPLATE);
   renderForm({ template: TEMPLATE, unsavedKeys: ["c_a"] });
 
-  (await openMenu(2)).getByRole("button", { name: "빼기" }).click();
+  clickButton("2번째 칸 빼기");
   await waitFor(() => expect(labels()).toEqual(["인물"]));
   clickButton("저장");
 
