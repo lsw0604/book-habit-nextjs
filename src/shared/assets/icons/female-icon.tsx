@@ -1,14 +1,10 @@
 import type { SVGProps } from "react";
 
-/**
- * `fill="current"`는 `currentColor`가 아니라 브라우저가 무시하는 값이다. 그래서 글자색 클래스를 줘도
- * 검은색으로 그려진다.
- */
 export function FemaleIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      fill="current"
+      fill="currentColor"
       viewBox="0 0 26 24"
       {...props}
     >
