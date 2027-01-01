@@ -5,6 +5,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { Fragment, StrictMode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import {
@@ -127,6 +128,8 @@ interface Setup {
   templates?: () => Promise<BookNoteTemplateDTO[]>;
   quotes?: () => Promise<QuoteDTO[]>;
   logs?: ReadingLogListItemDTO[];
+  /** 개발 환경처럼 렌더와 effect를 두 번 실행한다. */
+  strict?: boolean;
 }
 
 const renderNote = (
@@ -136,6 +139,7 @@ const renderNote = (
     custom = async () => [],
     quotes = async () => [],
     logs = [],
+    strict = false,
   }: Setup = {},
 ) => {
   const get = vi.spyOn(apiClient, "get").mockImplementation((url) => {
@@ -148,7 +152,15 @@ const renderNote = (
     }
     return templates() as never;
   });
-  return { ...renderWithClient(<MyBookNote myBookId={7} />), get };
+  const Wrapper = strict ? StrictMode : Fragment;
+  return {
+    ...renderWithClient(
+      <Wrapper>
+        <MyBookNote myBookId={7} />
+      </Wrapper>,
+    ),
+    get,
+  };
 };
 
 beforeEach(() => {
@@ -712,7 +724,7 @@ it("돌아오면 폼이 열려 있고, 새 기록법이 골라져 있고, 쓰던
   keepBookNoteDraft(
     toDraft({ templateId: "CUSTOM:12", contents: { summary: "쓰던 글" } }),
   );
-  renderNote(null, { custom: async () => [NOVEL] });
+  renderNote(null, { custom: async () => [NOVEL], strict: true });
 
   const select = await screen.findByRole("combobox", { name: "기록법" });
   expect(chosenTemplate()).toBe("소설 노트");
@@ -724,6 +736,29 @@ it("돌아오면 폼이 열려 있고, 새 기록법이 골라져 있고, 쓰던
   await chooseTemplate("한 문장 정리");
   await screen.findByText("한 문장으로 줄여요.");
   expect(field("한 문장").value).toBe("쓰던 글");
+});
+
+it("돌아와서 기록법을 불러오지 못하면 취소해도 쓰던 글을 버리지 않는다", async () => {
+  const custom = vi
+    .fn<() => Promise<CustomBookNoteTemplateDTO[]>>()
+    .mockRejectedValueOnce(APIError.network())
+    .mockResolvedValue([NOVEL]);
+  const draft = toDraft({
+    templateId: "CUSTOM:12",
+    contents: { c_a: "쓰던 글" },
+  });
+  keepBookNoteDraft(draft);
+  renderNote(null, { custom });
+
+  // 폼이 열리지 않아 사용자는 쓰던 글이 있는지 모른다. 새로고침해도 남아 있어야 한다.
+  await screen.findByText("기록법을 불러오지 못했어요");
+  expect(readBookNoteDraft(7)).toEqual(draft);
+  clickButton("취소");
+  await openForm("노트 쓰기");
+
+  expect(chosenTemplate()).toBe("소설 노트");
+  expect(field("인물").value).toBe("쓰던 글");
+  expect(readBookNoteDraft(7)).toBeNull();
 });
 
 it("보관한 기록법이 그사이 지워졌으면 권하는 기록법으로 연다", async () => {

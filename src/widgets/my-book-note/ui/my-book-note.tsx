@@ -2,7 +2,7 @@
 
 import { NotebookPenIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   BookNoteContent,
@@ -15,7 +15,6 @@ import { DeleteBookNoteTemplateDialog } from "@/features/delete-book-note-templa
 import {
   keepBookNoteDraft,
   readBookNoteDraft,
-  removeBookNoteDraft,
   SaveBookNoteForm,
   type BookNoteDraft,
 } from "@/features/save-book-note";
@@ -37,12 +36,10 @@ export function MyBookNote({ myBookId }: MyBookNoteProps) {
   const [isEditing, setIsEditing] = useState(draft !== null);
   const [deletingNote, setDeletingNote] = useState<BookNote | null>(null);
 
-  // 읽으면서 지우지 않는다. StrictMode는 초깃값을 두 번 구해 두 번째가 빈 값을 읽는다.
-  useEffect(() => removeBookNoteDraft(myBookId), [myBookId]);
-
   const closeEditor = () => {
     setIsEditing(false);
-    setDraft(null);
+    // 폼이 열렸으면 지워져 있다. 기록법을 못 받아 열지 못했으면 남아 있어 다음에 이어 쓴다.
+    setDraft(readBookNoteDraft(myBookId));
   };
 
   const actions =

@@ -73,7 +73,7 @@ findUnsavedSectionKeys(
 ): string[]
 ```
 
-- [ ] **Step 1: 보관 함수의 실패하는 테스트를 쓴다**
+- [x] **Step 1: 보관 함수의 실패하는 테스트를 쓴다**
 
 `DRAFT`는 `myBookId: 7`, `updatedAt`이 `Date`인 `openedNote`, `input: { templateId: "ONE_SENTENCE", contents: { summary: "쓰던 글" } }`이다. `beforeEach`에서 `sessionStorage.clear()`를 부른다.
 
@@ -109,7 +109,7 @@ it("보관한 것이 없거나 읽을 수 없으면 없는 것으로 본다", ()
 });
 ```
 
-- [ ] **Step 2: `findUnsavedSectionKeys`의 실패하는 테스트를 쓴다**
+- [x] **Step 2: `findUnsavedSectionKeys`의 실패하는 테스트를 쓴다**
 
 기록법 12의 칸은 `c_a`, `c_b`, `c_c`이고 `CONTENTS`는 `{ c_a: "고친 글", c_b: "새 글", c_c: "  " }`이다. `NOTE`는 기록법 12로 썼고 `c_a`에만 저장된 글이 있다. `OTHER_NOTE`는 기록법 13으로 썼다.
 
@@ -124,7 +124,7 @@ it("새 노트나 다른 기록법으로 쓴 노트면 글이 있는 칸이 모�
 });
 ```
 
-- [ ] **Step 3: 로그아웃 테스트를 쓴다**
+- [x] **Step 3: 로그아웃 테스트를 쓴다**
 
 `useAuthProvider`를 `renderHookWithClient`로 실행하고 `DRAFT`를 보관한다.
 
@@ -139,16 +139,16 @@ it("로그아웃하면 보관한 노트를 지우고, 세션 만료면 남긴다
 
 두 알림은 `entities/user`의 `auth-transition`에 있다. jsdom은 `window.location.replace`를 구현하지 않아 콘솔에 "Not implemented"를 남기지만 던지지는 않는다.
 
-- [ ] **Step 4: 실패를 확인한다**
+- [x] **Step 4: 실패를 확인한다**
 
 Run: `npx vitest run src/features/save-book-note/lib src/app/_providers`
 Expected: 새 모듈을 찾지 못해 FAIL
 
-- [ ] **Step 5: 구현한다**
+- [x] **Step 5: 구현한다**
 
 저장 키는 `"book-note-draft"` 하나다. `openedNote.updatedAt`은 꺼낼 때 `Date`로 되돌린다. `onLoggedOut`의 `queryClient.clear()` 옆에서 `removeBookNoteDraft()`를 부른다. 계정 삭제도 이 경로를 지난다. 노트 폼은 `findUnsavedKeys(target)`을 `findUnsavedSectionKeys(target, note, getValues("contents"))`로 바꾼다.
 
-- [ ] **Step 6: 통과를 확인하고 커밋한다**
+- [x] **Step 6: 통과를 확인하고 커밋한다**
 
 Run: `npm run check`
 Expected: 구조·타입·린트·테스트 통과
@@ -180,7 +180,7 @@ useFetchCustomBookNoteTemplates(options?: { refetchOnMount?: "always" })
 
 `SaveBookNoteTemplateForm`의 props는 그대로다.
 
-- [ ] **Step 1: 폼 테스트를 페이지에 맞춰 고친다**
+- [x] **Step 1: 폼 테스트를 페이지에 맞춰 고친다**
 
 `renderForm`에서 `Dialog`를 벗기고 `onCancel`과 `unmount`도 돌려준다. "칸의 메뉴에서 ESC를 누르면 메뉴만 닫힌다"는 `onOpenChange` 대신 `onCancel`이 불리지 않는지 본다. 400의 기대 문구를 새 문구로 바꾼다. 그리고 새 테스트를 더한다.
 
@@ -205,7 +205,7 @@ it("저장이 끝나기 전에 화면을 떠나면 결과를 알리지 않는다
 });
 ```
 
-- [ ] **Step 2: 화면 테스트를 쓴다**
+- [x] **Step 2: 화면 테스트를 쓴다**
 
 `vi.mock("next/navigation")`의 `useRouter`는 `vi.hoisted`로 만든 `{ replace }`를 돌려준다. 가짜 `get`은 `/api/my-book/7`과 `/api/book-note/custom-templates`에 답하고, 만들기 응답은 ID 12다. `DRAFT`는 작업 1과 같다.
 
@@ -219,16 +219,16 @@ it("저장이 끝나기 전에 화면을 떠나면 결과를 알리지 않는다
 | 지운 기록법이면 안내한다 | 목록 응답 `[]` | `이미 지운 기록법이에요`, 링크 `책으로 돌아가기`의 `href`가 `/library/7` |
 | 목록을 못 불러오면 다시 시도하게 한다 | 목록 조회 실패 | `기록법을 불러오지 못했어요`와 버튼 `다시 시도` |
 
-- [ ] **Step 3: 실패를 확인한다**
+- [x] **Step 3: 실패를 확인한다**
 
 Run: `npx vitest run src/views/book-note-template-view.test.tsx src/features/save-book-note-template/ui`
 Expected: 새 화면 모듈이 없고, 떠난 뒤에도 `onSaved`가 불려 FAIL
 
-- [ ] **Step 4: 폼에서 창 부품을 뺀다**
+- [x] **Step 4: 폼에서 창 부품을 뺀다**
 
 `DialogForm`은 `<form>`으로, `DialogBody`는 같은 간격(`flex flex-col gap-7`)의 `<div>`로 바꾸고 `useDialogCloseLock`을 지운다. 버튼 줄의 `DialogFooter`는 노트 폼처럼 남긴다. 뺀 칸을 묻는 `AlertDialog`도 남긴다. `onSaved`는 아직 화면에 있을 때만 부른다. StrictMode가 effect를 두 번 실행하므로, 화면에 있는지 적는 ref는 effect가 시작할 때 다시 켠다. "`Dialog` 안에 넣어 쓴다"는 주석도 고친다.
 
-- [ ] **Step 5: 화면과 라우트를 만든다**
+- [x] **Step 5: 화면과 라우트를 만든다**
 
 - 바깥 여백과 `h1`은 `settings-view.tsx`와 같고, 폼의 폭은 `max-w-120`이다. `h1` 위에 `서재 / <책 제목> / 내 기록법 만들기`(수정은 `기록법 수정`)를 둔다. 책 제목은 `useFetchMyBookDetail`로 받아 서재 상세로 링크하고, 아직 없거나 실패했으면 `책 상세`라고 쓴다. 이 조회가 실패해도 폼은 보인다.
 - 수정은 `refetchOnMount: "always"`로 조회하고 `isFetchedAfterMount`가 될 때까지 스켈레톤을 보인다. 받은 기록법은 폼이 열려 있는 동안 바뀌지 않게 `useState`로 붙든다.
@@ -236,7 +236,7 @@ Expected: 새 화면 모듈이 없고, 떠난 뒤에도 `onSaved`가 불려 FAIL
 - 저장과 취소 모두 `/library/{myBookId}`로 `router.replace`한다.
 - 두 `page.tsx`는 `library/[id]/page.tsx`처럼 ID가 양의 정수가 아니면 `notFound()`다. `metadata.title`은 `내 기록법 만들기`, `기록법 수정`이다.
 
-- [ ] **Step 6: 통과를 확인하고 커밋한다**
+- [x] **Step 6: 통과를 확인하고 커밋한다**
 
 Run: `npm run check`
 Expected: 통과. `my-book-detail-view.test.tsx`도 고치지 않고 통과한다
@@ -266,7 +266,7 @@ useSaveBookNoteForm(options, note, draftInput?: SaveBookNoteFormInput)
 getSaveBookNoteInput(options, note, draftInput?: SaveBookNoteFormInput): SaveBookNoteFormInput
 ```
 
-- [ ] **Step 1: 위젯 테스트를 고치고 더한다**
+- [x] **Step 1: 위젯 테스트를 고치고 더한다**
 
 `useRouter`가 `{ push }`를 돌려주게 하고 `beforeEach`에서 `sessionStorage.clear()`를 부른다. 기록법 창을 열던 세 테스트("만든 기록법이 바로 골라지고…", "수정을 누르면 최신 기록법으로 열고…", "최신 기록법을 불러오지 못하면…")는 지우고 아래로 바꾼다. 최신 목록과 조회 실패는 작업 2의 화면 테스트가 본다.
 
@@ -283,27 +283,27 @@ getSaveBookNoteInput(options, note, draftInput?: SaveBookNoteFormInput): SaveBoo
 
 20개 안내 테스트는 `push`가 불리지 않는지도 본다. 기록법 삭제와 메뉴 테스트는 그대로다.
 
-- [ ] **Step 2: 실패를 확인한다**
+- [x] **Step 2: 실패를 확인한다**
 
 Run: `npx vitest run src/widgets/my-book-note`
 Expected: 이동하지 않고 창이 열려 FAIL
 
-- [ ] **Step 3: 노트 폼이 보관한 값으로 열리게 한다**
+- [x] **Step 3: 노트 폼이 보관한 값으로 열리게 한다**
 
 - `getSaveBookNoteInput`은 `draftInput.contents`를 저장된 글 위에 덮고, `draftInput.templateId`는 `options`에 있을 때만 고른다.
 - 비교할 노트는 `useState(draft ? draft.openedNote : latestNote)`다.
 - `draft`로 열었으면 마운트될 때 `#book-note-template`을 `scrollIntoView({ block: "center" })`하고 포커스를 둔다. jsdom에는 `scrollIntoView`가 없으므로 `?.`로 부른다.
 - 떠날 때의 값은 `getValues()`로 만든다. `refetchCustom`, `isOpeningEditor`, `hasEditorError`와 그 문구는 지운다. 최신 목록은 수정 페이지가 받는다.
 
-- [ ] **Step 4: 위젯에서 기록법 창을 뺀다**
+- [x] **Step 4: 위젯에서 기록법 창을 뺀다**
 
 - `draft`는 `useState(() => readBookNoteDraft(myBookId))`로 읽고, `isEditing`은 `draft !== null`에서 시작한다. 이 위젯은 책 정보를 받은 뒤에만 그려져 서버에서 실행되지 않는다.
-- 보관은 마운트 effect에서 `removeBookNoteDraft(myBookId)`로 지운다. 초깃값 함수에서 지우면 StrictMode의 두 번째 실행이 빈 값을 읽는다.
+- 보관은 위젯이 아니라 **노트 폼이 열린 뒤의 effect**에서 `removeBookNoteDraft(myBookId)`로 지운다. 초깃값 함수에서 지우면 StrictMode의 두 번째 실행이 빈 값을 읽는다. (검토 뒤 고침: 위젯에서 지우면 기록법 조회에 실패해 폼이 열리지 않았을 때 글을 잃는다.)
 - 폼을 닫을 때 `draft`를 `null`로 바꾼다.
 - `keepBookNoteDraft(draft)` 다음 줄에서 `router.push`를 부른다.
 - `TemplateEditorState`, 기록법 `Dialog`, `SaveBookNoteTemplateForm` import를 지운다. `DeleteBookNoteTemplateDialog`는 남긴다.
 
-- [ ] **Step 5: 통과를 확인하고 커밋한다**
+- [x] **Step 5: 통과를 확인하고 커밋한다**
 
 Run: `npm run check`
 Expected: 통과
@@ -317,16 +317,16 @@ Expected: 통과
 **Files:**
 - Modify: `DESIGN.md` · `docs/briefs/custom-book-note-template.md`
 
-- [ ] **Step 1: 문서를 맞춘다**
+- [x] **Step 1: 문서를 맞춘다**
 
 `DESIGN.md`의 "밑줄 입력은 내 기록법 창에서만 쓴다"를 "내 기록법 페이지에서만 쓴다"로 고친다. 지시서 맨 위에 만들기와 수정이 페이지로 바뀌었다는 것과 spec 경로를 한 줄로 적는다. 지시서 본문은 당시 기록이라 고치지 않는다.
 
-- [ ] **Step 2: 빌드한다**
+- [x] **Step 2: 빌드한다**
 
 Run: `npm run build`
 Expected: 성공하고, 라우트 목록에 `/library/[id]/note-templates/new`와 `/library/[id]/note-templates/[templateId]/edit`이 있다
 
-- [ ] **Step 3: 가짜 응답으로 1280px과 375px에서 확인한다**
+- [x] **Step 3: 가짜 응답으로 1280px과 375px에서 확인한다**
 
 - 노트를 쓰다가 기록법을 만들면 새 기록법이 골라져 있고 쓰던 글이 남아 있다. 취소와 브라우저 뒤로 가기도 쓰던 글이 남는다.
 - 만들기 페이지에서 새로고침한 뒤 만들어도 쓰던 노트가 살아 있다.
@@ -335,6 +335,6 @@ Expected: 성공하고, 라우트 목록에 `/library/[id]/note-templates/new`�
 - 두 페이지에서 메뉴의 "서재"가 현재로 표시된다.
 - 키보드만으로 만들고 돌아오면 포커스가 기록법 선택 칸에 있다.
 
-- [ ] **Step 4: 커밋한다**
+- [x] **Step 4: 커밋한다**
 
 커밋 제목: `(docs): 📝 내 기록법이 페이지로 바뀐 것을 반영함`

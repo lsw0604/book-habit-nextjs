@@ -56,7 +56,7 @@ export function EditBookNoteTemplateView({
 }: EditBookNoteTemplateViewProps) {
   // 서버는 보내지 않은 칸을 기록법에서 뺀다. 오래된 내용으로 저장하면 다른 곳에서 더한 칸이
   // 빠지므로, 가지고 있는 목록이 있어도 새로 받은 뒤에 연다.
-  const { data, error, isError, isFetchedAfterMount, refetch } =
+  const { data, error, isError, isPending, isFetchedAfterMount, refetch } =
     useFetchCustomBookNoteTemplates({ refetchOnMount: "always" });
   const template = data?.find(({ id }) => id === templateId);
 
@@ -67,7 +67,8 @@ export function EditBookNoteTemplateView({
       description="이 기록법으로 쓴 다른 노트에도 바로 반영돼요."
     >
       <QueryState
-        isPending={!isFetchedAfterMount}
+        // 실패한 뒤 다시 시도하면 `isFetchedAfterMount`는 이미 참이라 `isPending`도 본다.
+        isPending={isPending || !isFetchedAfterMount}
         isError={isError}
         error={error}
         onRetry={refetch}

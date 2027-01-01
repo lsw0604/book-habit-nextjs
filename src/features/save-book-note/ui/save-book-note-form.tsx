@@ -44,6 +44,7 @@ import {
   findUnsavedSectionKeys,
   getInitialTemplateId,
   getSaveBookNoteErrorMessage,
+  removeBookNoteDraft,
   toBookNoteTemplateOptions,
   toSaveBookNoteRequest,
 } from "../lib";
@@ -67,7 +68,7 @@ interface SaveBookNoteFormProps {
   note: BookNote | null;
   /** 칸에 가져와 넣을 수 있는 글. 비었으면 가져오기 버튼을 보이지 않는다. */
   materials: readonly BookNoteMaterial[];
-  /** 기록법 페이지에 다녀왔을 때 이어 쓸 값. 처음 그릴 때만 읽는다. */
+  /** 기록법 페이지에 다녀왔을 때 이어 쓸 값. 폼이 열리면 맡아 둔 것을 지운다. */
   draft: BookNoteDraft | null;
   /**
    * 기록법을 만들거나 고치러 떠난다. 이 폼은 사라지므로 호출부가 `draft`를 맡아 두고
@@ -219,15 +220,18 @@ function SaveBookNoteFields({
     setValue("templateId", getInitialTemplateId(options, note));
   }, [options, templateId, note, setValue]);
 
-  // 다녀온 뒤에는 고르던 자리에서 이어 쓰게 한다. 페이지를 옮기면 포커스가 사라진다.
+  // 맡아 둔 노트는 폼이 열린 지금 지운다. 더 일찍 지우면 기록법을 못 받아 폼이 열리지 않았을 때
+  // 쓰던 글을 잃고, 렌더 중에 지우면 StrictMode의 두 번째 렌더가 빈 값을 읽는다.
+  // 이어서 고르던 자리에 포커스를 둔다. 페이지를 옮기면 포커스가 사라진다.
   const [isResumed] = useState(draft !== null);
   useEffect(() => {
     if (!isResumed) return;
 
+    removeBookNoteDraft(myBookId);
     const select = document.getElementById(TEMPLATE_SELECT_ID);
     select?.scrollIntoView?.({ block: "center" });
     select?.focus({ preventScroll: true });
-  }, [isResumed]);
+  }, [isResumed, myBookId]);
 
   const selectedCustom = custom.find(
     ({ id }) => id === template?.customTemplateId,

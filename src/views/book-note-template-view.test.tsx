@@ -216,16 +216,24 @@ it("지운 기록법이면 안내하고 책으로 돌아갈 길을 준다", asyn
   expect(link.getAttribute("href")).toBe("/library/7");
 });
 
-it("목록을 못 불러오면 다시 시도하게 한다", async () => {
+it("목록을 못 불러오면 다시 시도하게 하고, 기다리는 동안 지운 기록법이라고 하지 않는다", async () => {
+  let respond: (list: CustomBookNoteTemplateDTO[]) => void = () => {};
   const list = vi
     .fn<() => Promise<CustomBookNoteTemplateDTO[]>>()
     .mockRejectedValueOnce(APIError.network())
-    .mockResolvedValue([NOVEL]);
+    .mockReturnValue(
+      new Promise((resolve) => {
+        respond = resolve;
+      }),
+    );
   serve(list);
   renderWithClient(<EditBookNoteTemplateView myBookId={7} templateId={12} />);
 
   await screen.findByText("기록법을 불러오지 못했어요");
   clickButton("다시 시도");
 
+  await screen.findByLabelText("기록법을 불러오는 중");
+  expect(screen.queryByText("이미 지운 기록법이에요")).toBeNull();
+  await act(async () => respond([NOVEL]));
   await screen.findByRole("textbox", { name: "이름" });
 });
