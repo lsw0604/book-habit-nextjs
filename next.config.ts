@@ -6,14 +6,6 @@ const nextConfig: NextConfig = {
     // 시키지 않은 업그레이드를 하지 않게 끈다. 끄면 그 문단도 지워진다.
     agentUpgrade: false,
   },
-  turbopack: {
-    rules: {
-      "*.svg": {
-        loaders: ["@svgr/webpack"],
-        as: "*.js",
-      },
-    },
-  },
   images: {
     remotePatterns: [
       {
