@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import {
   BookInfoSection,
   BookInfoSectionSkeleton,
@@ -26,6 +24,7 @@ import {
   Section,
   Skeleton,
 } from "@/shared/ui";
+import { LibraryBreadcrumb } from "@/widgets/library-breadcrumb";
 import { MyBookNote } from "@/widgets/my-book-note";
 import { MyBookPages } from "@/widgets/my-book-pages";
 import { MyBookTags } from "@/widgets/my-book-tags";
@@ -100,7 +99,7 @@ function MyBookDetailContent({ myBook }: { myBook: MyBookDetail }) {
         }
       >
         <div className="flex flex-col gap-4">
-          <Breadcrumb title={book.title} />
+          <LibraryBreadcrumb items={[{ label: book.title }]} />
           <BookOverview book={book}>
             <MyBookProgress myBook={myBook} />
             <RateMyBook myBook={myBook} />
@@ -110,26 +109,6 @@ function MyBookDetailContent({ myBook }: { myBook: MyBookDetail }) {
         {hasNoWriting ? [pages, note] : [note, pages]}
       </DetailLayout>
     </article>
-  );
-}
-
-function Breadcrumb({ title }: { title: string }) {
-  return (
-    <nav
-      aria-label="현재 위치"
-      className="flex min-w-0 gap-1.5 text-[0.8125rem] leading-normal text-muted-foreground"
-    >
-      <Link
-        href="/library"
-        className="shrink-0 rounded-xs outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        서재
-      </Link>
-      <span aria-hidden>/</span>
-      <span aria-current="page" className="truncate text-foreground-variant">
-        {title}
-      </span>
-    </nav>
   );
 }
 

@@ -18,6 +18,8 @@ const textareaVariants = cva("", {
       default: "text-base leading-[1.6]",
       /** 책에서 옮겨 적은 문장 */
       quote: "text-[1.0625rem] leading-[1.6] font-semibold",
+      /** 칸의 설명으로 작게 보일 글. 좁은 화면에서는 iOS Safari가 확대하지 않게 16px로 둔다. */
+      hint: "text-base leading-[1.6] md:text-sm md:leading-[1.6]",
     },
   },
   defaultVariants: { variant: "default" },
@@ -40,8 +42,10 @@ type TextareaProps = Omit<
         limit: number;
         /** 글자를 세려면 지금 값을 알아야 한다. */
         value: string;
+        /** 글자를 세는 법. 폼의 검사가 `length`와 다르게 셀 때만 준다. */
+        countText?: (text: string) => number;
       }
-    | { limit?: undefined; value?: string }
+    | { limit?: undefined; value?: string; countText?: undefined }
   );
 
 const LIMIT_CLASS_NAMES: Record<TextLimit["state"], string> = {
@@ -70,6 +74,7 @@ const ANNOUNCEMENTS: Record<TextLimit["state"], string> = {
 function Textarea({
   value,
   limit,
+  countText,
   footerSlot,
   variant,
   className,
@@ -81,7 +86,9 @@ function Textarea({
 }: TextareaProps) {
   const limitId = useId();
   const textLimit =
-    limit === undefined ? null : describeTextLimit(value ?? "", limit);
+    limit === undefined
+      ? null
+      : describeTextLimit(value ?? "", limit, countText);
   const hasFooterSlot = footerSlot != null && footerSlot !== false;
 
   /** 테두리 안은 모두 쓰는 자리로 보인다. 아래 빈 곳을 눌러도 이어 쓸 수 있게 한다. */

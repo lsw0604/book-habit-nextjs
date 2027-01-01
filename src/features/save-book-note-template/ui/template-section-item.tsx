@@ -1,81 +1,229 @@
 "use client";
 
-import type { ReactNode } from "react";
-import type { UseFormRegister } from "react-hook-form";
+import { useSortable } from "@dnd-kit/sortable";
+import { ChevronUpIcon, XIcon } from "lucide-react";
+import {
+  Controller,
+  useWatch,
+  type Control,
+  type UseFormRegister,
+} from "react-hook-form";
 
 import { cn } from "@/shared/lib";
-import { FieldError } from "@/shared/ui";
+import { Button, FieldError, FormTextarea } from "@/shared/ui";
 
-import type { SaveBookNoteTemplateFormInput } from "../model";
+import {
+  BOOK_NOTE_TEMPLATE_PROMPT_MAX_LENGTH,
+  countTemplateText,
+  type SaveBookNoteTemplateFormInput,
+} from "../model";
+import { TemplateSectionHandle } from "./template-section-handle";
+import { UnderlinedInput } from "./underlined-input";
 
 interface TemplateSectionItemProps {
+  /** 끌기에서 칸을 가리키는 값. 순서가 바뀌어도 그대로다. */
+  id: string;
   index: number;
+  /** 모든 칸의 수. 하나뿐이면 옮기거나 뺄 수 없다. */
+  count: number;
+  isOpen: boolean;
+  control: Control<SaveBookNoteTemplateFormInput>;
   register: UseFormRegister<SaveBookNoteTemplateFormInput>;
   errors?: { label?: { message?: string }; prompt?: { message?: string } };
-  /** 칸의 메뉴. 칸이 하나뿐이면 없다. */
-  menu: ReactNode;
+  disabled: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+  onMove: (to: number) => void;
+  onRemove: () => void;
 }
 
-const inputClassName =
-  "block w-full min-w-0 bg-transparent outline-none placeholder:font-normal placeholder:text-placeholder";
-
 /**
- * 기록법의 칸 하나. 이름과 안내 질문을 테두리 상자 대신 밑줄 하나로 묶는다. 칸이 열 개까지
- * 늘어 상자를 쓰면 카드 목록처럼 보인다. 쓰는 곳이 여기뿐이라 `shared/ui`에 두지 않는다.
+ * 기록법의 칸 하나. 접으면 이름과 질문만 보이는 행이고, 열면 입력칸이 나온다. 한 번에 하나만
+ * 열려 칸이 열 개여도 한눈에 보이고 끌어 옮기기 쉽다.
  */
 export function TemplateSectionItem({
+  id,
   index,
+  count,
+  isOpen,
+  control,
   register,
   errors,
-  menu,
+  disabled,
+  onOpen,
+  onClose,
+  onMove,
+  onRemove,
 }: TemplateSectionItemProps) {
+  const {
+    setNodeRef,
+    setActivatorNodeRef,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id, disabled });
   const position = index + 1;
-  const labelError = errors?.label?.message;
-  const promptError = errors?.prompt?.message;
-  const labelErrorId = `template-section-${index}-label-error`;
-  const promptErrorId = `template-section-${index}-prompt-error`;
+  const canArrange = count > 1;
 
   return (
     <li
+      ref={setNodeRef}
+      data-slot="template-section"
+      data-dragging={isDragging || undefined}
       className={cn(
-        // 포커스 때 굵어지는 1px은 그림자로 그려 아래 칸이 밀리지 않게 한다.
-        "relative border-b border-input py-2 transition-colors has-[input:focus]:border-ring has-[input:focus]:shadow-[0_1px_0_var(--ring)]",
-        (labelError || promptError) &&
-          "border-destructive has-[input:focus]:border-destructive has-[input:focus]:shadow-[0_1px_0_var(--destructive)]",
+        "flex items-start motion-reduce:transition-none! data-dragging:relative data-dragging:z-10 data-dragging:-mx-2.5 data-dragging:rounded-lg data-dragging:border-transparent data-dragging:px-2.5 data-dragging:shadow-overlay sm:data-dragging:-mx-3.5 sm:data-dragging:px-3.5",
+        isOpen
+          ? // 테두리만 바깥으로 넓혀, 여닫아도 손잡이와 글자가 제자리에 있게 한다.
+            "-mx-2.5 my-2 rounded-lg border border-border bg-background px-2.25 py-4 shadow-raised data-dragging:px-2.25 sm:-mx-3.5 sm:px-3.25 sm:data-dragging:px-3.25"
+          : "border-b border-border bg-background py-1",
       )}
+      style={{
+        transform: transform
+          ? `translate3d(0, ${Math.round(transform.y)}px, 0)`
+          : undefined,
+        transition,
+      }}
     >
-      <input
-        aria-label={`${position}번째 칸 이름`}
-        aria-invalid={!!labelError}
-        aria-describedby={labelError ? labelErrorId : undefined}
-        placeholder="칸 이름"
-        autoComplete="off"
-        className={cn(
-          inputClassName,
-          "h-9 pr-12 text-lg font-semibold text-title",
-        )}
-        {...register(`sections.${index}.label`)}
-      />
-      <input
-        aria-label={`${position}번째 칸 안내 질문`}
-        aria-invalid={!!promptError}
-        aria-describedby={promptError ? promptErrorId : undefined}
-        placeholder="안내 질문 (선택)"
-        autoComplete="off"
-        // 좁은 화면에서는 16px보다 줄이지 않는다. iOS Safari가 화면을 확대한다.
-        className={cn(
-          inputClassName,
-          "h-8 text-base text-foreground-variant md:text-sm",
-        )}
-        {...register(`sections.${index}.prompt`)}
-      />
-      {labelError ? (
-        <FieldError id={labelErrorId}>{labelError}</FieldError>
+      {canArrange ? (
+        <TemplateSectionHandle
+          position={position}
+          count={count}
+          disabled={disabled}
+          dragRef={setActivatorNodeRef}
+          dragListeners={listeners}
+          onMoveUp={() => onMove(index - 1)}
+          onMoveDown={() => onMove(index + 1)}
+        />
       ) : null}
-      {promptError ? (
-        <FieldError id={promptErrorId}>{promptError}</FieldError>
-      ) : null}
-      {menu}
+
+      {isOpen ? (
+        <div className={cn("min-w-0 flex-1", canArrange && "pl-2")}>
+          <div className="space-y-3.5">
+            {/* X를 겹쳐 띄우지 않고 나란히 둔다. 겹치면 이름을 고치려다 칸을 빼기 쉽다. */}
+            <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <UnderlinedInput
+                  id={`template-section-${index}-label`}
+                  label="칸 이름"
+                  aria-label={`${position}번째 칸 이름`}
+                  error={errors?.label?.message}
+                  className="h-9 text-base font-semibold text-foreground md:text-[0.9375rem] pointer-coarse:h-11"
+                  {...register(`sections.${index}.label`)}
+                />
+              </div>
+              {canArrange ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="-mt-2 -mr-2 text-muted-foreground pointer-coarse:-mt-3.5 pointer-coarse:-mr-2.5 pointer-coarse:size-11"
+                  aria-label={`${position}번째 칸 빼기`}
+                  title="빼기"
+                  disabled={disabled}
+                  onClick={onRemove}
+                >
+                  <XIcon />
+                </Button>
+              ) : null}
+            </div>
+            <Controller
+              control={control}
+              name={`sections.${index}.prompt`}
+              render={({ field }) => (
+                <FormTextarea
+                  {...field}
+                  id={`template-section-${index}-prompt`}
+                  label="안내 질문"
+                  optional
+                  aria-label={`${position}번째 칸 안내 질문`}
+                  variant="hint"
+                  textareaClassName="min-h-[2lh]"
+                  limit={BOOK_NOTE_TEMPLATE_PROMPT_MAX_LENGTH}
+                  countText={countTemplateText}
+                  error={errors?.prompt?.message}
+                />
+              )}
+            />
+          </div>
+          {canArrange ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="mx-auto mt-2 -mb-2 flex w-16 text-muted-foreground pointer-coarse:mt-1 pointer-coarse:-mb-3 pointer-coarse:h-11 pointer-coarse:w-24"
+              aria-label={`${position}번째 칸 접기`}
+              title="접기"
+              disabled={disabled}
+              onClick={onClose}
+            >
+              <ChevronUpIcon />
+            </Button>
+          ) : null}
+        </div>
+      ) : (
+        <ClosedSection
+          index={index}
+          control={control}
+          error={errors?.label?.message ?? errors?.prompt?.message}
+          disabled={disabled}
+          onOpen={onOpen}
+        />
+      )}
     </li>
+  );
+}
+
+/** 접힌 칸. 적은 글을 자르지 않고, 질문이 길면 다음 줄로 내린다. */
+function ClosedSection({
+  index,
+  control,
+  error,
+  disabled,
+  onOpen,
+}: {
+  index: number;
+  control: Control<SaveBookNoteTemplateFormInput>;
+  error?: string;
+  disabled: boolean;
+  onOpen: () => void;
+}) {
+  const section = useWatch({ control, name: `sections.${index}` });
+  const label = section?.label.trim();
+  const prompt = section?.prompt.trim();
+  const errorId = `template-section-${index}-error`;
+
+  return (
+    <div className="min-w-0 flex-1">
+      <button
+        type="button"
+        data-slot="section-row"
+        className="flex min-h-10 w-full cursor-pointer flex-wrap content-center items-baseline gap-x-2.5 rounded-md px-2 py-1.5 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed pointer-coarse:min-h-11"
+        aria-describedby={error ? errorId : undefined}
+        disabled={disabled}
+        onClick={onOpen}
+      >
+        <span className="sr-only">{index + 1}번째 칸 고치기. </span>
+        <span
+          data-slot="section-label"
+          className={cn(
+            "max-w-full text-[0.9375rem] leading-6 wrap-break-word",
+            label ? "font-semibold text-foreground" : "text-muted-foreground",
+          )}
+        >
+          {label || "이름 없는 칸"}
+        </span>
+        {prompt ? (
+          <span className="max-w-full text-sm leading-normal wrap-break-word whitespace-pre-line text-muted-foreground">
+            {prompt}
+          </span>
+        ) : null}
+      </button>
+      {error ? (
+        <FieldError id={errorId} className="px-2 pb-1.5">
+          {error}
+        </FieldError>
+      ) : null}
+    </div>
   );
 }

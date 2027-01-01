@@ -5,7 +5,8 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { Fragment, StrictMode } from "react";
+import { beforeEach, expect, it, vi } from "vitest";
 
 import {
   bookNoteQueryKeys,
@@ -15,10 +16,18 @@ import {
 } from "@/entities/book-note";
 import type { QuoteDTO } from "@/entities/quote";
 import type { ReadingLogListItemDTO } from "@/entities/reading-log";
+import {
+  keepBookNoteDraft,
+  readBookNoteDraft,
+  type BookNoteDraft,
+} from "@/features/save-book-note";
 import { APIError, apiClient } from "@/shared/api";
 import { renderWithClient } from "@test/render-hook-with-client";
 
 import { MyBookNote } from "./my-book-note";
+
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const NOTE_URL = "/api/book-note/by-my-book/7";
 const CUSTOM_URL = "/api/book-note/custom-templates";
@@ -119,6 +128,8 @@ interface Setup {
   templates?: () => Promise<BookNoteTemplateDTO[]>;
   quotes?: () => Promise<QuoteDTO[]>;
   logs?: ReadingLogListItemDTO[];
+  /** 개발 환경처럼 렌더와 effect를 두 번 실행한다. */
+  strict?: boolean;
 }
 
 const renderNote = (
@@ -128,6 +139,7 @@ const renderNote = (
     custom = async () => [],
     quotes = async () => [],
     logs = [],
+    strict = false,
   }: Setup = {},
 ) => {
   const get = vi.spyOn(apiClient, "get").mockImplementation((url) => {
@@ -140,8 +152,21 @@ const renderNote = (
     }
     return templates() as never;
   });
-  return { ...renderWithClient(<MyBookNote myBookId={7} />), get };
+  const Wrapper = strict ? StrictMode : Fragment;
+  return {
+    ...renderWithClient(
+      <Wrapper>
+        <MyBookNote myBookId={7} />
+      </Wrapper>,
+    ),
+    get,
+  };
 };
+
+beforeEach(() => {
+  sessionStorage.clear();
+  push.mockClear();
+});
 
 const field = (label: string) =>
   screen.getByLabelText<HTMLTextAreaElement>(label);
@@ -546,44 +571,6 @@ it("내 기록법을 불러오지 못하면 폼 대신 다시 시도하게 한�
   expect(field("인물").value).toBe("주인공");
 });
 
-const openTemplateForm = async () => {
-  clickButton("내 기록법 만들기");
-  return within(
-    await screen.findByRole("dialog", { name: "내 기록법 만들기" }),
-  );
-};
-
-it("만든 기록법이 바로 골라지고, 노트는 저장되지 않으며 쓰던 글이 남는다", async () => {
-  const custom = vi
-    .fn<() => Promise<CustomBookNoteTemplateDTO[]>>()
-    .mockResolvedValueOnce([])
-    .mockResolvedValue([NOVEL]);
-  const post = vi.spyOn(apiClient, "post").mockResolvedValue(NOVEL);
-  const put = vi.spyOn(apiClient, "put");
-  renderNote(null, { custom });
-
-  await openForm("노트 쓰기");
-  write("한 문장", "쓰던 글");
-  const dialog = await openTemplateForm();
-  const typeIn = (name: string, value: string) =>
-    fireEvent.change(dialog.getByRole("textbox", { name }), {
-      target: { value },
-    });
-  typeIn("이름", "소설 노트");
-  typeIn("1번째 칸 이름", "인물");
-  fireEvent.click(dialog.getByRole("button", { name: "만들기" }));
-
-  await waitFor(() => expect(chosenTemplate()).toBe("소설 노트"));
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(post).toHaveBeenCalledTimes(1);
-  expect(put).not.toHaveBeenCalled();
-  expect(field("인물").value).toBe("");
-
-  await chooseTemplate("한 문장 정리");
-  await screen.findByText("한 문장으로 줄여요.");
-  expect(field("한 문장").value).toBe("쓰던 글");
-});
-
 it("내 기록법이 있을 때만 목록을 두 묶음으로 나눈다", async () => {
   renderNote(null, { custom: async () => [NOVEL] });
 
@@ -605,7 +592,7 @@ it("내 기록법이 없으면 묶음 제목이 없다", async () => {
   expect(screen.queryByText("기본 기록법")).toBeNull();
 });
 
-it("내 기록법이 20개면 창을 열지 않고 지우라고 안내한다", async () => {
+it("내 기록법이 20개면 이동하지 않고 지우라고 안내한다", async () => {
   renderNote(null, {
     custom: async () =>
       Array.from({ length: 20 }, (_, index) => ({ ...NOVEL, id: index + 1 })),
@@ -619,7 +606,8 @@ it("내 기록법이 20개면 창을 열지 않고 지우라고 안내한다", a
       "20개까지 만들 수 있어요. 안 쓰는 기록법을 지워주세요.",
     ),
   ).toBeTruthy();
-  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(push).not.toHaveBeenCalled();
+  expect(readBookNoteDraft(7)).toBeNull();
 });
 
 /** 내 기록법을 고르고 그 메뉴의 항목을 누른다. */
@@ -632,67 +620,6 @@ const clickTemplateMenu = async (item: "수정" | "삭제") => {
   );
   fireEvent.click(menu.getByRole("button", { name: item }));
 };
-
-it("수정을 누르면 최신 기록법으로 열고, 뺀 칸의 저장된 글은 남긴다", async () => {
-  const [person, scene] = NOVEL.sections;
-  const latest = {
-    ...NOVEL,
-    sections: [person, scene, section("c_new", "다른 탭에서 추가")],
-  };
-  const updated = { ...latest, sections: [scene, latest.sections[2]] };
-  const custom = vi
-    .fn<() => Promise<CustomBookNoteTemplateDTO[]>>()
-    .mockResolvedValueOnce([NOVEL])
-    .mockResolvedValueOnce([latest])
-    .mockResolvedValue([updated]);
-  const put = vi.spyOn(apiClient, "put").mockResolvedValue(updated);
-  renderNote(
-    toNovelNote([written("c_a", "인물", "주인공"), written("c_b", "장면", "")]),
-    { custom },
-  );
-
-  await openForm("수정");
-  await clickTemplateMenu("수정");
-  const dialog = within(
-    await screen.findByRole("dialog", { name: "기록법 수정" }),
-  );
-  expect(
-    dialog.getByRole<HTMLInputElement>("textbox", { name: "3번째 칸 이름" })
-      .value,
-  ).toBe("다른 탭에서 추가");
-  fireEvent.click(dialog.getByRole("button", { name: "1번째 칸 메뉴" }));
-  fireEvent.click(await screen.findByRole("button", { name: "빼기" }));
-  await waitFor(() =>
-    expect(dialog.queryByRole("textbox", { name: "3번째 칸 이름" })).toBeNull(),
-  );
-  fireEvent.click(dialog.getByRole("button", { name: "저장" }));
-
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  // 저장된 글은 노트에 남으므로 묻지 않는다.
-  expect(screen.queryByRole("alertdialog")).toBeNull();
-  expect(put).toHaveBeenCalledTimes(1);
-  expect(put.mock.calls[0][0]).toBe("/api/book-note/custom-templates/12");
-  expect(field("인물").value).toBe("주인공");
-  expect(screen.getByText(/기록법에서 뺀 칸이에요/)).toBeTruthy();
-  expect(field("다른 탭에서 추가").value).toBe("");
-});
-
-it("최신 기록법을 불러오지 못하면 수정 창을 열지 않고 알린다", async () => {
-  const custom = vi
-    .fn<() => Promise<CustomBookNoteTemplateDTO[]>>()
-    .mockResolvedValueOnce([NOVEL])
-    .mockRejectedValue(APIError.network());
-  renderNote(toNovelNote([written("c_a", "인물", "주인공")]), { custom });
-
-  await openForm("수정");
-  await clickTemplateMenu("수정");
-
-  expect(
-    await screen.findByText("기록법을 불러오지 못했어요. 다시 시도해주세요."),
-  ).toBeTruthy();
-  expect(screen.queryByRole("dialog", { name: "기록법 수정" })).toBeNull();
-  expect(field("인물").value).toBe("주인공");
-});
 
 const deleteNovel = async () => {
   await clickTemplateMenu("삭제");
@@ -747,4 +674,178 @@ it("기본 기록법에는 메뉴가 없다", async () => {
   await openForm("노트 쓰기");
 
   expect(screen.queryByRole("button", { name: /메뉴$/ })).toBeNull();
+});
+
+it("기록법을 만들러 가면 쓰던 노트를 보관하고 이동한다", async () => {
+  const put = vi.spyOn(apiClient, "put");
+  renderNote(null);
+
+  await openForm("노트 쓰기");
+  write("한 문장", "쓰던 글");
+  clickButton("내 기록법 만들기");
+
+  expect(push.mock.calls).toEqual([["/library/7/note-templates/new"]]);
+  expect(readBookNoteDraft(7)).toMatchObject({
+    openedNote: null,
+    input: { templateId: "ONE_SENTENCE", contents: { summary: "쓰던 글" } },
+  });
+  expect(put).not.toHaveBeenCalled();
+});
+
+it("수정을 누르면 쓰던 노트를 보관하고 그 기록법의 수정 주소로 간다", async () => {
+  renderNote(toNovelNote([written("c_a", "인물", "주인공")]), {
+    custom: async () => [NOVEL],
+  });
+
+  await openForm("수정");
+  write("인물", "고치던 글");
+  await clickTemplateMenu("수정");
+
+  expect(push.mock.calls).toEqual([["/library/7/note-templates/12/edit"]]);
+  const draft = readBookNoteDraft(7);
+  expect(draft?.input.contents.c_a).toBe("고치던 글");
+  expect(draft?.openedNote?.sections[0].content).toBe("주인공");
+});
+
+const toDraft = (
+  input: BookNoteDraft["input"],
+  openedNote: BookNoteDTO | null = null,
+  myBookId = 7,
+): BookNoteDraft => ({
+  myBookId,
+  openedNote: openedNote && {
+    ...openedNote,
+    updatedAt: new Date(openedNote.updatedAt),
+  },
+  input,
+});
+
+it("돌아오면 폼이 열려 있고, 새 기록법이 골라져 있고, 쓰던 글이 있다", async () => {
+  keepBookNoteDraft(
+    toDraft({ templateId: "CUSTOM:12", contents: { summary: "쓰던 글" } }),
+  );
+  renderNote(null, { custom: async () => [NOVEL], strict: true });
+
+  const select = await screen.findByRole("combobox", { name: "기록법" });
+  expect(chosenTemplate()).toBe("소설 노트");
+  expect(document.activeElement).toBe(select);
+  expect(field("인물").value).toBe("");
+  // 한 번 되살리면 지운다. 남겨 두면 다음에 열 때 옛 글이 나온다.
+  expect(readBookNoteDraft(7)).toBeNull();
+
+  await chooseTemplate("한 문장 정리");
+  await screen.findByText("한 문장으로 줄여요.");
+  expect(field("한 문장").value).toBe("쓰던 글");
+});
+
+it("돌아와서 기록법을 불러오지 못하면 취소해도 쓰던 글을 버리지 않는다", async () => {
+  const custom = vi
+    .fn<() => Promise<CustomBookNoteTemplateDTO[]>>()
+    .mockRejectedValueOnce(APIError.network())
+    .mockResolvedValue([NOVEL]);
+  const draft = toDraft({
+    templateId: "CUSTOM:12",
+    contents: { c_a: "쓰던 글" },
+  });
+  keepBookNoteDraft(draft);
+  renderNote(null, { custom });
+
+  // 폼이 열리지 않아 사용자는 쓰던 글이 있는지 모른다. 새로고침해도 남아 있어야 한다.
+  await screen.findByText("기록법을 불러오지 못했어요");
+  expect(readBookNoteDraft(7)).toEqual(draft);
+  clickButton("취소");
+  await openForm("노트 쓰기");
+
+  expect(chosenTemplate()).toBe("소설 노트");
+  expect(field("인물").value).toBe("쓰던 글");
+  expect(readBookNoteDraft(7)).toBeNull();
+});
+
+it("보관한 기록법이 그사이 지워졌으면 권하는 기록법으로 연다", async () => {
+  keepBookNoteDraft(
+    toDraft({ templateId: "CUSTOM:99", contents: { summary: "쓰던 글" } }),
+  );
+  renderNote(null, { custom: async () => [NOVEL] });
+
+  await screen.findByRole("combobox", { name: "기록법" });
+  expect(chosenTemplate()).toBe("한 문장 정리");
+  expect(field("한 문장").value).toBe("쓰던 글");
+});
+
+it("기록법에서 칸을 빼고 돌아와도 그 칸의 저장된 글은 남는다", async () => {
+  const [, scene] = NOVEL.sections;
+  const opened = toNovelNote([
+    written("c_a", "인물", "주인공"),
+    written("c_b", "장면", ""),
+  ]);
+  keepBookNoteDraft(
+    toDraft(
+      { templateId: "CUSTOM:12", contents: { c_a: "주인공", c_b: "" } },
+      opened,
+    ),
+  );
+  renderNote(
+    toNovelNote([
+      written("c_b", "장면", ""),
+      written("c_a", "인물", "주인공", true),
+    ]),
+    { custom: async () => [{ ...NOVEL, sections: [scene] }] },
+  );
+
+  await screen.findByRole("combobox", { name: "기록법" });
+  expect(field("인물").value).toBe("주인공");
+  expect(screen.getByText(/기록법에서 뺀 칸이에요/)).toBeTruthy();
+});
+
+it("다녀온 사이 다른 기기에서 고친 칸은 보내지 않는다", async () => {
+  const put = vi
+    .spyOn(apiClient, "put")
+    .mockResolvedValue(toNote("새 요약", "새 이유"));
+  keepBookNoteDraft(
+    toDraft(
+      {
+        templateId: "ONE_SENTENCE",
+        contents: { summary: "새 요약", reason: "옛 이유" },
+      },
+      toNote("요약", "옛 이유"),
+    ),
+  );
+  renderNote(toNote("요약", "새 이유"));
+
+  await screen.findByRole("combobox", { name: "기록법" });
+  clickButton("저장");
+
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][1]).toMatchObject({
+    sections: [{ key: "summary", content: "새 요약" }],
+  });
+});
+
+it("되살린 글을 취소하고 다시 열면 저장된 노트로 시작한다", async () => {
+  const saved = toNote("저장된 요약", "");
+  keepBookNoteDraft(
+    toDraft(
+      { templateId: "ONE_SENTENCE", contents: { summary: "쓰던 글" } },
+      saved,
+    ),
+  );
+  renderNote(saved);
+
+  await screen.findByRole("combobox", { name: "기록법" });
+  expect(field("한 문장").value).toBe("쓰던 글");
+  clickButton("취소");
+  await openForm("수정");
+
+  expect(field("한 문장").value).toBe("저장된 요약");
+});
+
+it("다른 책의 노트를 보관해 뒀으면 폼을 열지 않고 그대로 둔다", async () => {
+  keepBookNoteDraft(
+    toDraft({ templateId: "FREE", contents: { body: "다른 책" } }, null, 8),
+  );
+  renderNote(null);
+
+  await screen.findByRole("button", { name: "노트 쓰기" });
+  expect(screen.queryByRole("combobox", { name: "기록법" })).toBeNull();
+  expect(readBookNoteDraft(8)).not.toBeNull();
 });

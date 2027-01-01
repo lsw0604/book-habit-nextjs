@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
 import { setAuthTransitionHandlers, userQueryKeys } from "@/entities/user";
+import { removeBookNoteDraft } from "@/features/save-book-note";
 import { resetAuthState } from "@/shared/api";
 import { toSafeRedirectPath } from "@/shared/lib";
 
@@ -88,6 +89,8 @@ export const useAuthProvider = () => {
           // 문서가 새로 뜨기 전까지의 짧은 틈에도 이전 사용자의 데이터가 화면에
           // 남으면 안 된다. 다른 사용자로 이어 로그인할 수 있으므로 통째로 비운다.
           queryClient.clear();
+          // 세션 만료 때는 남긴다. 다시 로그인하면 이어 쓸 수 있다.
+          removeBookNoteDraft();
           resetAuthState();
           window.location.replace(DEFAULT_UNAUTHENTICATED_ROUTE);
         },

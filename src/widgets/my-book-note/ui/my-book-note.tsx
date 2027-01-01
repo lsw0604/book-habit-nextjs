@@ -1,32 +1,24 @@
 "use client";
 
 import { NotebookPenIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import {
   BookNoteContent,
   useFetchBookNote,
-  toCustomBookNoteTemplateId,
   type BookNote,
-  type BookNoteTemplateId,
   type CustomBookNoteTemplate,
 } from "@/entities/book-note";
 import { DeleteBookNoteDialog } from "@/features/delete-book-note";
 import { DeleteBookNoteTemplateDialog } from "@/features/delete-book-note-template";
-import { SaveBookNoteForm } from "@/features/save-book-note";
-import { SaveBookNoteTemplateForm } from "@/features/save-book-note-template";
 import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  EmptyState,
-  QueryState,
-  Section,
-  Skeleton,
-} from "@/shared/ui";
+  keepBookNoteDraft,
+  readBookNoteDraft,
+  SaveBookNoteForm,
+  type BookNoteDraft,
+} from "@/features/save-book-note";
+import { Button, EmptyState, QueryState, Section, Skeleton } from "@/shared/ui";
 
 import { useBookNoteMaterials } from "../hooks";
 import { describeMaterials } from "../lib";
@@ -38,8 +30,17 @@ interface MyBookNoteProps {
 /** 책 한 권의 독서 노트. 쓰거나 고칠 때는 노트 자리가 폼으로 바뀐다. */
 export function MyBookNote({ myBookId }: MyBookNoteProps) {
   const { data: note, error, isPending, refetch } = useFetchBookNote(myBookId);
-  const [isEditing, setIsEditing] = useState(false);
+  // 기록법 페이지에 다녀왔으면 쓰던 노트로 바로 연다. 이 위젯은 책 정보를 받은 뒤에만 그려져
+  // 서버에서 실행되지 않는다.
+  const [draft, setDraft] = useState(() => readBookNoteDraft(myBookId));
+  const [isEditing, setIsEditing] = useState(draft !== null);
   const [deletingNote, setDeletingNote] = useState<BookNote | null>(null);
+
+  const closeEditor = () => {
+    setIsEditing(false);
+    // 폼이 열렸으면 지워져 있다. 기록법을 못 받아 열지 못했으면 남아 있어 다음에 이어 쓴다.
+    setDraft(readBookNoteDraft(myBookId));
+  };
 
   const actions =
     note && !isEditing ? (
@@ -70,7 +71,8 @@ export function MyBookNote({ myBookId }: MyBookNoteProps) {
           <BookNoteEditor
             myBookId={myBookId}
             note={note ?? null}
-            onClose={() => setIsEditing(false)}
+            draft={draft}
+            onClose={closeEditor}
           />
         ) : note ? (
           <BookNoteContent note={note} />
@@ -91,45 +93,30 @@ export function MyBookNote({ myBookId }: MyBookNoteProps) {
   );
 }
 
-interface TemplateEditorState {
-  isOpen: boolean;
-  /** 열 때마다 1씩 는다. 창이 사라지기 전에 다시 열어도 앞의 입력이 남지 않게 한다. */
-  openCount: number;
-  /** 있으면 수정, 없으면 만들기. */
-  template?: CustomBookNoteTemplate;
-  unsavedKeys?: string[];
-  select?: (id: BookNoteTemplateId) => void;
-}
-
-/** 노트 폼과 기록법 창. 창의 submit이 노트 폼까지 올라가지 않게 형제로 둔다. */
+/** 노트 폼과 기록법 삭제 창. 만들기와 수정은 페이지로 떠난다. */
 function BookNoteEditor({
   myBookId,
   note,
+  draft,
   onClose,
 }: {
   myBookId: number;
   note: BookNote | null;
+  draft: BookNoteDraft | null;
   onClose: () => void;
 }) {
+  const router = useRouter();
   const materials = useBookNoteMaterials(myBookId);
-  const [editor, setEditor] = useState<TemplateEditorState>({
-    isOpen: false,
-    openCount: 0,
-  });
   const [deleting, setDeleting] = useState<{
     template: CustomBookNoteTemplate;
     hasUnsavedText: boolean;
   } | null>(null);
 
-  const openEditor = (
-    state: Pick<TemplateEditorState, "template" | "unsavedKeys" | "select">,
-  ) =>
-    setEditor(({ openCount }) => ({
-      ...state,
-      isOpen: true,
-      openCount: openCount + 1,
-    }));
-  const closeEditor = () => setEditor((prev) => ({ ...prev, isOpen: false }));
+  const leaveTo = (path: string, next: BookNoteDraft) => {
+    // 맡긴 뒤에 이동한다. 맡기지 못하면 이동도 하지 않아야 쓰던 글이 남는다.
+    keepBookNoteDraft(next);
+    router.push(`/library/${myBookId}/note-templates/${path}`);
+  };
 
   return (
     <>
@@ -137,9 +124,10 @@ function BookNoteEditor({
         myBookId={myBookId}
         note={note}
         materials={materials}
-        onCreateTemplate={({ select }) => openEditor({ select })}
-        onEditTemplate={(template, { unsavedKeys }) =>
-          openEditor({ template, unsavedKeys })
+        draft={draft}
+        onCreateTemplate={(next) => leaveTo("new", next)}
+        onEditTemplate={(templateId, next) =>
+          leaveTo(`${templateId}/edit`, next)
         }
         onDeleteTemplate={(template, { hasUnsavedText }) =>
           setDeleting({ template, hasUnsavedText })
@@ -147,37 +135,6 @@ function BookNoteEditor({
         onSaved={onClose}
         onCancel={onClose}
       />
-
-      <Dialog
-        open={editor.isOpen}
-        onOpenChange={(open) => {
-          if (!open) closeEditor();
-        }}
-        disablePointerDismissal
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {editor.template ? "기록법 수정" : "내 기록법 만들기"}
-            </DialogTitle>
-            {editor.template ? (
-              <DialogDescription>
-                이 기록법으로 쓴 다른 노트에도 바로 반영돼요.
-              </DialogDescription>
-            ) : null}
-          </DialogHeader>
-          <SaveBookNoteTemplateForm
-            key={editor.openCount}
-            template={editor.template}
-            unsavedKeys={editor.unsavedKeys}
-            onSaved={({ id }) => {
-              editor.select?.(toCustomBookNoteTemplateId(id));
-              closeEditor();
-            }}
-            onCancel={closeEditor}
-          />
-        </DialogContent>
-      </Dialog>
 
       <DeleteBookNoteTemplateDialog
         template={deleting?.template ?? null}

@@ -32,7 +32,8 @@ export function FormTextarea({
 }: FormTextareaProps) {
   const isOverLimit =
     props.limit !== undefined &&
-    describeTextLimit(props.value, props.limit).state === "over";
+    describeTextLimit(props.value, props.limit, props.countText).state ===
+      "over";
   const formError = isOverLimit ? undefined : error;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -50,7 +51,10 @@ export function FormTextarea({
         ) : null}
       </Label>
       {hint ? (
-        <p id={hintId} className="text-sm leading-normal text-muted-foreground">
+        <p
+          id={hintId}
+          className="text-sm leading-normal whitespace-pre-line text-muted-foreground"
+        >
           {hint}
         </p>
       ) : null}

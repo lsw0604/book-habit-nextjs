@@ -16,6 +16,8 @@ import { renderWithClient } from "@test/render-hook-with-client";
 
 import { MyBookDetailView } from "./my-book-detail-view";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
 const MY_BOOK: MyBookDetailDTO = {
   id: 7,
   status: "CURRENTLY_READING",

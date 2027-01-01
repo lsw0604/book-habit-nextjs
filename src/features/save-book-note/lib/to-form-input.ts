@@ -20,10 +20,15 @@ export const getInitialTemplateId = (
   return id;
 };
 
-/** 폼의 초깃값. */
+/**
+ * 폼의 초깃값.
+ *
+ * @param draftInput 다른 화면에 다녀오기 전에 쓰던 값. 저장된 글 위에 덮는다.
+ */
 export const getSaveBookNoteInput = (
   options: readonly BookNoteTemplateOption[],
   note: BookNote | null,
+  draftInput?: SaveBookNoteFormInput,
 ): SaveBookNoteFormInput => {
   // 고르지 않은 기록법의 칸도 빈 문자열로 채워 둔다. 없으면 바꿔 고른 순간 입력칸이
   // 값 없는 상태로 시작한다.
@@ -34,7 +39,13 @@ export const getSaveBookNoteInput = (
     note?.sections.map(({ key, content }) => [key, content]) ?? [];
 
   return {
-    templateId: getInitialTemplateId(options, note),
-    contents: Object.fromEntries([...emptyContents, ...writtenContents]),
+    // 다녀온 사이 지워진 기록법이면 처음 여는 것처럼 고른다.
+    templateId:
+      options.find(({ id }) => id === draftInput?.templateId)?.id ??
+      getInitialTemplateId(options, note),
+    contents: {
+      ...Object.fromEntries([...emptyContents, ...writtenContents]),
+      ...draftInput?.contents,
+    },
   };
 };

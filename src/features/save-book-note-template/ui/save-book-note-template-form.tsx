@@ -1,8 +1,8 @@
 "use client";
 
 import { PlusIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { Controller, useFieldArray } from "react-hook-form";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { useFieldArray, type FieldErrors } from "react-hook-form";
 
 import type { CustomBookNoteTemplate } from "@/entities/book-note";
 import { isAPIError } from "@/shared/api";
@@ -16,12 +16,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   Button,
-  DialogBody,
   DialogFooter,
-  DialogForm,
   FieldError,
-  FormInput,
-  useDialogCloseLock,
 } from "@/shared/ui";
 
 import {
@@ -34,13 +30,19 @@ import {
   getSaveBookNoteTemplateErrorMessage,
   toCreateBookNoteTemplateRequest,
   toUpdateBookNoteTemplateRequest,
+  type SectionSuggestion,
 } from "../lib";
 import {
   BOOK_NOTE_TEMPLATE_MAX_SECTIONS,
+  type SaveBookNoteTemplateFormInput,
   type SaveBookNoteTemplateFormValues,
 } from "../model";
+import { SectionSuggestions } from "./section-suggestions";
+import { SortableSections } from "./sortable-sections";
 import { TemplateSectionItem } from "./template-section-item";
-import { TemplateSectionMenu } from "./template-section-menu";
+import { UnderlinedInput } from "./underlined-input";
+
+const REMOVED_MESSAGE_ID = "template-removed-section";
 
 interface SaveBookNoteTemplateFormProps {
   /** 있으면 수정, 없으면 만들기. */
@@ -52,10 +54,8 @@ interface SaveBookNoteTemplateFormProps {
 }
 
 /**
- * 내 기록법을 만들고 고치는 폼. `Dialog` 안에 넣어 쓴다.
- *
- * 그 `Dialog`는 노트 폼의 `<form>` 밖에서 그려야 한다. 안에 두면 이 폼의 submit이 React
- * 트리를 따라 올라가 쓰던 노트까지 저장한다.
+ * 내 기록법을 만들고 고치는 폼. 칸은 한 번에 하나만 열어 고치고, 나머지는 행으로 접어 둔다.
+ * 칸이 열 개까지 늘어 창이 아니라 페이지에 둔다.
  */
 export function SaveBookNoteTemplateForm({
   template,
@@ -66,11 +66,12 @@ export function SaveBookNoteTemplateForm({
   const {
     control,
     register,
+    getValues,
     handleSubmit,
     setError,
     formState: { errors },
   } = useSaveBookNoteTemplateForm(template);
-  const { fields, append, move, remove } = useFieldArray({
+  const { fields, append, insert, move, remove, update } = useFieldArray({
     control,
     name: "sections",
   });
@@ -89,24 +90,126 @@ export function SaveBookNoteTemplateForm({
   // 버튼이 꺼지기 전에 연달아 누르면 같은 기록법이 두 개 생긴다.
   const isSavingRef = useRef(false);
 
-  // 저장 중에 창이 닫히면 실패해도 안내를 볼 수 없다.
-  useDialogCloseLock(isSaving);
+  // 저장하는 사이 다른 화면으로 떠났으면 결과를 알리지 않는다. 알리면 호출부가 되돌아온다.
+  const isMountedRef = useRef(false);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const listRef = useRef<HTMLUListElement>(null);
-  /** 칸을 뺀 자리. 누르던 메뉴가 사라지므로 그 자리에 온 칸으로 포커스를 옮긴다. */
-  const removedIndexRef = useRef<number | null>(null);
+  const undoRef = useRef<HTMLButtonElement>(null);
+  /** 마지막에 뺀 칸. 그 자리에서 되돌릴 수 있다. */
+  const [removed, setRemoved] = useState<{
+    index: number;
+    section: SaveBookNoteTemplateFormInput["sections"][number];
+  } | null>(null);
+  /** 입력칸을 열어 둔 칸의 순서. 칸이 여럿인 기록법을 고칠 때는 모두 접어 전체를 먼저 보인다. */
+  const [openIndex, setOpenIndex] = useState<number | null>(
+    fields.length > 1 ? null : 0,
+  );
+  /** 칸을 여닫거나 뺀 뒤 포커스를 옮길 곳. 숫자는 칸의 순서다. */
+  const nextFocusRef = useRef<"undo" | number | null>(null);
 
   useEffect(() => {
-    if (removedIndexRef.current === null) return;
+    const next = nextFocusRef.current;
+    if (next === null) return;
+    nextFocusRef.current = null;
 
-    const index = Math.min(removedIndexRef.current, fields.length - 1);
-    removedIndexRef.current = null;
-    const item = listRef.current?.children[index];
+    if (next === "undo") {
+      undoRef.current?.focus();
+      return;
+    }
+    const items = listRef.current?.querySelectorAll(
+      "[data-slot=template-section]",
+    );
+    const item = items?.[Math.min(next, items.length - 1)];
     const target =
-      item?.querySelector<HTMLElement>("[data-slot=template-section-menu]") ??
-      item?.querySelector<HTMLElement>("input");
+      item?.querySelector<HTMLElement>("[aria-invalid=true]") ??
+      item?.querySelector<HTMLElement>("input, [data-slot=section-row]");
     target?.focus();
-  }, [fields]);
+    // 포커스만 옮기면 입력칸까지만 보이고 칸의 아래쪽이 화면 밖에 남는다.
+    item?.scrollIntoView?.({ block: "nearest" });
+  }, [fields, openIndex]);
+
+  const openSection = (index: number) => {
+    nextFocusRef.current = index;
+    setOpenIndex(index);
+  };
+
+  const closeSection = (index: number) => {
+    nextFocusRef.current = index;
+    setOpenIndex(null);
+  };
+
+  /** 옮기거나 담은 결과. 포커스는 그대로이고 목록만 바뀌므로 낭독기에 알린다. */
+  const [listMessage, setListMessage] = useState("");
+
+  const moveSection = (from: number, to: number) => {
+    const label = getValues(`sections.${from}.label`).trim();
+
+    move(from, to);
+    setOpenIndex((open) => {
+      if (open === null) return null;
+      if (open === from) return to;
+      if (from < open && open <= to) return open - 1;
+      if (to <= open && open < from) return open + 1;
+      return open;
+    });
+    setListMessage(
+      `${label ? `'${label}'` : "이름 없는"} 칸을 ${to + 1}번째로 옮겼어요`,
+    );
+  };
+
+  const addSection = () => {
+    append(EMPTY_SECTION, { shouldFocus: false });
+    openSection(fields.length);
+  };
+
+  /** 여러 개를 이어서 담을 수 있게 열지 않는다. */
+  const addSuggestion = (suggestion: SectionSuggestion) => {
+    const section = { ...suggestion, sectionKey: null };
+    // 비어 있는 새 칸을 두고 뒤에 붙이면, 그 빈 칸 때문에 저장이 막힌다.
+    const emptyIndex = getValues("sections").findIndex(
+      ({ sectionKey, label, prompt }) =>
+        sectionKey === null && !label.trim() && !prompt.trim(),
+    );
+
+    if (emptyIndex >= 0) {
+      update(emptyIndex, section);
+      setOpenIndex((open) => (open === emptyIndex ? null : open));
+    } else {
+      append(section, { shouldFocus: false });
+      // 마지막 자리를 채우면 누르던 추천 칸이 사라진다.
+      if (fields.length + 1 === BOOK_NOTE_TEMPLATE_MAX_SECTIONS) {
+        nextFocusRef.current = fields.length;
+      }
+    }
+    setListMessage(`'${suggestion.label}' 칸을 담았어요`);
+  };
+
+  /** 빼기 버튼은 열린 칸에만 있어, 빼면 열린 칸이 없다. */
+  const removeSection = (index: number) => {
+    const section = getValues(`sections.${index}`);
+    const isEmpty = !section.label.trim() && !section.prompt.trim();
+
+    nextFocusRef.current = isEmpty ? index : "undo";
+    setRemoved(isEmpty ? null : { index, section });
+    setOpenIndex(null);
+    remove(index);
+  };
+
+  const undoRemove = () => {
+    if (!removed) return;
+
+    const index = Math.min(removed.index, fields.length);
+    setRemoved(null);
+    // `sectionKey`까지 되살린다. 없으면 서버가 새 칸으로 보고 그 칸에 쓴 글과 끊긴다.
+    insert(index, removed.section, { shouldFocus: false });
+    openSection(index);
+  };
 
   const request = async (values: SaveBookNoteTemplateFormValues) => {
     if (!template) {
@@ -135,7 +238,7 @@ export function SaveBookNoteTemplateForm({
       isSavingRef.current = false;
     }
 
-    onSaved(saved);
+    if (isMountedRef.current) onSaved(saved);
   };
 
   const submit = async (values: SaveBookNoteTemplateFormValues) => {
@@ -155,6 +258,19 @@ export function SaveBookNoteTemplateForm({
     await save(values);
   };
 
+  /** 접힌 칸에는 고칠 입력칸이 없다. 잘못된 첫 칸을 연다. */
+  const openInvalidSection = ({
+    name,
+    sections,
+  }: FieldErrors<SaveBookNoteTemplateFormInput>) => {
+    const index = fields.findIndex((_, index) => sections?.[index]);
+    if (index < 0 || index === openIndex) return;
+
+    setOpenIndex(index);
+    // 이름도 잘못됐으면 react-hook-form이 이름으로 데려간다.
+    if (!name) nextFocusRef.current = index;
+  };
+
   const confirmRemoval = async () => {
     if (!unconfirmed) return;
 
@@ -162,84 +278,125 @@ export function SaveBookNoteTemplateForm({
     await save(unconfirmed.values);
   };
 
+  const isFull = fields.length >= BOOK_NOTE_TEMPLATE_MAX_SECTIONS;
+  const removedRowIndex = removed && Math.min(removed.index, fields.length);
+  const removedRow = removed ? (
+    <li className="my-2 flex min-h-11 items-center justify-between gap-3 rounded-lg bg-muted py-1 pr-1 pl-3.5 text-sm leading-normal text-foreground-variant">
+      <span id={REMOVED_MESSAGE_ID} className="min-w-0 wrap-break-word">
+        {removed.section.label.trim()
+          ? `'${removed.section.label.trim()}' 칸을 뺐어요`
+          : "이름 없는 칸을 뺐어요"}
+        {isFull
+          ? `. 칸이 ${BOOK_NOTE_TEMPLATE_MAX_SECTIONS}개라 되돌릴 수 없어요.`
+          : null}
+      </span>
+      {isFull ? null : (
+        <Button
+          ref={undoRef}
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="text-primary hover:text-primary"
+          aria-describedby={REMOVED_MESSAGE_ID}
+          disabled={isSaving}
+          onClick={undoRemove}
+        >
+          되돌리기
+        </Button>
+      )}
+    </li>
+  ) : null;
+
   const submitLabel = template ? "저장" : "만들기";
   const savingLabel = template ? "저장 중…" : "만드는 중…";
 
   return (
     <>
-      <DialogForm onSubmit={(event) => handleSubmit(submit)(event)} noValidate>
-        <DialogBody className="flex flex-col gap-7">
-          <Controller
-            name="name"
-            control={control}
-            render={({ field }) => (
-              <FormInput
-                id="book-note-template-name"
-                label="이름"
-                autoComplete="off"
-                error={errors.name?.message}
-                {...field}
-              />
-            )}
-          />
+      <form
+        // `relative`가 없으면 아래의 `sr-only` 알림이 스크롤 영역 밖에 놓여 페이지가 그만큼 더 길어진다.
+        className="relative flex flex-col gap-7"
+        onSubmit={(event) => handleSubmit(submit, openInvalidSection)(event)}
+        noValidate
+      >
+        <div className="flex flex-col gap-6">
+          <div>
+            <UnderlinedInput
+              id="template-name"
+              aria-label="이름"
+              error={errors.name?.message}
+              placeholder="기록법 이름"
+              className="h-12 text-2xl font-bold tracking-[-0.02em] text-title"
+              {...register("name")}
+            />
+            {template ? (
+              <p className="mt-2 text-sm leading-normal text-foreground-variant">
+                이 기록법으로 쓴 다른 노트에도 바로 반영돼요.
+              </p>
+            ) : null}
+          </div>
 
-          <div role="group" aria-labelledby="book-note-template-sections">
-            <div className="flex items-baseline justify-between text-[0.8125rem] leading-5">
-              <span
-                id="book-note-template-sections"
-                className="font-semibold text-title"
-              >
-                칸
-              </span>
-              <span className="text-muted-foreground tabular-nums">
+          <div role="group" aria-label="칸">
+            <SortableSections
+              ids={fields.map(({ id }) => id)}
+              onMove={moveSection}
+            >
+              <ul ref={listRef} className="flex flex-col">
+                {fields.map((field, index) => (
+                  <Fragment key={field.id}>
+                    {index === removedRowIndex ? removedRow : null}
+                    <TemplateSectionItem
+                      id={field.id}
+                      index={index}
+                      count={fields.length}
+                      isOpen={index === openIndex}
+                      control={control}
+                      register={register}
+                      errors={errors.sections?.[index]}
+                      disabled={isSaving}
+                      onOpen={() => openSection(index)}
+                      onClose={() => closeSection(index)}
+                      onMove={(to) => moveSection(index, to)}
+                      onRemove={() => removeSection(index)}
+                    />
+                  </Fragment>
+                ))}
+                {removedRowIndex === fields.length ? removedRow : null}
+              </ul>
+            </SortableSections>
+            <p aria-live="polite" className="sr-only">
+              {listMessage}
+            </p>
+
+            <div className="mt-4 flex min-h-8 items-center justify-between gap-4 text-[0.8125rem] leading-5 text-muted-foreground">
+              {!isFull ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="-ml-3 text-foreground"
+                  disabled={isSaving}
+                  onClick={addSection}
+                >
+                  <PlusIcon />칸 추가
+                </Button>
+              ) : (
+                <p>
+                  칸은 {BOOK_NOTE_TEMPLATE_MAX_SECTIONS}개까지 만들 수 있어요.
+                </p>
+              )}
+              <span className="shrink-0 tabular-nums">
                 {fields.length} / {BOOK_NOTE_TEMPLATE_MAX_SECTIONS}
               </span>
             </div>
-
-            <ul ref={listRef}>
-              {fields.map((field, index) => (
-                <TemplateSectionItem
-                  key={field.id}
-                  index={index}
-                  register={register}
-                  errors={errors.sections?.[index]}
-                  menu={
-                    fields.length > 1 ? (
-                      <TemplateSectionMenu
-                        position={index + 1}
-                        count={fields.length}
-                        disabled={isSaving}
-                        onMoveUp={() => move(index, index - 1)}
-                        onMoveDown={() => move(index, index + 1)}
-                        onRemove={() => {
-                          removedIndexRef.current = index;
-                          remove(index);
-                        }}
-                      />
-                    ) : null
-                  }
-                />
-              ))}
-            </ul>
-
-            {fields.length < BOOK_NOTE_TEMPLATE_MAX_SECTIONS ? (
-              <Button
-                type="button"
-                variant="ghost"
-                // 글자의 왼쪽 끝을 칸 이름에 맞춘다.
-                className="mt-1 -ml-4 text-foreground"
+            {isFull ? null : (
+              <SectionSuggestions
+                control={control}
                 disabled={isSaving}
-                onClick={() => append(EMPTY_SECTION)}
-              >
-                <PlusIcon />칸 추가
-              </Button>
-            ) : (
-              <p className="pt-3 text-[0.8125rem] leading-5 text-muted-foreground">
-                칸은 {BOOK_NOTE_TEMPLATE_MAX_SECTIONS}개까지 만들 수 있어요.
-              </p>
+                onPick={addSuggestion}
+              />
             )}
           </div>
-        </DialogBody>
+        </div>
 
         {errors.root && (
           <FieldError className="whitespace-pre-line">
@@ -260,7 +417,7 @@ export function SaveBookNoteTemplateForm({
             {isSaving ? savingLabel : submitLabel}
           </Button>
         </DialogFooter>
-      </DialogForm>
+      </form>
 
       <AlertDialog
         open={unconfirmed !== null}
