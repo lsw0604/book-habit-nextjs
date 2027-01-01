@@ -46,6 +46,10 @@ export const API_ENDPOINTS = {
   BOOK_NOTE: {
     /** 비로그인 조회 가능. 섹션 문구의 단일 출처라 FE에 하드코딩하지 않는다. */
     TEMPLATES: "/api/book-note/templates",
+    /** 사용자가 만든 템플릿. 기본 템플릿과 달리 로그인이 필요하다. */
+    CUSTOM_TEMPLATES: "/api/book-note/custom-templates",
+    CUSTOM_TEMPLATE_BY_ID: (id: number) =>
+      `/api/book-note/custom-templates/${id}`,
     /**
      * MyBook당 노트가 최대 1개라 조회·저장(PUT upsert)·삭제 모두 `myBookId`를 키로 쓴다.
      * **아직 안 썼으면 404가 아니라 200 + `data: null`이다.**

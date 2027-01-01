@@ -1,14 +1,20 @@
 "use client";
 
-import { ImportIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { ImportIcon, PlusIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useWatch } from "react-hook-form";
 
 import {
+  CUSTOM_BOOK_NOTE_TEMPLATE_LIMIT_MESSAGE,
+  CUSTOM_BOOK_NOTE_TEMPLATE_MAX_COUNT,
+  getBookNoteTemplateId,
   useFetchBookNoteTemplates,
+  useFetchCustomBookNoteTemplates,
   type BookNote,
   type BookNoteTemplate,
+  type BookNoteTemplateId,
   type BookNoteTemplateSection,
+  type CustomBookNoteTemplate,
 } from "@/entities/book-note";
 import { isAPIError } from "@/shared/api";
 import {
@@ -29,16 +35,25 @@ import {
   DialogTitle,
   FieldError,
   FieldGroup,
-  FormSelect,
   FormTextarea,
   QueryState,
   Skeleton,
 } from "@/shared/ui";
 
 import { useSaveBookNote, useSaveBookNoteForm } from "../hooks";
-import { toSaveBookNoteRequest } from "../lib";
+import {
+  getInitialTemplateId,
+  getSaveBookNoteErrorMessage,
+  toBookNoteTemplateOptions,
+  toSaveBookNoteRequest,
+} from "../lib";
 import type { BookNoteMaterial, SaveBookNoteFormValues } from "../model";
 import { MaterialPicker } from "./material-picker";
+import { TemplateMenu } from "./template-menu";
+import { TemplateSelect } from "./template-select";
+
+const REMOVED_SECTION_HINT =
+  "기록법에서 뺀 칸이에요. 비우고 저장하면 사라져요.";
 
 interface SaveBookNoteFormProps {
   myBookId: number;
@@ -46,6 +61,24 @@ interface SaveBookNoteFormProps {
   note: BookNote | null;
   /** 칸에 가져와 넣을 수 있는 글. 비었으면 가져오기 버튼을 보이지 않는다. */
   materials: readonly BookNoteMaterial[];
+  /**
+   * 내 기록법을 만들 창을 연다. 창은 이 폼 밖에서 그려야 한다. 안에 두면 창 안의 submit이
+   * React 트리를 따라 올라와 쓰던 노트까지 저장한다.
+   */
+  onCreateTemplate: (context: {
+    /** 만든 기록법을 이 폼에서 고른다. */
+    select: (id: BookNoteTemplateId) => void;
+  }) => void;
+  /** 최신 내용의 내 기록법으로 수정 창을 연다. 창의 자리는 위와 같다. */
+  onEditTemplate: (
+    template: CustomBookNoteTemplate,
+    /** `unsavedKeys`는 빼면 저장하지 않은 글이 사라지는 칸이다. */
+    context: { unsavedKeys: string[] },
+  ) => void;
+  onDeleteTemplate: (
+    template: CustomBookNoteTemplate,
+    context: { hasUnsavedText: boolean },
+  ) => void;
   onSaved: () => void;
   onCancel: () => void;
 }
@@ -57,26 +90,39 @@ interface SaveBookNoteFormProps {
  * 닫히는 창에 두면 잃기 쉽다.
  */
 export function SaveBookNoteForm(props: SaveBookNoteFormProps) {
-  const {
-    data: templates,
-    error,
-    isPending,
-    refetch,
-  } = useFetchBookNoteTemplates();
-  const isUnavailable = !templates || templates.length === 0;
+  const builtInQuery = useFetchBookNoteTemplates();
+  const customQuery = useFetchCustomBookNoteTemplates();
+  const builtIn = builtInQuery.data;
+  const custom = customQuery.data;
+
+  const isPending = builtInQuery.isPending || customQuery.isPending;
+  // 내 기록법만 실패해도 폼을 열지 않는다. "없음"으로 보면 쓰던 기록법이 지운 것으로 보인다.
+  const isUnavailable = !builtIn || builtIn.length === 0 || !custom;
+  const refetch = () => {
+    if (!builtIn) builtInQuery.refetch();
+    if (!custom) customQuery.refetch();
+  };
 
   return (
     <>
       <QueryState
         isPending={isPending}
         isError={isUnavailable}
-        error={error}
+        error={builtInQuery.error ?? customQuery.error}
         onRetry={refetch}
         errorTitle="기록법을 불러오지 못했어요"
         skeleton={<SaveBookNoteFormSkeleton />}
       >
         {isUnavailable ? null : (
-          <SaveBookNoteFields {...props} templates={templates} />
+          <SaveBookNoteFields
+            {...props}
+            builtIn={builtIn}
+            custom={custom}
+            refetchCustom={async () => {
+              const { data, isSuccess } = await customQuery.refetch();
+              return isSuccess ? data : null;
+            }}
+          />
         )}
       </QueryState>
       {/* 기록법을 못 받으면 폼이 없어 취소 버튼도 없다. 보던 노트로 돌아갈 길을 남긴다. */}
@@ -103,12 +149,32 @@ function SaveBookNoteFields({
   myBookId,
   note: latestNote,
   materials,
-  templates,
+  builtIn,
+  custom,
+  refetchCustom,
+  onCreateTemplate,
+  onEditTemplate,
+  onDeleteTemplate,
   onSaved,
   onCancel,
-}: SaveBookNoteFormProps & { templates: readonly BookNoteTemplate[] }) {
+}: SaveBookNoteFormProps & {
+  builtIn: readonly BookNoteTemplate[];
+  custom: readonly CustomBookNoteTemplate[];
+  /** 실패하면 `null`. */
+  refetchCustom: () => Promise<readonly CustomBookNoteTemplate[] | null>;
+}) {
   // 쓰는 동안 노트를 다시 불러와도 폼을 열 때의 노트와 비교한다(`toSaveBookNoteRequest` 참고).
   const [note] = useState(latestNote);
+  // 칸 구성은 최신 노트를 따른다. 폼을 연 채 기록법을 고치면 뺀 칸이 달라진다.
+  const options = useMemo(
+    () =>
+      toBookNoteTemplateOptions({
+        builtIn,
+        custom,
+        note: latestNote ?? note,
+      }),
+    [builtIn, custom, latestNote, note],
+  );
   const {
     control,
     handleSubmit,
@@ -116,7 +182,7 @@ function SaveBookNoteFields({
     getValues,
     setValue,
     formState: { errors, isSubmitted },
-  } = useSaveBookNoteForm(templates, note);
+  } = useSaveBookNoteForm(options, note);
   const { mutateAsync: saveBookNote, isPending: isSaving } = useSaveBookNote();
 
   /** 기록법을 바꿔 저장해도 되는지 묻는 중인 값. */
@@ -133,10 +199,84 @@ function SaveBookNoteFields({
   // 버튼이 꺼지기 전에 연달아 눌러도 한 번만 보낸다.
   const isSavingRef = useRef(false);
 
-  const templateKey = useWatch({ control, name: "template" });
-  const template = templates.find(
-    (candidate) => candidate.template === templateKey,
+  const isTemplateLimitReached =
+    custom.length >= CUSTOM_BOOK_NOTE_TEMPLATE_MAX_COUNT;
+  const [isLimitAsked, setIsLimitAsked] = useState(false);
+
+  const createTemplate = () => {
+    if (isTemplateLimitReached) {
+      setIsLimitAsked(true);
+      return;
+    }
+    // 만든 직후에는 목록이 아직 바뀌기 전이라 검사하지 않고 값만 바꾼다.
+    onCreateTemplate({
+      select: (id) => setValue("templateId", id, { shouldDirty: true }),
+    });
+  };
+
+  const templateId = useWatch({ control, name: "templateId" });
+  const template = options.find(({ id }) => id === templateId);
+
+  // 고른 기록법이 지워지면 폼을 열 때의 기록법으로 돌아간다. 전에 있던 것이 없어졌을 때만
+  // 옮긴다. 방금 만든 기록법은 목록보다 먼저 골라져 잠깐 목록에 없다.
+  const knownIdsRef = useRef(new Set<BookNoteTemplateId>());
+  useEffect(() => {
+    const wasKnown = knownIdsRef.current.has(templateId);
+    knownIdsRef.current = new Set(options.map(({ id }) => id));
+
+    if (wasKnown && !knownIdsRef.current.has(templateId)) {
+      setValue("templateId", getInitialTemplateId(options, note));
+    }
+  }, [options, templateId, note, setValue]);
+
+  const selectedCustom = custom.find(
+    ({ id }) => id === template?.customTemplateId,
   );
+  const [isOpeningEditor, setIsOpeningEditor] = useState(false);
+  const [hasEditorError, setHasEditorError] = useState(false);
+
+  /** 기록법의 칸 가운데, 기록법에서 빼거나 지우면 쓰던 글이 사라지는 칸. */
+  const findUnsavedKeys = ({ id, sections }: CustomBookNoteTemplate) => {
+    const savedKeys =
+      note?.customTemplate?.id === id
+        ? note.sections
+            .filter(({ content }) => content !== "")
+            .map(({ key }) => key)
+        : [];
+
+    return sections
+      .map(({ key }) => key)
+      .filter(
+        (key) =>
+          !savedKeys.includes(key) && getValues(`contents.${key}`)?.trim(),
+      );
+  };
+
+  // 서버는 보내지 않은 칸을 기록법에서 뺀다. 오래된 내용으로 저장하면 다른 곳에서 더한 칸이
+  // 빠지므로 최신 내용을 받은 뒤에 연다.
+  const editTemplate = async (id: number) => {
+    setHasEditorError(false);
+    setIsOpeningEditor(true);
+    const latest = await refetchCustom();
+    setIsOpeningEditor(false);
+
+    if (!latest) {
+      setHasEditorError(true);
+      return;
+    }
+    const target = latest.find((candidate) => candidate.id === id);
+    if (target) {
+      onEditTemplate(target, { unsavedKeys: findUnsavedKeys(target) });
+    }
+  };
+
+  const deleteTemplate = (target: CustomBookNoteTemplate) =>
+    onDeleteTemplate(target, {
+      // 이미 그 기록법으로 저장한 노트는 지운 뒤에도 계속 쓸 수 있다.
+      hasUnsavedText:
+        note?.customTemplate?.id !== target.id &&
+        findUnsavedKeys(target).length > 0,
+    });
   const writtenLabels =
     note?.sections
       .filter(({ content }) => content !== "")
@@ -145,7 +285,7 @@ function SaveBookNoteFields({
   const save = async (values: SaveBookNoteFormValues) => {
     if (isSavingRef.current) return;
 
-    const payload = toSaveBookNoteRequest(values, templates, note);
+    const payload = toSaveBookNoteRequest(values, options, note);
     if (!payload) {
       onSaved();
       return;
@@ -158,9 +298,7 @@ function SaveBookNoteFields({
       if (isAPIError(error) && error.isCanceled) return;
 
       setError("root", {
-        message: isAPIError(error)
-          ? error.userMessage
-          : "노트를 저장하지 못했어요.",
+        message: getSaveBookNoteErrorMessage(error, payload.template),
       });
       return;
     } finally {
@@ -172,7 +310,11 @@ function SaveBookNoteFields({
 
   const submit = async (values: SaveBookNoteFormValues) => {
     // 서버는 기록법이 바뀌면 기존 칸을 모두 지운다.
-    if (note && note.template !== values.template && writtenLabels.length > 0) {
+    if (
+      note &&
+      getBookNoteTemplateId(note) !== values.templateId &&
+      writtenLabels.length > 0
+    ) {
       setUnconfirmed(values);
       return;
     }
@@ -192,30 +334,58 @@ function SaveBookNoteFields({
       <form onSubmit={(event) => handleSubmit(submit)(event)} noValidate>
         <FieldGroup>
           <div className="flex flex-col gap-2">
-            <Controller
-              name="template"
-              control={control}
-              render={({ field }) => (
-                <FormSelect
-                  id="book-note-template"
-                  label="기록법"
-                  value={field.value}
-                  onChange={(value) => value !== null && field.onChange(value)}
-                  options={templates.map(({ template, name }) => ({
-                    value: template,
-                    label: name,
-                  }))}
-                  disabled={isSaving}
+            <div className="flex items-end gap-1">
+              <Controller
+                name="templateId"
+                control={control}
+                render={({ field }) => (
+                  <TemplateSelect
+                    id="book-note-template"
+                    value={field.value}
+                    options={options}
+                    onChange={field.onChange}
+                    disabled={isSaving}
+                  />
+                )}
+              />
+              {selectedCustom ? (
+                <TemplateMenu
+                  name={selectedCustom.name}
+                  disabled={isSaving || isOpeningEditor}
+                  onEdit={() => editTemplate(selectedCustom.id)}
+                  onDelete={() => deleteTemplate(selectedCustom)}
                 />
-              )}
-            />
-            <p className="text-sm leading-normal text-muted-foreground">
-              {template?.description}
-            </p>
+              ) : null}
+            </div>
+            {hasEditorError ? (
+              <FieldError>
+                기록법을 불러오지 못했어요. 다시 시도해주세요.
+              </FieldError>
+            ) : null}
+            {template?.description ? (
+              <p className="text-sm leading-normal text-muted-foreground">
+                {template.description}
+              </p>
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              // 글자의 왼쪽 끝을 선택 칸에 맞춘다.
+              className="-ml-3 self-start"
+              disabled={isSaving}
+              onClick={createTemplate}
+            >
+              <PlusIcon />내 기록법 만들기
+            </Button>
+            {isLimitAsked && isTemplateLimitReached ? (
+              <FieldError>{CUSTOM_BOOK_NOTE_TEMPLATE_LIMIT_MESSAGE}</FieldError>
+            ) : null}
           </div>
 
           {template?.sections.map((section) => {
-            const { key, label, prompt, placeholder, maxLength } = section;
+            const { key, label, prompt, placeholder, maxLength, removed } =
+              section;
             const id = `book-note-${key}`;
 
             return (
@@ -227,7 +397,9 @@ function SaveBookNoteFields({
                   <FormTextarea
                     id={id}
                     label={label}
-                    hint={prompt}
+                    hint={[prompt, removed && REMOVED_SECTION_HINT]
+                      .filter(Boolean)
+                      .join(" ")}
                     limit={maxLength}
                     placeholder={placeholder}
                     error={errors.contents?.[key]?.message}
@@ -254,6 +426,7 @@ function SaveBookNoteFields({
                       ) : null
                     }
                     {...field}
+                    value={field.value ?? ""}
                   />
                 )}
               />

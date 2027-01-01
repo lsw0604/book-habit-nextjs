@@ -1,10 +1,10 @@
 # BE 엔드포인트 → FSD 슬라이스 매핑
 
 `architecture.md`의 판정 절차를 명세(`docs/contracts/openapi.json`)의
-**43개 오퍼레이션**에 기계적으로 적용한 결과다. 규칙이 원본이고 이 표는 파생물이므로,
+**47개 오퍼레이션**에 기계적으로 적용한 결과다. 규칙이 원본이고 이 표는 파생물이므로,
 둘이 어긋나면 규칙이 이긴다. 부수 효과와 오류 조건은 `docs/api-spec.md`가 담당한다.
 
-> 검증 기준: 2026-12-29 / `npm run contract:pull`
+> 검증 기준: 2027-01-01 / `npm run contract:pull`
 
 **판정 규칙** (CQRS — HTTP 메소드만 본다)
 1. `POST` `PUT` `PATCH` `DELETE` → `features`
@@ -13,7 +13,7 @@
 조회 조건을 입력받는 UI(검색창·필터)는 엔드포인트가 아니라 이 표의 대상이 아니다 —
 `widgets`가 소유한다(`architecture.md` 규칙 1).
 
-결과: features **22** / entities **18** (+ 판정 대상이 아닌 3개 — 카카오 OAuth 2개와
+결과: features **25** / entities **19** (+ 판정 대상이 아닌 3개 — 카카오 OAuth 2개와
 `GET /api/health`. 아래 예외 참조).
 
 **위치 열 읽는 법**: **굵게** 쓴 슬라이스는 `src/`에 실제로 있는 폴더명이다. 나머지는
@@ -80,6 +80,10 @@
 | GET | `/api/book-note/by-my-book/{myBookId}` | 2 | `entities/book-note` — 미작성이면 `data: null` |
 | PUT | `/api/book-note/by-my-book/{myBookId}` | 1 | `features/save-book-note` — 없으면 생성, 있으면 교체(upsert) |
 | DELETE | `/api/book-note/by-my-book/{myBookId}` | 1 | `features/delete-book-note` |
+| GET | `/api/book-note/custom-templates` | 2 | **`entities/book-note`** — 내 기록법. 기본 템플릿과 달리 로그인이 필요하다 |
+| POST | `/api/book-note/custom-templates` | 1 | **`features/save-book-note-template`** |
+| PUT | `/api/book-note/custom-templates/{id}` | 1 | **`features/save-book-note-template`** — 전체 교체. 보내지 않은 섹션은 빠진다 |
+| DELETE | `/api/book-note/custom-templates/{id}` | 1 | **`features/delete-book-note-template`** |
 
 ## Quote
 

@@ -2,22 +2,22 @@
 
 import { useMemo } from "react";
 
-import type { BookNote, BookNoteTemplate } from "@/entities/book-note";
+import type { BookNote } from "@/entities/book-note";
 import { useFormWithSchema } from "@/shared/hooks";
 
 import { getSaveBookNoteInput } from "../lib";
-import { createSaveBookNoteSchema } from "../model";
+import {
+  createSaveBookNoteSchema,
+  type BookNoteTemplateOption,
+} from "../model";
 
 export const useSaveBookNoteForm = (
-  templates: readonly BookNoteTemplate[],
+  options: readonly BookNoteTemplateOption[],
   note: BookNote | null,
 ) => {
-  const schema = useMemo(
-    () => createSaveBookNoteSchema(templates),
-    [templates],
-  );
+  const schema = useMemo(() => createSaveBookNoteSchema(options), [options]);
 
   return useFormWithSchema(schema, {
-    defaultValues: getSaveBookNoteInput(templates, note),
+    defaultValues: getSaveBookNoteInput(options, note),
   });
 };

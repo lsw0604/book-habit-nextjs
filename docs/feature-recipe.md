@@ -24,6 +24,7 @@
 | 독서 기록 | `save-reading-log` · `delete-reading-log` | 수정이 `myBookId`를 뺀 모든 필드를 받는다 |
 | 독서 목표 | `create-reading-goal` · `update-reading-goal` · `delete-reading-goal` | 수정은 `targetValue`만 받는다 |
 | 독서 노트 | `save-book-note` · `delete-book-note` | `PUT` 하나가 생성과 교체를 겸한다 |
+| 내 기록법 | `save-book-note-template` · `delete-book-note-template` | 만들기와 수정이 이름과 칸을 모두 받는다 |
 | 인용구 | `save-quote` · `delete-quote` | 수정이 `myBookId`를 뺀 모든 필드를 받는다 |
 | 태그 | `manage-my-book-tag` | 추가 입력과 제거 버튼이 한 UI다 |
 

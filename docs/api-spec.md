@@ -173,7 +173,15 @@ npx ts-node --files -P tsconfig.json -r tsconfig-paths/register ./dump-swagger.t
 - **`PUT`은 이름과 달리 전체 교체가 아니다.** 보낸 섹션만 바뀌고 보내지 않은 섹션은 남는다. 공백만
   보낸 섹션은 지워진다.
 - **템플릿을 바꾸면 기존 섹션이 모두 지워진다.** 바꾸기 전에 확인을 받아야 한다.
-- 섹션 구성·질문·글자 수 제한은 `GET /api/book-note/templates`가 유일한 출처다. FE에 적지 않는다.
+- 기본 템플릿의 섹션 구성·질문·글자 수 제한은 `GET /api/book-note/templates`가 유일한 출처다. FE에 적지 않는다.
+- 사용자 템플릿(`CUSTOM`)은 `template`이 모두 같아 `customTemplateId`로 구분한다. 사용자 템플릿끼리 바꿔도
+  템플릿을 바꾼 것이라 기존 섹션이 모두 지워진다.
+- **`PUT /api/book-note/custom-templates/{id}`는 전체 교체다.** 보내지 않은 섹션은 템플릿에서 빠지고,
+  `description`을 생략하면 빈 문자열이 된다. 섹션의 `key`는 서버가 만들고 이름을 바꿔도 그대로다.
+- 사용자 템플릿을 고치면 그것으로 쓴 다른 노트에도 바로 반영된다. 뺀 섹션은 글이 있는 노트에만
+  `removed: true`로 맨 뒤에 남고, 거기서 비우면 사라진다.
+- 지운 템플릿으로 쓴 노트는 계속 고칠 수 있다(`customTemplate.deleted`). 다른 노트에서 고르면 404다.
+- 뺀 섹션과 지운 템플릿은 되살릴 수 없다.
 
 ### ReadingGoal
 

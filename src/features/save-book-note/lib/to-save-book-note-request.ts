@@ -1,7 +1,7 @@
-import type { BookNote, BookNoteTemplate } from "@/entities/book-note";
+import { getBookNoteTemplateId, type BookNote } from "@/entities/book-note";
 
 import type { RequestSaveBookNoteDTO } from "../api";
-import type { SaveBookNoteFormValues } from "../model";
+import type { BookNoteTemplateOption, SaveBookNoteFormValues } from "../model";
 
 /**
  * 저장할 칸만 골라 요청을 만든다. 바뀐 것이 없으면 `null`이다.
@@ -13,19 +13,25 @@ import type { SaveBookNoteFormValues } from "../model";
  *   칸이 "바뀐 칸"으로 잡혀 옛 내용으로 덮인다.
  */
 export const toSaveBookNoteRequest = (
-  { template, contents }: SaveBookNoteFormValues,
-  templates: readonly BookNoteTemplate[],
+  { templateId, contents }: SaveBookNoteFormValues,
+  options: readonly BookNoteTemplateOption[],
   note: BookNote | null,
 ): RequestSaveBookNoteDTO | null => {
-  const keys =
-    templates
-      .find((candidate) => candidate.template === template)
-      ?.sections.map(({ key }) => key) ?? [];
-  const sections = keys.map((key) => ({ key, content: contents[key] ?? "" }));
+  const option = options.find(({ id }) => id === templateId);
+  // 고른 기록법이 목록에 있는지는 스키마가 먼저 확인한다.
+  if (!option) return null;
 
-  if (note?.template !== template) {
+  const { template, customTemplateId } = option;
+  const target =
+    customTemplateId === null ? { template } : { template, customTemplateId };
+  const sections = option.sections.map(({ key }) => ({
+    key,
+    content: contents[key] ?? "",
+  }));
+
+  if (!note || getBookNoteTemplateId(note) !== templateId) {
     return {
-      template,
+      ...target,
       sections: sections.filter(({ content }) => content !== ""),
     };
   }
@@ -37,5 +43,5 @@ export const toSaveBookNoteRequest = (
     ({ key, content }) => content !== (saved.get(key) ?? ""),
   );
 
-  return changed.length > 0 ? { template, sections: changed } : null;
+  return changed.length > 0 ? { ...target, sections: changed } : null;
 };
