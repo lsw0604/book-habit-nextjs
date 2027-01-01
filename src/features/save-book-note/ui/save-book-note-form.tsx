@@ -42,6 +42,7 @@ import {
 
 import { useSaveBookNote, useSaveBookNoteForm } from "../hooks";
 import {
+  findUnsavedSectionKeys,
   getInitialTemplateId,
   getSaveBookNoteErrorMessage,
   toBookNoteTemplateOptions,
@@ -235,22 +236,8 @@ function SaveBookNoteFields({
   const [isOpeningEditor, setIsOpeningEditor] = useState(false);
   const [hasEditorError, setHasEditorError] = useState(false);
 
-  /** 기록법의 칸 가운데, 기록법에서 빼거나 지우면 쓰던 글이 사라지는 칸. */
-  const findUnsavedKeys = ({ id, sections }: CustomBookNoteTemplate) => {
-    const savedKeys =
-      note?.customTemplate?.id === id
-        ? note.sections
-            .filter(({ content }) => content !== "")
-            .map(({ key }) => key)
-        : [];
-
-    return sections
-      .map(({ key }) => key)
-      .filter(
-        (key) =>
-          !savedKeys.includes(key) && getValues(`contents.${key}`)?.trim(),
-      );
-  };
+  const findUnsavedKeys = (target: CustomBookNoteTemplate) =>
+    findUnsavedSectionKeys(target, note, getValues("contents"));
 
   // 서버는 보내지 않은 칸을 기록법에서 뺀다. 오래된 내용으로 저장하면 다른 곳에서 더한 칸이
   // 빠지므로 최신 내용을 받은 뒤에 연다.
